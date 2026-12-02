@@ -47,6 +47,20 @@
   <data name="Grid.ColumnHeader.Verify" xml:space="preserve"><value>Verify</value></data>
   <data name="Grid.ColumnHeader.Group" xml:space="preserve"><value>Group</value></data>
   <data name="Grid.ContextMenu.Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Grid.ColumnTitle.Short.Threat" xml:space="preserve"><value>T</value></data>
+  <data name="Grid.ColumnTitle.Short.Pilot" xml:space="preserve"><value>P</value></data>
+  <data name="Grid.ColumnTitle.Short.Relationship" xml:space="preserve"><value>R</value></data>
+  <data name="Grid.ColumnTitle.Short.Style" xml:space="preserve"><value>St</value></data>
+  <data name="Grid.ColumnTitle.Short.Sec" xml:space="preserve"><value>Sc</value></data>
+  <data name="Grid.ColumnTitle.Short.Week" xml:space="preserve"><value>W</value></data>
+  <data name="Grid.ColumnTitle.Short.Group" xml:space="preserve"><value>G</value></data>
+  <data name="Grid.ColumnTitle.Short.Corporation" xml:space="preserve"><value>C</value></data>
+  <data name="Grid.ColumnTitle.Short.Alliance" xml:space="preserve"><value>A</value></data>
+  <data name="Grid.ColumnTitle.Short.FactionWarfare" xml:space="preserve"><value>F</value></data>
+  <data name="Grid.ColumnTitle.Short.LastKill" xml:space="preserve"><value>L</value></data>
+  <data name="Grid.ColumnTitle.Short.Notes" xml:space="preserve"><value>N</value></data>
+  <data name="Grid.ContextMenu.ShortTitle" xml:space="preserve"><value>Short title</value></data>
+  <data name="Grid.ContextMenu.FullTitle" xml:space="preserve"><value>Full title</value></data>
   <data name="Grid.Filter.Menu.Ignore" xml:space="preserve"><value>Ignore</value></data>
   <data name="Grid.Filter.Menu.FilterTo" xml:space="preserve"><value>Filter to</value></data>
   <data name="Grid.Filter.Menu.General" xml:space="preserve"><value>General</value></data>
