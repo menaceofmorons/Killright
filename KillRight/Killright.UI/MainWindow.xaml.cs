@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         _relationshipConfidenceBands = RelationshipConfidenceBandSetting.ValidateOrDefault(App.Settings.RelationshipConfidenceBands);
         _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(HoverDelayMilliseconds) };
         _hoverTimer.Tick += HoverTimer_Tick;
+        AppearanceManager.DrawnBrushesRefreshed += RefreshRelationship;
 
         _scanCoordinator = new ScanCoordinator(
             ResolvePilotsTimedAsync,
@@ -504,7 +505,7 @@ public partial class MainWindow : Window
         var pilotColor = ParseColor(HighlightColorResolver.ResolveHex(App.UiState.Current.PilotHighlightColorHex, resolvedTheme), UiStateDefaults.PilotHighlightColorHex);
         var relatedColor = ParseColor(HighlightColorResolver.ResolveHex(App.UiState.Current.RelatedHighlightColorHex, resolvedTheme), UiStateDefaults.RelatedHighlightColorHex);
 
-        RelationshipHighlightCalculator.ApplyTints(rows, highlightPilot, isNpc, pilotColor, relatedColor, App.Settings.HighlightOpacity, resolvedTheme);
+        RelationshipHighlightCalculator.ApplyTints(rows, highlightPilot, isNpc, pilotColor, relatedColor, App.Settings.HighlightOpacity, resolvedTheme, AppearanceManager.GridRowColor, AppearanceManager.BackgroundOpacityPercent);
     }
 
     private static Color ParseColor(string hex, string fallbackHex)
@@ -725,6 +726,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        AppearanceManager.DrawnBrushesRefreshed -= RefreshRelationship;
+
         if (_clipboardMonitor is not null)
         {
             _clipboardMonitor.ClipboardChanged -= ClipboardChanged;
