@@ -76,6 +76,7 @@ public static class UiText
     public static string MenuAppearanceThemeDark => Strings.Get("Menu.Appearance.ThemeDark");
     public static string MenuAppearanceThemeFollowWindows => Strings.Get("Menu.Appearance.ThemeFollowWindows");
     public static string MenuAppearanceGridFontSize => Strings.Get("Menu.Appearance.GridFontSize");
+    public static string MenuAppearanceBackgroundOpacity => Strings.Get("Menu.Appearance.BackgroundOpacity");
     public static string MenuAppearanceFontSizeLarge => Strings.Get("Menu.Appearance.FontSizeLarge");
     public static string MenuAppearanceFontSizeMedium => Strings.Get("Menu.Appearance.FontSizeMedium");
     public static string MenuAppearanceFontSizeSmall => Strings.Get("Menu.Appearance.FontSizeSmall");

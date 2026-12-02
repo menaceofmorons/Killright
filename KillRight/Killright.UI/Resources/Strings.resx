@@ -95,6 +95,7 @@
   <data name="Menu.Appearance.ThemeDark" xml:space="preserve"><value>Dark</value></data>
   <data name="Menu.Appearance.ThemeFollowWindows" xml:space="preserve"><value>Follow Windows</value></data>
   <data name="Menu.Appearance.GridFontSize" xml:space="preserve"><value>Grid Font Size</value></data>
+  <data name="Menu.Appearance.BackgroundOpacity" xml:space="preserve"><value>Background opacity</value></data>
   <data name="Menu.Appearance.FontSizeLarge" xml:space="preserve"><value>Large</value></data>
   <data name="Menu.Appearance.FontSizeMedium" xml:space="preserve"><value>Medium</value></data>
   <data name="Menu.Appearance.FontSizeSmall" xml:space="preserve"><value>Small</value></data>

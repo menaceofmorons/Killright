@@ -79,6 +79,8 @@ public sealed record UserDefaultSnapshot
 
     public GridFontTier GridFontTier { get; init; } = UiStateDefaults.DefaultGridFontTier;
 
+    public int BackgroundOpacityPercent { get; init; } = BackgroundOpacityModel.Default;
+
     public IReadOnlyList<ColumnState> Columns { get; init; } = UiStateDefaults.DefaultColumns;
 
     public string PilotHighlightColorHex { get; init; } = UiStateDefaults.PilotHighlightColorHex;
@@ -105,6 +107,8 @@ public sealed record UiStateModel
     public AppTheme Theme { get; init; } = UiStateDefaults.Theme;
 
     public GridFontTier GridFontTier { get; init; } = UiStateDefaults.DefaultGridFontTier;
+
+    public int BackgroundOpacityPercent { get; init; } = BackgroundOpacityModel.Default;
 
     public IReadOnlyList<ColumnState> Columns { get; init; } = UiStateDefaults.DefaultColumns;
 
