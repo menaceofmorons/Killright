@@ -1,0 +1,46 @@
+<Window x:Class="Killright.UI.UpdateNotice.UpdateNoticeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resources="clr-namespace:Killright.UI.Resources"
+        Title="{x:Static resources:UiText.WindowTitleUpdateNotice}"
+        Width="460"
+        Height="360"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,12,0,0">
+            <Button Content="{x:Static resources:UiText.UpdateNoticeButtonSkip}"
+                    MinWidth="110"
+                    Margin="0,0,8,0"
+                    Click="Skip_Click" />
+            <Button Content="{x:Static resources:UiText.UpdateNoticeButtonClose}"
+                    MinWidth="80"
+                    IsDefault="True"
+                    IsCancel="True"
+                    Click="Close_Click" />
+        </StackPanel>
+        <TextBlock x:Name="HeadingTextBlock"
+                   DockPanel.Dock="Top"
+                   FontWeight="Bold"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,8" />
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,0,0,8">
+            <Hyperlink x:Name="PageLink"
+                       Click="PageLink_Click">
+                <Run Text="{x:Static resources:UiText.UpdateNoticeLink}" />
+            </Hyperlink>
+        </TextBlock>
+        <TextBlock DockPanel.Dock="Top"
+                   Text="{x:Static resources:UiText.UpdateNoticeNotesLabel}"
+                   Margin="0,0,0,4" />
+        <TextBox x:Name="NotesTextBox"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" />
+    </DockPanel>
+</Window>

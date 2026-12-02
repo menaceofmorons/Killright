@@ -19,6 +19,7 @@ public sealed class NoHardcodedUiStringsTests
             [Path.Combine("InfoSheet", "InfoSheetWindow.xaml")] = Array.Empty<string>(),
             [Path.Combine("Diagnostics", "DiagnosticsView.xaml")] = Array.Empty<string>(),
             [Path.Combine("Sde", "SdeFirstRunLoadWindow.xaml")] = Array.Empty<string>(),
+            [Path.Combine("UpdateNotice", "UpdateNoticeWindow.xaml")] = Array.Empty<string>(),
         };
 
     [Fact]

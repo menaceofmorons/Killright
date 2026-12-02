@@ -29,6 +29,7 @@ using Killright.UI.Scan;
 using Killright.UI.Sde;
 using Killright.UI.Theme;
 using Killright.UI.UiState;
+using Killright.UI.UpdateNotice;
 
 namespace Killright.UI;
 
@@ -60,6 +61,7 @@ public partial class App : Application
     public static bool SkipBackupOnClose { get; set; }
 
     public static UpdateCheckRunner UpdateCheck { get; private set; } = null!;
+    public static UpdateNoticeQueue UpdateNotice { get; private set; } = new(_ => { });
 
     private static readonly CancellationTokenSource _updateCheckCancellation = new();
     private static IDisposable? _unobservedFailureSubscription;
@@ -358,10 +360,38 @@ public partial class App : Application
                 UiState.Current.SkippedUpdateVersion,
                 EngineFailureLog.Record);
 
+        UpdateNotice =
+            new UpdateNoticeQueue(
+                release => mainWindow.Dispatcher.BeginInvoke(() => ShowUpdateNotice(mainWindow, release)));
+
+        UpdateCheck.ReleaseAvailable += UpdateNotice.Offer;
+
         _ = BackgroundFailureRecorder.RunAsync(
             () => UpdateCheck.Start(_updateCheckCancellation.Token),
             "Update check",
             EngineFailureLog.Record);
+    }
+
+    private static void ShowUpdateNotice(Window owner, ReleaseInfo release)
+    {
+        if (!owner.IsLoaded)
+            return;
+
+        var viewModel = new UpdateNoticeViewModel(release, UiState.RecordSkippedUpdateVersion, OpenInBrowser);
+
+        new UpdateNoticeWindow(viewModel) { Owner = owner }.ShowDialog();
+    }
+
+    private static void OpenInBrowser(Uri url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            EngineFailureLog.Record($"Opening the release page failed. {ex.Message}");
+        }
     }
 
     private static void ShowStartupFailure(StartupFailureReason reason)

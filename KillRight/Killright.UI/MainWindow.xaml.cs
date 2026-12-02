@@ -805,6 +805,7 @@ public partial class MainWindow : Window
             return;
 
         _menuModalOpen = true;
+        App.UpdateNotice.SetModalOpen(true);
 
         try
         {
@@ -813,6 +814,7 @@ public partial class MainWindow : Window
         finally
         {
             _menuModalOpen = false;
+            App.UpdateNotice.SetModalOpen(false);
         }
     }
 
