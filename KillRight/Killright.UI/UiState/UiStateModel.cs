@@ -50,6 +50,8 @@ public sealed record ColumnState
     public double Width { get; init; }
 
     public bool Visible { get; init; } = true;
+
+    public bool ShortTitle { get; init; }
 }
 
 public sealed record IgnoreListEntry

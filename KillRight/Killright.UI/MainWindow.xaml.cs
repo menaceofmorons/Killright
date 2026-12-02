@@ -49,6 +49,8 @@ public partial class MainWindow : Window
     private ClipboardMonitor? _clipboardMonitor;
     private bool _menuModalOpen;
     private readonly ColumnLayoutPersistenceGate _columnPersistence = new();
+    private readonly Dictionary<string, bool> _shortTitleById = new();
+    private readonly Dictionary<DataGridColumn, System.Windows.Style> _baseHeaderStyles = new();
     private InfoSheetWindow? _infoSheet;
     private PilotReportRow? _pendingHoverRow;
     private IReadOnlySet<string>? _previousScanKeys;
@@ -176,10 +178,40 @@ public partial class MainWindow : Window
                 : Visibility.Collapsed;
         }
 
+        _shortTitleById.Clear();
+
+        foreach (var columnState in state.Columns)
+            _shortTitleById[columnState.Id] = columnState.ShortTitle;
+
         ResetSortIfHiddenColumnIsSorted();
 
         if (FilterableColumnIds.Any(columnId => _filters.CarriesFilter(columnId) && _columnsById[columnId].Visibility != Visibility.Visible))
             ClearFilters();
+
+        ApplyColumnTitles();
+    }
+
+    private void ApplyColumnTitles()
+    {
+        foreach (var (columnId, column) in _columnsById)
+        {
+            var shortTitle = _shortTitleById.GetValueOrDefault(columnId);
+
+            if (!_baseHeaderStyles.TryGetValue(column, out var baseStyle))
+            {
+                baseStyle = column.HeaderStyle ?? (System.Windows.Style)FindResource("ColumnHeaderStyle");
+                _baseHeaderStyles[column] = baseStyle;
+            }
+
+            column.Header = ColumnTitles.Header(columnId, shortTitle, _filters.HeaderPrefix(columnId));
+
+            var headerStyle = new System.Windows.Style(typeof(DataGridColumnHeader), baseStyle);
+
+            if (ColumnTitles.Tooltip(columnId, shortTitle) is { } fullTitle)
+                headerStyle.Setters.Add(new Setter(ToolTipProperty, fullTitle));
+
+            column.HeaderStyle = headerStyle;
+        }
     }
 
     private void HookColumnLiveUpdateEvents()
@@ -220,7 +252,8 @@ public partial class MainWindow : Window
                 Id = pair.Key,
                 DisplayIndex = pair.Value.DisplayIndex,
                 Width = pair.Value.Width.Value,
-                Visible = previousVisibleById.GetValueOrDefault(pair.Key)
+                Visible = previousVisibleById.GetValueOrDefault(pair.Key),
+                ShortTitle = _shortTitleById.GetValueOrDefault(pair.Key)
             })
             .OrderBy(columnState => columnState.DisplayIndex)
             .ToList();
@@ -241,6 +274,15 @@ public partial class MainWindow : Window
             hideItem.Click += (_, _) => HideColumn(columnId);
 
             var contextMenu = new ContextMenu();
+
+            if (ColumnTitles.HasShortTitle(columnId))
+            {
+                var showingShort = _shortTitleById.GetValueOrDefault(columnId);
+                var titleItem = new MenuItem { Header = showingShort ? UiText.GridContextMenuFullTitle : UiText.GridContextMenuShortTitle };
+                titleItem.Click += (_, _) => SetColumnShortTitle(columnId, !showingShort);
+                contextMenu.Items.Add(titleItem);
+            }
+
             contextMenu.Items.Add(hideItem);
             header.ContextMenu = contextMenu;
             contextMenu.IsOpen = true;
@@ -373,21 +415,10 @@ public partial class MainWindow : Window
 
     private void RefreshFilterView()
     {
-        foreach (var columnId in FilterableColumnIds)
-            _columnsById[columnId].Header = _filters.HeaderPrefix(columnId) + GetPlainHeader(columnId);
+        ApplyColumnTitles();
 
         CollectionViewSource.GetDefaultView(_viewModel.Pilots).Refresh();
     }
-
-    private static string GetPlainHeader(string columnId) => columnId switch
-    {
-        ColumnIds.Pilot => UiText.GridColumnHeaderPilot,
-        ColumnIds.Corporation => UiText.GridColumnHeaderCorporation,
-        ColumnIds.Alliance => UiText.GridColumnHeaderAlliance,
-        ColumnIds.FactionWarfare => UiText.GridColumnHeaderFactionWarfare,
-        ColumnIds.Style => UiText.GridColumnHeaderStyle,
-        _ => string.Empty
-    };
 
     private void PilotGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -626,6 +657,17 @@ public partial class MainWindow : Window
 
         var updatedColumns = App.UiState.Current.Columns
             .Select(columnState => columnState.Id == columnId ? columnState with { Visible = false } : columnState)
+            .ToList();
+        App.UiState.UpdateColumns(updatedColumns);
+    }
+
+    private void SetColumnShortTitle(string columnId, bool shortTitle)
+    {
+        _shortTitleById[columnId] = shortTitle;
+        ApplyColumnTitles();
+
+        var updatedColumns = App.UiState.Current.Columns
+            .Select(columnState => columnState.Id == columnId ? columnState with { ShortTitle = shortTitle } : columnState)
             .ToList();
         App.UiState.UpdateColumns(updatedColumns);
     }
