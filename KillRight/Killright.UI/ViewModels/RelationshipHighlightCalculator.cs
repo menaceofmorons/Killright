@@ -2,6 +2,7 @@ using System.Windows.Media;
 using Killright.UI.Resources;
 using Killright.UI.Analysis;
 using Killright.UI.Configuration;
+using Killright.UI.Theme;
 using Killright.UI.UiState;
 
 namespace Killright.UI.ViewModels;
@@ -77,7 +78,9 @@ public static class RelationshipHighlightCalculator
         Color pilotColor,
         Color relatedColor,
         double highlightOpacity,
-        AppTheme resolvedTheme = AppTheme.Dark)
+        AppTheme resolvedTheme = AppTheme.Dark,
+        Color? rowColor = null,
+        int backgroundPercent = BackgroundOpacityModel.Maximum)
     {
         if (pilot.CharacterId is null)
         {
@@ -91,13 +94,19 @@ public static class RelationshipHighlightCalculator
 
         foreach (var row in rows)
         {
-            row.HighlightBrush = Classify(row, pilot, isNpc, out _) switch
+            Color? tint = Classify(row, pilot, isNpc, out _) switch
             {
-                RowRole.Pilot => new SolidColorBrush(HighlightColorCalculator.ForPilot(pilotColor, highlightOpacity)),
-                RowRole.SameGroup => new SolidColorBrush(HighlightColorCalculator.ForSameGroup(pilotColor, highlightOpacity, resolvedTheme)),
-                RowRole.Related => new SolidColorBrush(HighlightColorCalculator.ForRelated(relatedColor, highlightOpacity)),
+                RowRole.Pilot => HighlightColorCalculator.ForPilot(pilotColor, highlightOpacity),
+                RowRole.SameGroup => HighlightColorCalculator.ForSameGroup(pilotColor, highlightOpacity, resolvedTheme),
+                RowRole.Related => HighlightColorCalculator.ForRelated(relatedColor, highlightOpacity),
                 _ => null
             };
+
+            row.HighlightBrush = tint is null
+                ? null
+                : rowColor is { } baseColor
+                    ? TintedRowFill.ComposeBrush(baseColor, tint.Value, backgroundPercent)
+                    : new SolidColorBrush(tint.Value);
         }
     }
 

@@ -11,6 +11,7 @@ public static class AppearanceManager
 
     public const string MainWindowBackgroundBrushKey = "Brush.Main.WindowBackground";
     public const string MainGridBackgroundBrushKey = "Brush.Main.GridBackground";
+    public const string MainHeaderBackgroundBrushKey = "Brush.Main.HeaderBackground";
 
     private static int _backgroundOpacity = BackgroundOpacityModel.Default;
     private static ResourceDictionary? _themeDictionary;
@@ -28,10 +29,14 @@ public static class AppearanceManager
         Replace(ref _themeDictionary, dictionary);
         ResolvedTheme = resolved;
         RefreshBackgroundBrushes();
-
-        if (_newPilotApplied)
-            ApplyNewPilotColor(_newPilotHex, _newPilotOpacity, resolved);
     }
+
+    public static int BackgroundOpacityPercent => _backgroundOpacity;
+
+    public static event Action? DrawnBrushesRefreshed;
+
+    public static Color? GridRowColor =>
+        Application.Current.Resources["Brush.Grid.Background"] is SolidColorBrush solid ? solid.Color : null;
 
     public static void ApplyNewPilotColor(string? hex, double highlightOpacity) =>
         ApplyNewPilotColor(hex, highlightOpacity, ResolvedTheme);
@@ -45,7 +50,12 @@ public static class AppearanceManager
         var resources = Application.Current.Resources;
 
         if (HighlightColorResolver.TryResolveColor(hex, resolvedTheme, out var color))
-            resources[NewPilotBrushKey] = new SolidColorBrush(HighlightColorCalculator.ForNewPilot(color, highlightOpacity));
+        {
+            var tint = HighlightColorCalculator.ForNewPilot(color, highlightOpacity);
+            resources[NewPilotBrushKey] = GridRowColor is { } rowColor
+                ? TintedRowFill.ComposeBrush(rowColor, tint, _backgroundOpacity)
+                : new SolidColorBrush(tint);
+        }
         else
             resources.Remove(NewPilotBrushKey);
     }
@@ -61,6 +71,12 @@ public static class AppearanceManager
         var resources = Application.Current.Resources;
         resources[MainWindowBackgroundBrushKey] = DrawnBackground(resources["Brush.Window.Background"]);
         resources[MainGridBackgroundBrushKey] = DrawnBackground(resources["Brush.Grid.Background"]);
+        resources[MainHeaderBackgroundBrushKey] = DrawnBackground(resources["Brush.Header.Background"]);
+
+        if (_newPilotApplied)
+            ApplyNewPilotColor(_newPilotHex, _newPilotOpacity, ResolvedTheme);
+
+        DrawnBrushesRefreshed?.Invoke();
     }
 
     private static Brush DrawnBackground(object? themeBrush)

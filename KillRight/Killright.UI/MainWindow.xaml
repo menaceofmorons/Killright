@@ -23,7 +23,7 @@
         <controls:SpaceIndentConverter x:Key="SpaceIndentConverter" />
         <viewModels:FactionNameTooltipConverter x:Key="FactionNameTooltipConverter" />
         <Style x:Key="ColumnHeaderStyle" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource Brush.Header.Background}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Main.HeaderBackground}" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Header.Text}" />
             <Setter Property="Height" Value="{DynamicResource GridHeaderHeight}" />
             <Setter Property="Padding" Value="0" />
