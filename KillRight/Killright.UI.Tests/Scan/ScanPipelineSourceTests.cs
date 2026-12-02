@@ -140,16 +140,10 @@ public sealed class ScanPipelineSourceTests
     }
 
     [Fact]
-    public void GridFilters_AreClearedByNewScanCtrlRAndHidingAFilteredColumn()
+    public void GridFilters_AreClearedByCtrlRAndHidingAFilteredColumn()
     {
         var source = ReadMainWindow();
-        var applyStart = source.IndexOf("private async Task ApplyRowsAsync(", StringComparison.Ordinal);
-        var apply = source[applyStart..];
-        var currentCheck = apply.IndexOf("if (!context.IsCurrent())", StringComparison.Ordinal);
-        var clearCall = apply.IndexOf("ClearFilters();", StringComparison.Ordinal);
-        var rowsClear = apply.IndexOf("_viewModel.Pilots.ReplaceAll(rows)", StringComparison.Ordinal);
 
-        Assert.True(currentCheck >= 0 && clearCall > currentCheck && clearCall < rowsClear);
         Assert.Contains("e.Key == Key.R", source);
         Assert.Contains("if (_filters.CarriesFilter(columnId))", source);
         Assert.Contains("_columnsById[columnId].Visibility != Visibility.Visible", source);

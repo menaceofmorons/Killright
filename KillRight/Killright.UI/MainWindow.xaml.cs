@@ -1109,10 +1109,13 @@ public partial class MainWindow : Window
                 _hoverTimer.Stop();
                 _pendingHoverRow = null;
 
+                var filtersCleared = false;
+
                 using (timings.Measure(ScanTimings.ScanLevel, "grid_filters_clear"))
                 {
-                    ClearFilters();
                     _hold.Reset();
+                    var wasActive = _filters.IsActive;
+                    filtersCleared = wasActive && !_filters.RetainForNewScan(rows, App.SdeReferenceDataStore.IsNpcCorporation);
                 }
 
                 using (timings.Measure(ScanTimings.ScanLevel, "grid_flag"))
@@ -1124,6 +1127,15 @@ public partial class MainWindow : Window
                 {
                     _viewModel.Pilots.ReplaceAll(rows);
                 }
+
+                if (_filters.PilotFilterPilot is { } filterPilot)
+                {
+                    _hold.SetFiltered(filterPilot);
+                    RefreshRelationship();
+                }
+
+                if (filtersCleared)
+                    RefreshFilterView();
             });
         }
 

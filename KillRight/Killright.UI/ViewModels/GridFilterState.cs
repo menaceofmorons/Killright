@@ -26,8 +26,11 @@ public sealed class GridFilterState
 
     private readonly List<GridFilterEntry> _entries = new();
     private HashSet<PilotReportRow>? _pilotVisibleRows;
+    private PilotReportRow? _pilotFilterPilot;
 
     public IReadOnlyList<GridFilterEntry> Entries => _entries;
+
+    public PilotReportRow? PilotFilterPilot => _pilotFilterPilot;
 
     public bool IsPilotFilterActive => _pilotVisibleRows is not null;
 
@@ -93,7 +96,34 @@ public sealed class GridFilterState
         }
 
         _pilotVisibleRows = visible;
+        _pilotFilterPilot = pilot;
         return true;
+    }
+
+    public bool RetainForNewScan(IReadOnlyList<PilotReportRow> rows, Func<long, bool> isNpcCorporation)
+    {
+        if (!IsActive)
+            return true;
+
+        if (_pilotFilterPilot is { CharacterId: { } pilotId })
+        {
+            var newPilot = rows.FirstOrDefault(row => row.CharacterId == pilotId);
+
+            if (newPilot is null)
+            {
+                Clear();
+                return false;
+            }
+
+            _pilotVisibleRows = null;
+            ApplyPilotFilter(newPilot, rows, isNpcCorporation);
+        }
+
+        if (rows.Any(IsVisible))
+            return true;
+
+        Clear();
+        return false;
     }
 
     public bool IsVisible(PilotReportRow row)
@@ -131,6 +161,7 @@ public sealed class GridFilterState
     {
         _entries.Clear();
         _pilotVisibleRows = null;
+        _pilotFilterPilot = null;
     }
 
     private static bool TryGetStyleKey(StyleClassification classification, out long key)
