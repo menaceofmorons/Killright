@@ -86,6 +86,7 @@
   <data name="Menu.Tab.Config" xml:space="preserve"><value>Config</value></data>
   <data name="Menu.Config.AlwaysOnTop" xml:space="preserve"><value>Always on top</value></data>
   <data name="Menu.Config.SkipBackupOnClose" xml:space="preserve"><value>Skip Backup on Close</value></data>
+  <data name="Menu.Config.CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
   <data name="Menu.Config.DefaultSectionTitle" xml:space="preserve"><value>Default</value></data>
   <data name="Menu.Config.Save" xml:space="preserve"><value>Save</value></data>
   <data name="Menu.Config.ResetMine" xml:space="preserve"><value>Reset Mine</value></data>

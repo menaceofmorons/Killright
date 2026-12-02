@@ -45,6 +45,11 @@
                               Margin="0,8,0,0"
                               Checked="SkipBackupOnClose_Changed"
                               Unchecked="SkipBackupOnClose_Changed" />
+                    <CheckBox x:Name="CheckForUpdatesCheckBox"
+                              Content="{x:Static resources:UiText.MenuConfigCheckForUpdates}"
+                              Margin="0,8,0,0"
+                              Checked="CheckForUpdates_Changed"
+                              Unchecked="CheckForUpdates_Changed" />
                     <Grid x:Name="OptionsRow" Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

@@ -16,7 +16,8 @@ public sealed class UiStateStore
         _current = result.State with
         {
             Columns = UiStateDefaults.ReconcileColumns(result.State.Columns),
-            BackgroundOpacityPercent = BackgroundOpacityModel.Clamp(result.State.BackgroundOpacityPercent)
+            BackgroundOpacityPercent = BackgroundOpacityModel.Clamp(result.State.BackgroundOpacityPercent),
+            SkippedUpdateVersion = NormalizeSkippedVersion(result.State.SkippedUpdateVersion)
         };
         WasCorruptOnLoad = result.WasCorrupt;
         IsUsingDefaults = !result.FileExisted || result.WasCorrupt;
@@ -57,6 +58,15 @@ public sealed class UiStateStore
         _current = state;
         SaveNow();
     }
+
+    public void RecordSkippedUpdateVersion(string version)
+    {
+        _current = _current with { SkippedUpdateVersion = NormalizeSkippedVersion(version) };
+        SaveNow();
+    }
+
+    private static string? NormalizeSkippedVersion(string? version) =>
+        string.IsNullOrWhiteSpace(version) ? null : version.Trim();
 
     public void SaveNow()
     {

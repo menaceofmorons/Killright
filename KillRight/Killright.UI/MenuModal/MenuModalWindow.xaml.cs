@@ -40,6 +40,7 @@ public partial class MenuModalWindow : Window
         _workingSkipBackupOnClose = App.SkipBackupOnClose;
         AlwaysOnTopCheckBox.IsChecked = _workingState.AlwaysOnTop;
         SkipBackupOnCloseCheckBox.IsChecked = _workingSkipBackupOnClose;
+        CheckForUpdatesCheckBox.IsChecked = _workingState.CheckForUpdates;
         ResetMineButton.IsEnabled = _workingState.UserDefault is not null;
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
@@ -67,6 +68,14 @@ public partial class MenuModalWindow : Window
     {
         _workingState = _workingState with { AlwaysOnTop = AlwaysOnTopCheckBox.IsChecked == true };
         _owner.Topmost = _workingState.AlwaysOnTop;
+    }
+
+    private void CheckForUpdates_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+            return;
+
+        _workingState = _workingState with { CheckForUpdates = CheckForUpdatesCheckBox.IsChecked == true };
     }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)
@@ -505,6 +514,7 @@ public partial class MenuModalWindow : Window
             SystemParameters.VirtualScreenHeight);
 
         AlwaysOnTopCheckBox.IsChecked = _workingState.AlwaysOnTop;
+        ShowCheckForUpdates();
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
         ShowBackgroundOpacity();
@@ -515,6 +525,14 @@ public partial class MenuModalWindow : Window
         _owner.ApplyPreviewNewPilotColor(_workingState.NewPilotColorHex);
         _owner.ApplyPreviewBounds(_workingState);
         _owner.ApplyPreviewColumns(_workingState);
+    }
+
+    private void ShowCheckForUpdates()
+    {
+        var wasInitializing = _initializing;
+        _initializing = true;
+        CheckForUpdatesCheckBox.IsChecked = _workingState.CheckForUpdates;
+        _initializing = wasInitializing;
     }
 
     private void ResetSystem_Click(object sender, RoutedEventArgs e)
@@ -538,6 +556,7 @@ public partial class MenuModalWindow : Window
             Theme = UiStateDefaults.Theme,
             GridFontTier = UiStateDefaults.DefaultGridFontTier,
             BackgroundOpacityPercent = BackgroundOpacityModel.Default,
+            CheckForUpdates = UiStateDefaults.CheckForUpdates,
             Columns = UiStateDefaults.DefaultColumns,
             PilotHighlightColorHex = UiStateDefaults.PilotHighlightColorHex,
             RelatedHighlightColorHex = UiStateDefaults.RelatedHighlightColorHex,
@@ -545,6 +564,7 @@ public partial class MenuModalWindow : Window
         };
 
         AlwaysOnTopCheckBox.IsChecked = _workingState.AlwaysOnTop;
+        ShowCheckForUpdates();
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
         ShowBackgroundOpacity();
