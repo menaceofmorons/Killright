@@ -140,9 +140,9 @@ public static class UiStateDefaults
 
     public static readonly IReadOnlyList<(string Id, double Width, string Label, bool RequiresDeveloperMode, bool DefaultVisible)> ColumnCatalog = new[]
     {
-        (ColumnIds.Threat, 50d, UiText.ColumnsLabelThreat, false, true),
+        (ColumnIds.Threat, 70d, UiText.ColumnsLabelThreat, false, true),
         (ColumnIds.Pilot, 170d, UiText.ColumnsLabelPilot, false, true),
-        (ColumnIds.Relationship, 60d, UiText.ColumnsLabelRelationship, false, true),
+        (ColumnIds.Relationship, 100d, UiText.ColumnsLabelRelationship, false, true),
         (ColumnIds.Style, 60d, UiText.ColumnsLabelStyle, false, true),
         (ColumnIds.SecurityStatus, 70d, UiText.ColumnsLabelSec, false, true),
         (ColumnIds.Week, 60d, UiText.ColumnsLabelWeek, false, true),

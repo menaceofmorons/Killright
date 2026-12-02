@@ -196,7 +196,7 @@
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn x:Name="ColumnThreat" Header="{x:Static resources:UiText.GridColumnHeaderThreat}" Width="50" SortMemberPath="ThreatSortKey" HeaderStyle="{StaticResource ColumnHeaderStyleCentered}" CellStyle="{StaticResource CellStyleCentered}">
+                    <DataGridTemplateColumn x:Name="ColumnThreat" Header="{x:Static resources:UiText.GridColumnHeaderThreat}" Width="70" SortMemberPath="ThreatSortKey" HeaderStyle="{StaticResource ColumnHeaderStyleCentered}" CellStyle="{StaticResource CellStyleCentered}">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <controls:ThreatGlyph Band="{Binding Threat}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -214,7 +214,7 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTemplateColumn x:Name="ColumnRelationship" Header="{x:Static resources:UiText.GridColumnHeaderRelationship}" Width="60" CanUserSort="False" HeaderStyle="{StaticResource ColumnHeaderStyleCentered}" CellStyle="{StaticResource CellStyleCentered}">
+                    <DataGridTemplateColumn x:Name="ColumnRelationship" Header="{x:Static resources:UiText.GridColumnHeaderRelationship}" Width="100" CanUserSort="False" HeaderStyle="{StaticResource ColumnHeaderStyleCentered}" CellStyle="{StaticResource CellStyleCentered}">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

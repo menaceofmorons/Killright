@@ -40,6 +40,15 @@ public sealed class ShortColumnTitleTests
     }
 
     [Fact]
+    public void DefaultWidths_FitTheFullThreatAndRelationshipTitles()
+    {
+        var widths = UiStateDefaults.DefaultColumns.ToDictionary(column => column.Id, column => column.Width);
+
+        Assert.True(widths[ColumnIds.Threat] >= 70);
+        Assert.True(widths[ColumnIds.Relationship] >= 100);
+    }
+
+    [Fact]
     public void FilterMarker_PrecedesTheShortTitle()
     {
         Assert.Equal("(F) St", ColumnTitles.Header(ColumnIds.Style, true, "(F) "));
@@ -48,7 +57,7 @@ public sealed class ShortColumnTitleTests
 
     [Theory]
     [MemberData(nameof(Titles))]
-    public void Tooltip_IsFullTitleOnlyWhileShort(string columnId, string full, string shortTitle)
+    public void Tooltip_IsFullTitleOnlyWhileShort(string columnId, string full, string _)
     {
         Assert.Equal(full, ColumnTitles.Tooltip(columnId, true));
         Assert.Null(ColumnTitles.Tooltip(columnId, false));
