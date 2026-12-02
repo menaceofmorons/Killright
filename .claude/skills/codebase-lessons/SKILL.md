@@ -42,3 +42,4 @@ metadata:
 - A modal startup dialog blocks process-exit integration tests; the test must find and dismiss it (user32 `EnumWindows`) before asserting exit (WS-1.7)
 - An unshown WPF window can be laid out in tests by measuring and arranging its content; the custom `TabControl` template has no named content host, so find the row 1 `Border` of its `Grid` (WS-1.8)
 - Test seed rows timestamped with SQL `unixepoch()` ignore `ApplicationClock`; take seed times from the application clock (WS-1.Integration)
+- A WPF `UserControl` with a fixed Width still takes layout space when empty; collapse it rather than rely on centring (WS-BU01.1)
