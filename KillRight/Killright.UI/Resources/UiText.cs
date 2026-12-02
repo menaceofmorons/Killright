@@ -87,6 +87,9 @@ public static class UiText
     public static string MenuAppearanceHighlightNewPilot => Strings.Get("Menu.Appearance.HighlightNewPilot");
     public static string MenuAppearanceHighlightNewPilotDefault => Strings.Get("Menu.Appearance.HighlightNewPilotDefault");
     public static string MenuTabColumns => Strings.Get("Menu.Tab.Columns");
+    public static string MenuColumnsShort => Strings.Get("Menu.Columns.Short");
+    public static string MenuColumnsAllShort => Strings.Get("Menu.Columns.AllShort");
+    public static string MenuColumnsAllFull => Strings.Get("Menu.Columns.AllFull");
     public static string MenuTabIgnoreList => Strings.Get("Menu.Tab.IgnoreList");
     public static string MenuIgnoreListSectionTitle => Strings.Get("Menu.IgnoreList.SectionTitle");
     public static string MenuIgnoreListColumnName => Strings.Get("Menu.IgnoreList.ColumnName");

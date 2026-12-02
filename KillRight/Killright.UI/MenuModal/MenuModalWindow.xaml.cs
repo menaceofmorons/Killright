@@ -272,9 +272,34 @@ public partial class MenuModalWindow : Window
                 Id = column.Id,
                 Label = catalogById[column.Id].Label,
                 IsVisible = column.Visible,
-                CanHide = column.Id != ColumnIds.Pilot
+                CanHide = column.Id != ColumnIds.Pilot,
+                IsShort = column.ShortTitle && ColumnTitles.HasShortTitle(column.Id),
+                ShortVisibility = ColumnTitles.HasShortTitle(column.Id) ? Visibility.Visible : Visibility.Collapsed
             })
             .ToList();
+    }
+
+    private void ColumnShort_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing || sender is not CheckBox { DataContext: ColumnRow row } checkBox)
+            return;
+
+        ApplyShortTitles(ColumnShortTitleEditor.SetOne(_workingState.Columns, row.Id, checkBox.IsChecked == true), refreshList: false);
+    }
+
+    private void AllShort_Click(object sender, RoutedEventArgs e) =>
+        ApplyShortTitles(ColumnShortTitleEditor.SetAll(_workingState.Columns, true), refreshList: true);
+
+    private void AllFull_Click(object sender, RoutedEventArgs e) =>
+        ApplyShortTitles(ColumnShortTitleEditor.SetAll(_workingState.Columns, false), refreshList: true);
+
+    private void ApplyShortTitles(IReadOnlyList<ColumnState> columns, bool refreshList)
+    {
+        _workingState = _workingState with { Columns = columns };
+        _owner.ApplyPreviewColumns(_workingState);
+
+        if (refreshList)
+            RefreshColumnsList();
     }
 
     private sealed class ColumnRow
@@ -283,6 +308,8 @@ public partial class MenuModalWindow : Window
         public string Label { get; init; } = string.Empty;
         public bool IsVisible { get; init; }
         public bool CanHide { get; init; }
+        public bool IsShort { get; init; }
+        public Visibility ShortVisibility { get; init; }
     }
 
     private void RefreshIgnoreList()

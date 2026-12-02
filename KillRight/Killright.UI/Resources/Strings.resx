@@ -106,6 +106,9 @@
   <data name="Menu.Appearance.HighlightNewPilot" xml:space="preserve"><value>New pilot</value></data>
   <data name="Menu.Appearance.HighlightNewPilotDefault" xml:space="preserve"><value>Default</value></data>
   <data name="Menu.Tab.Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="Menu.Columns.Short" xml:space="preserve"><value>Short</value></data>
+  <data name="Menu.Columns.AllShort" xml:space="preserve"><value>All short</value></data>
+  <data name="Menu.Columns.AllFull" xml:space="preserve"><value>All full</value></data>
   <data name="Menu.Tab.IgnoreList" xml:space="preserve"><value>Ignore List</value></data>
   <data name="Menu.IgnoreList.SectionTitle" xml:space="preserve"><value>Ignore List</value></data>
   <data name="Menu.IgnoreList.ColumnName" xml:space="preserve"><value>Name</value></data>
