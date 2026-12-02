@@ -110,17 +110,28 @@ public sealed class WorkStreamBU011IntegrationTests
     public void CancelledPreview_LeavesStoreAndFileUntouched()
     {
         var path = NewStatePath();
-        var store = new UiStateStore(path);
-
-        _ = store.Current with
+        try
         {
-            BackgroundOpacityPercent = 20,
-            Columns = ColumnShortTitleEditor.SetAll(store.Current.Columns, true)
-        };
+            var store = new UiStateStore(path);
+            store.Commit(store.Current with { BackgroundOpacityPercent = 55 });
+            var committed = store.Current;
+            var fileBefore = File.ReadAllText(path);
+            var applied = new List<int>();
+            var preview = new BackgroundOpacityPreview(applied.Add, () => store.Current.BackgroundOpacityPercent);
 
-        Assert.Equal(BackgroundOpacityModel.Default, store.Current.BackgroundOpacityPercent);
-        Assert.All(store.Current.Columns, column => Assert.False(column.ShortTitle));
-        Assert.False(File.Exists(path));
+            preview.Preview(20);
+            preview.Preview(80);
+            preview.Revert();
+
+            Assert.Equal(new[] { 20, 80, 55 }, applied);
+            Assert.Same(committed, store.Current);
+            Assert.Equal(55, store.Current.BackgroundOpacityPercent);
+            Assert.Equal(fileBefore, File.ReadAllText(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]
