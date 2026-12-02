@@ -236,6 +236,12 @@
   <data name="InfoSheet.ErrorLoadingFormat" xml:space="preserve"><value>Error loading {0}</value></data>
 
   <data name="Window.Title.SdeFirstRunLoad" xml:space="preserve"><value>KillRight — Loading Reference Data</value></data>
+  <data name="Window.Title.UpdateNotice" xml:space="preserve"><value>KillRight — Update Available</value></data>
+  <data name="Update.Notice.Heading" xml:space="preserve"><value>KillRight {0} is available</value></data>
+  <data name="Update.Notice.Link" xml:space="preserve"><value>Open the release page</value></data>
+  <data name="Update.Notice.NotesLabel" xml:space="preserve"><value>Release notes</value></data>
+  <data name="Update.Notice.Button.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Update.Notice.Button.Skip" xml:space="preserve"><value>Skip this version</value></data>
   <data name="Sde.Button.Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Sde.Stage.CheckingManifest" xml:space="preserve"><value>Checking manifest...</value></data>
   <data name="Sde.Stage.Downloading" xml:space="preserve"><value>Downloading reference data...</value></data>

@@ -232,6 +232,15 @@ public static class UiText
     public static string SdeFailureDownload => Strings.Get("Sde.Failure.Download");
     public static string SdeFailureUnexpected => Strings.Get("Sde.Failure.Unexpected");
 
+    public static string WindowTitleUpdateNotice => Strings.Get("Window.Title.UpdateNotice");
+    public static string UpdateNoticeLink => Strings.Get("Update.Notice.Link");
+    public static string UpdateNoticeNotesLabel => Strings.Get("Update.Notice.NotesLabel");
+    public static string UpdateNoticeButtonClose => Strings.Get("Update.Notice.Button.Close");
+    public static string UpdateNoticeButtonSkip => Strings.Get("Update.Notice.Button.Skip");
+
+    public static string FormatUpdateNoticeHeading(string version) =>
+        string.Format(CultureInfo.CurrentCulture, Strings.Get("Update.Notice.Heading"), version);
+
     public static string PlaceholderDash => Strings.Get("Placeholder.Dash");
     public static string PlaceholderUnk => Strings.Get("Placeholder.Unk");
     public static string PlaceholderUnkLower => Strings.Get("Placeholder.UnkLower");
