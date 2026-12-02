@@ -1,6 +1,7 @@
 using Killright.UI.Resources;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Media;
 using Killright.Core.Style;
 using Killright.UI.Analysis;
@@ -91,8 +92,21 @@ public class PilotReportRow : INotifyPropertyChanged
     public string? RelationshipConfidenceBand
     {
         get => _relationshipConfidenceBand;
-        set => SetField(ref _relationshipConfidenceBand, value);
+        set
+        {
+            if (_relationshipConfidenceBand == value)
+                return;
+
+            _relationshipConfidenceBand = value;
+            OnPropertyChanged(nameof(RelationshipConfidenceBand));
+            OnPropertyChanged(nameof(RelationshipGlyphVisibility));
+            OnPropertyChanged(nameof(RelationshipStrengthMargin));
+        }
     }
+
+    public Visibility RelationshipGlyphVisibility => RelationshipCellAlignment.GlyphVisibility(_relationshipConfidenceBand);
+
+    public Thickness RelationshipStrengthMargin => RelationshipCellAlignment.StrengthMargin(_relationshipConfidenceBand);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

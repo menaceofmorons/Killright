@@ -217,8 +217,8 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding RelationshipStrengthDisplay}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                                    <controls:ConfidenceGlyph Confidence="{Binding RelationshipConfidenceBand}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding RelationshipStrengthDisplay}" VerticalAlignment="Center" Margin="{Binding RelationshipStrengthMargin}" />
+                                    <controls:ConfidenceGlyph Confidence="{Binding RelationshipConfidenceBand}" Visibility="{Binding RelationshipGlyphVisibility}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
