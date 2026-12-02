@@ -18,6 +18,16 @@ public sealed class UpdateCheckRunnerTests
         Assert.Equal(1, client.Calls);
     }
 
+    [Fact]
+    public async Task BetaReleaseIsNewerThanAlphaBuild_RaisesEvent()
+    {
+        var (runner, _, raised, _) = Create("1.0.0-alpha.1", Found("1.0.0-beta.1"));
+
+        await runner.Start(default);
+
+        Assert.Equal("1.0.0-beta.1", Assert.Single(raised).Version);
+    }
+
     [Theory]
     [InlineData("1.0.0")]
     [InlineData("0.9.0")]
