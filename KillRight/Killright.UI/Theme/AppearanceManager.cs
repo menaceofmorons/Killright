@@ -9,6 +9,10 @@ public static class AppearanceManager
 {
     public const string NewPilotBrushKey = "Brush.Row.NewPilot";
 
+    public const string MainWindowBackgroundBrushKey = "Brush.Main.WindowBackground";
+    public const string MainGridBackgroundBrushKey = "Brush.Main.GridBackground";
+
+    private static int _backgroundOpacity = BackgroundOpacityModel.Default;
     private static ResourceDictionary? _themeDictionary;
     private static string? _newPilotHex;
     private static double _newPilotOpacity;
@@ -23,6 +27,7 @@ public static class AppearanceManager
         var dictionary = new ResourceDictionary { Source = AppearanceResourceMap.ThemeDictionaryUri(resolved) };
         Replace(ref _themeDictionary, dictionary);
         ResolvedTheme = resolved;
+        RefreshBackgroundBrushes();
 
         if (_newPilotApplied)
             ApplyNewPilotColor(_newPilotHex, _newPilotOpacity, resolved);
@@ -43,6 +48,27 @@ public static class AppearanceManager
             resources[NewPilotBrushKey] = new SolidColorBrush(HighlightColorCalculator.ForNewPilot(color, highlightOpacity));
         else
             resources.Remove(NewPilotBrushKey);
+    }
+
+    public static void ApplyBackgroundOpacity(int percent)
+    {
+        _backgroundOpacity = BackgroundOpacityModel.Clamp(percent);
+        RefreshBackgroundBrushes();
+    }
+
+    private static void RefreshBackgroundBrushes()
+    {
+        var resources = Application.Current.Resources;
+        resources[MainWindowBackgroundBrushKey] = DrawnBackground(resources["Brush.Window.Background"]);
+        resources[MainGridBackgroundBrushKey] = DrawnBackground(resources["Brush.Grid.Background"]);
+    }
+
+    private static Brush DrawnBackground(object? themeBrush)
+    {
+        var color = themeBrush is SolidColorBrush solid ? solid.Color : Colors.Transparent;
+        var brush = new SolidColorBrush(BackgroundOpacityModel.ApplyToBackground(color, _backgroundOpacity));
+        brush.Freeze();
+        return brush;
     }
 
     public static void ApplyFontTier(GridFontTier tier)

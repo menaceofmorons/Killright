@@ -8,7 +8,8 @@
         Title="{x:Static resources:UiText.WindowTitleMain}"
         WindowStyle="None"
         ResizeMode="CanResize"
-        Background="{DynamicResource Brush.Window.Background}"
+        AllowsTransparency="True"
+        Background="{DynamicResource Brush.Main.WindowBackground}"
         PreviewKeyDown="Window_PreviewKeyDown"
         PreviewMouseLeftButtonDown="Window_PreviewMouseLeftButtonDown">
     <shell:WindowChrome.WindowChrome>
@@ -134,7 +135,7 @@
                       GridLinesVisibility="Horizontal"
                       HeadersVisibility="Column"
                       BorderThickness="0"
-                      Background="{DynamicResource Brush.Grid.Background}"
+                      Background="{DynamicResource Brush.Main.GridBackground}"
                       HorizontalGridLinesBrush="{DynamicResource Brush.Border}"
                       Foreground="{DynamicResource Brush.Text.Primary}"
                       RowHeight="{DynamicResource GridRowHeight}"
@@ -183,7 +184,7 @@
                 </DataGrid.Resources>
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
-                        <Setter Property="Background" Value="{DynamicResource Brush.Grid.Background}" />
+                        <Setter Property="Background" Value="{DynamicResource Brush.Main.GridBackground}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding RowBackgroundKind}" Value="NewPilot">
                                 <Setter Property="Background" Value="{DynamicResource Brush.Row.NewPilot}" />
