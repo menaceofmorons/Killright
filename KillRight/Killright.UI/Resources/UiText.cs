@@ -67,6 +67,7 @@ public static class UiText
     public static string MenuTabConfig => Strings.Get("Menu.Tab.Config");
     public static string MenuConfigAlwaysOnTop => Strings.Get("Menu.Config.AlwaysOnTop");
     public static string MenuConfigSkipBackupOnClose => Strings.Get("Menu.Config.SkipBackupOnClose");
+    public static string MenuConfigCheckForUpdates => Strings.Get("Menu.Config.CheckForUpdates");
     public static string MenuConfigDefaultSectionTitle => Strings.Get("Menu.Config.DefaultSectionTitle");
     public static string MenuConfigSave => Strings.Get("Menu.Config.Save");
     public static string MenuConfigResetMine => Strings.Get("Menu.Config.ResetMine");

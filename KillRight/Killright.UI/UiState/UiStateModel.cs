@@ -81,6 +81,8 @@ public sealed record UserDefaultSnapshot
 
     public int BackgroundOpacityPercent { get; init; } = BackgroundOpacityModel.Default;
 
+    public bool CheckForUpdates { get; init; } = UiStateDefaults.CheckForUpdates;
+
     public IReadOnlyList<ColumnState> Columns { get; init; } = UiStateDefaults.DefaultColumns;
 
     public string PilotHighlightColorHex { get; init; } = UiStateDefaults.PilotHighlightColorHex;
@@ -110,6 +112,10 @@ public sealed record UiStateModel
 
     public int BackgroundOpacityPercent { get; init; } = BackgroundOpacityModel.Default;
 
+    public bool CheckForUpdates { get; init; } = UiStateDefaults.CheckForUpdates;
+
+    public string? SkippedUpdateVersion { get; init; }
+
     public IReadOnlyList<ColumnState> Columns { get; init; } = UiStateDefaults.DefaultColumns;
 
     public bool DeveloperTabRevealed { get; init; } = UiStateDefaults.DeveloperTabRevealed;
@@ -134,6 +140,7 @@ public static class UiStateDefaults
     public const AppTheme Theme = AppTheme.FollowWindows;
     public const GridFontTier DefaultGridFontTier = GridFontTier.Medium;
     public const bool DeveloperTabRevealed = false;
+    public const bool CheckForUpdates = true;
     public const string PilotHighlightColorHex = "#FFADD8E6";
     public const string RelatedHighlightColorHex = "#FF90EE90";
     public const string? NewPilotColorHex = null;
