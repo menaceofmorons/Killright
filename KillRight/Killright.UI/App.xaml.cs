@@ -131,6 +131,7 @@ public partial class App : Application
 
         AppearanceManager.ApplyTheme(UiState.Current.Theme);
         AppearanceManager.ApplyFontTier(UiState.Current.GridFontTier);
+        AppearanceManager.ApplyBackgroundOpacity(UiState.Current.BackgroundOpacityPercent);
         AppearanceManager.ApplyNewPilotColor(UiState.Current.NewPilotColorHex, Settings.HighlightOpacity);
 
         var databasePath = Path.Combine(

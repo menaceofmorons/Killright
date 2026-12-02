@@ -40,6 +40,7 @@ public partial class MenuModalWindow : Window
         ResetMineButton.IsEnabled = _workingState.UserDefault is not null;
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
+        ShowBackgroundOpacity();
         RefreshColumnsList();
         RefreshPilotSwatches();
         RefreshRelatedSwatches();
@@ -84,6 +85,27 @@ public partial class MenuModalWindow : Window
         var tier = Enum.Parse<GridFontTier>((string)item.Tag);
         _workingState = _workingState with { GridFontTier = tier };
         AppearanceManager.ApplyFontTier(tier);
+    }
+
+    private void BackgroundOpacity_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_initializing)
+            return;
+
+        var percent = BackgroundOpacityModel.Clamp((int)Math.Round(e.NewValue));
+        _workingState = _workingState with { BackgroundOpacityPercent = percent };
+        BackgroundOpacityValueText.Text = $"{percent} %";
+        AppearanceManager.ApplyBackgroundOpacity(percent);
+    }
+
+    private void ShowBackgroundOpacity()
+    {
+        var wasInitializing = _initializing;
+        _initializing = true;
+        BackgroundOpacitySlider.Value = _workingState.BackgroundOpacityPercent;
+        BackgroundOpacityValueText.Text = $"{_workingState.BackgroundOpacityPercent} %";
+        _initializing = wasInitializing;
+        AppearanceManager.ApplyBackgroundOpacity(_workingState.BackgroundOpacityPercent);
     }
 
     private void RefreshPilotSwatches()
@@ -456,6 +478,7 @@ public partial class MenuModalWindow : Window
         AlwaysOnTopCheckBox.IsChecked = _workingState.AlwaysOnTop;
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
+        ShowBackgroundOpacity();
         RefreshColumnsList();
         RefreshPilotSwatches();
         RefreshRelatedSwatches();
@@ -485,6 +508,7 @@ public partial class MenuModalWindow : Window
             AlwaysOnTop = UiStateDefaults.AlwaysOnTop,
             Theme = UiStateDefaults.Theme,
             GridFontTier = UiStateDefaults.DefaultGridFontTier,
+            BackgroundOpacityPercent = BackgroundOpacityModel.Default,
             Columns = UiStateDefaults.DefaultColumns,
             PilotHighlightColorHex = UiStateDefaults.PilotHighlightColorHex,
             RelatedHighlightColorHex = UiStateDefaults.RelatedHighlightColorHex,
@@ -494,6 +518,7 @@ public partial class MenuModalWindow : Window
         AlwaysOnTopCheckBox.IsChecked = _workingState.AlwaysOnTop;
         SelectComboBoxItem(ThemeComboBox, _workingState.Theme.ToString());
         SelectComboBoxItem(FontTierComboBox, _workingState.GridFontTier.ToString());
+        ShowBackgroundOpacity();
         RefreshColumnsList();
         RefreshPilotSwatches();
         RefreshRelatedSwatches();
@@ -588,6 +613,7 @@ public partial class MenuModalWindow : Window
             _owner.ApplyPreviewBounds(App.UiState.Current);
             AppearanceManager.ApplyTheme(App.UiState.Current.Theme);
             AppearanceManager.ApplyFontTier(App.UiState.Current.GridFontTier);
+            AppearanceManager.ApplyBackgroundOpacity(App.UiState.Current.BackgroundOpacityPercent);
             _owner.ApplyPreviewColumns(App.UiState.Current);
             _owner.ApplyPreviewNewPilotColor(App.UiState.Current.NewPilotColorHex);
         }
