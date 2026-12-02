@@ -148,7 +148,21 @@
             </TabItem>
             <TabItem Header="{x:Static resources:UiText.MenuTabColumns}">
                 <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="{x:Static resources:UiText.MenuColumnsAllShort}"
+                                Padding="10,2"
+                                Click="AllShort_Click" />
+                        <Button Content="{x:Static resources:UiText.MenuColumnsAllFull}"
+                                Padding="10,2"
+                                Margin="8,0,0,0"
+                                Click="AllFull_Click" />
+                    </StackPanel>
                     <ListBox x:Name="ColumnsListBox"
+                             Grid.Row="1"
                              BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              AllowDrop="True"
@@ -160,6 +174,7 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0"
                                                Text="⠿"
@@ -174,6 +189,13 @@
                                               IsEnabled="{Binding CanHide}"
                                               Checked="ColumnVisibility_Changed"
                                               Unchecked="ColumnVisibility_Changed" />
+                                    <CheckBox Grid.Column="2"
+                                              Content="{x:Static resources:UiText.MenuColumnsShort}"
+                                              Margin="8,0,0,0"
+                                              IsChecked="{Binding IsShort}"
+                                              Visibility="{Binding ShortVisibility}"
+                                              Checked="ColumnShort_Changed"
+                                              Unchecked="ColumnShort_Changed" />
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
