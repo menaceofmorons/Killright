@@ -1,7 +1,14 @@
+param(
+    [Alias('Version')]
+    [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$')]
+    [string]$VersionOverride
+)
+
 $ErrorActionPreference = 'Stop'
 
 $version   = '1.0.0-beta.1'
-$codeRoot  = Split-Path $PSScriptRoot -Parent
+if ($VersionOverride) { $version = $VersionOverride }
+$codeRoot= Split-Path $PSScriptRoot -Parent
 $engineDir = Join-Path $codeRoot 'killright_engine'
 $uiProject = Join-Path $codeRoot 'KillRight\Killright.UI\Killright.UI.csproj'
 $out       = Join-Path $PSScriptRoot 'out'
