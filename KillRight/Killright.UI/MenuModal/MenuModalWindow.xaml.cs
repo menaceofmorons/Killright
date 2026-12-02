@@ -26,6 +26,9 @@ public partial class MenuModalWindow : Window
     private bool _workingSkipBackupOnClose;
     private bool _initializing = true;
     private bool _committed;
+    private readonly BackgroundOpacityPreview _opacityPreview = new(
+        AppearanceManager.ApplyBackgroundOpacity,
+        () => App.UiState.Current.BackgroundOpacityPercent);
     private bool _settingIgnoreEntryFromGrid;
     private long? _pendingKnownEntityId;
 
@@ -92,10 +95,9 @@ public partial class MenuModalWindow : Window
         if (_initializing)
             return;
 
-        var percent = BackgroundOpacityModel.Clamp((int)Math.Round(e.NewValue));
+        var percent = _opacityPreview.Preview((int)Math.Round(e.NewValue));
         _workingState = _workingState with { BackgroundOpacityPercent = percent };
         BackgroundOpacityValueText.Text = $"{percent} %";
-        AppearanceManager.ApplyBackgroundOpacity(percent);
     }
 
     private void ShowBackgroundOpacity()
@@ -105,7 +107,7 @@ public partial class MenuModalWindow : Window
         BackgroundOpacitySlider.Value = _workingState.BackgroundOpacityPercent;
         BackgroundOpacityValueText.Text = $"{_workingState.BackgroundOpacityPercent} %";
         _initializing = wasInitializing;
-        AppearanceManager.ApplyBackgroundOpacity(_workingState.BackgroundOpacityPercent);
+        _opacityPreview.Preview(_workingState.BackgroundOpacityPercent);
     }
 
     private void RefreshPilotSwatches()
@@ -640,7 +642,7 @@ public partial class MenuModalWindow : Window
             _owner.ApplyPreviewBounds(App.UiState.Current);
             AppearanceManager.ApplyTheme(App.UiState.Current.Theme);
             AppearanceManager.ApplyFontTier(App.UiState.Current.GridFontTier);
-            AppearanceManager.ApplyBackgroundOpacity(App.UiState.Current.BackgroundOpacityPercent);
+            _opacityPreview.Revert();
             _owner.ApplyPreviewColumns(App.UiState.Current);
             _owner.ApplyPreviewNewPilotColor(App.UiState.Current.NewPilotColorHex);
         }

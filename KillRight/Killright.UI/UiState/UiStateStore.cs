@@ -13,7 +13,11 @@ public sealed class UiStateStore
         _statePath = statePath ?? UiStateLoader.GetDefaultStatePath();
 
         var result = UiStateLoader.LoadOrDefault(_statePath);
-        _current = result.State with { Columns = UiStateDefaults.ReconcileColumns(result.State.Columns) };
+        _current = result.State with
+        {
+            Columns = UiStateDefaults.ReconcileColumns(result.State.Columns),
+            BackgroundOpacityPercent = BackgroundOpacityModel.Clamp(result.State.BackgroundOpacityPercent)
+        };
         WasCorruptOnLoad = result.WasCorrupt;
         IsUsingDefaults = !result.FileExisted || result.WasCorrupt;
 
