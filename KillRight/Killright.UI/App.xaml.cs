@@ -6,6 +6,9 @@ using System.Windows;
 using Killright.Integration.Esi;
 using Killright.Integration.RateLimiting;
 using Killright.Integration.Sde;
+using Killright.Integration.UpdateCheck;
+using Killright.Core.UpdateCheck;
+using Killright.UI.Shortcuts;
 using Killright.Integration.zKill;
 using Killright.Shared.Killmails;
 using Killright.Shared.Time;
@@ -56,6 +59,9 @@ public partial class App : Application
     public static IDatabaseBackupService BackupService { get; private set; } = null!;
     public static bool SkipBackupOnClose { get; set; }
 
+    public static UpdateCheckRunner UpdateCheck { get; private set; } = null!;
+
+    private static readonly CancellationTokenSource _updateCheckCancellation = new();
     private static IDisposable? _unobservedFailureSubscription;
     private static bool _startupRefused;
     private static readonly TimeSpan ShutdownWaitTimeout = TimeSpan.FromSeconds(5);
@@ -343,6 +349,19 @@ public partial class App : Application
             () => PurgeScheduler.RunStartupPassAsync(),
             "Startup purge",
             EngineFailureLog.Record);
+
+        UpdateCheck =
+            new UpdateCheckRunner(
+                new UpdateCheckClient(new HttpClient(), EngineFailureLog.Record),
+                AppVersion.Read(typeof(App).Assembly),
+                UiState.Current.CheckForUpdates,
+                UiState.Current.SkippedUpdateVersion,
+                EngineFailureLog.Record);
+
+        _ = BackgroundFailureRecorder.RunAsync(
+            () => UpdateCheck.Start(_updateCheckCancellation.Token),
+            "Update check",
+            EngineFailureLog.Record);
     }
 
     private static void ShowStartupFailure(StartupFailureReason reason)
@@ -402,6 +421,8 @@ public partial class App : Application
         ExitEventArgs e)
     {
         var workStopped = true;
+
+        _updateCheckCancellation.Cancel();
 
         try
         {
