@@ -117,6 +117,50 @@ public sealed class TintedRowFillTests
         });
     }
 
+    [Theory]
+    [InlineData(AppTheme.Dark, 0x31, 0x31, 0x33, 0x25, 0x25, 0x26)]
+    [InlineData(AppTheme.Light, 0xEC, 0xEC, 0xEC, 0xFF, 0xFF, 0xFF)]
+    public void DefaultNewPilotRow_FollowsTheOpacity_AndTheOpaqueKeyStaysAtTheThemeColour(
+        AppTheme theme, byte tr, byte tg, byte tb, byte gr, byte gg, byte gb)
+    {
+        Sta.Run(() =>
+        {
+            var previousTheme = AppearanceManager.ResolvedTheme;
+            var previousPercent = AppearanceManager.BackgroundOpacityPercent;
+            var previousDictionaries = Application.Current.Resources.MergedDictionaries.ToArray();
+
+            try
+            {
+                var themeColour = Color.FromRgb(tr, tg, tb);
+                var grid = Color.FromRgb(gr, gg, gb);
+                AppearanceManager.ApplyTheme(theme);
+                AppearanceManager.ApplyNewPilotColor(null, TintOpacity);
+                var resources = Application.Current.Resources;
+
+                foreach (var percent in new[] { 100, 55, 10 })
+                {
+                    AppearanceManager.ApplyBackgroundOpacity(percent);
+
+                    var row = ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color;
+                    Assert.Equal(TintedRowFill.Compose(grid, themeColour, percent), row);
+                    Assert.Equal(themeColour, ((SolidColorBrush)resources[AppearanceManager.NewPilotOpaqueBrushKey]).Color);
+                }
+            }
+            finally
+            {
+                AppearanceManager.ApplyNewPilotColor(null, TintOpacity);
+                AppearanceManager.ApplyTheme(previousTheme);
+                AppearanceManager.ApplyBackgroundOpacity(previousPercent);
+
+                var merged = Application.Current.Resources.MergedDictionaries;
+                merged.Clear();
+
+                foreach (var dictionary in previousDictionaries)
+                    merged.Add(dictionary);
+            }
+        });
+    }
+
     [Fact]
     public void HeaderAndNewPilotBrushes_FollowTheOpacityAndTheTheme_WithoutChangingTheThemeBrushes()
     {
