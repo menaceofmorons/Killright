@@ -21,7 +21,7 @@ public sealed class TintedRowFillTests
     [InlineData(100)]
     [InlineData(55)]
     [InlineData(10)]
-    public void TintedRow_HasTheSameColourAtEverySliderSetting_AndAlphaEqualToTheSetting(int percent)
+    public void TintedRow_HasTheSameColourAtEverySliderSetting_AndAlphaEqualToTheSettingDownToTheFloor(int percent)
     {
         foreach (var row in new[] { DarkRow, LightRow })
         {
@@ -29,8 +29,20 @@ public sealed class TintedRowFillTests
             var drawn = TintedRowFill.Compose(row, HighlightColorCalculator.ForNewPilot(Tint, TintOpacity), percent);
 
             Assert.Equal((reference.R, reference.G, reference.B), (drawn.R, drawn.G, drawn.B));
-            Assert.Equal((byte)Math.Round(255 * percent / 100d, MidpointRounding.AwayFromZero), drawn.A);
+            Assert.Equal((byte)Math.Round(255 * Math.Max(percent, TintedRowFill.TintFloorPercent) / 100d, MidpointRounding.AwayFromZero), drawn.A);
         }
+    }
+
+    [Theory]
+    [InlineData(49, 128)]
+    [InlineData(10, 128)]
+    [InlineData(50, 128)]
+    [InlineData(70, 179)]
+    public void TintedRow_AlphaNeverFallsBelowTheFloor(int percent, byte expectedAlpha)
+    {
+        var drawn = TintedRowFill.Compose(DarkRow, HighlightColorCalculator.ForPilot(Tint, TintOpacity), percent);
+
+        Assert.Equal(expectedAlpha, drawn.A);
     }
 
     [Fact]
@@ -62,7 +74,7 @@ public sealed class TintedRowFillTests
         foreach (var tinted in rows)
         {
             var brush = Assert.IsType<SolidColorBrush>(tinted.HighlightBrush);
-            Assert.Equal((byte)102, brush.Color.A);
+            Assert.Equal((byte)128, brush.Color.A);
         }
 
         Assert.Equal(TintedRowFill.Compose(row, HighlightColorCalculator.ForPilot(Tint, TintOpacity), 40), ((SolidColorBrush)hovered.HighlightBrush!).Color);
