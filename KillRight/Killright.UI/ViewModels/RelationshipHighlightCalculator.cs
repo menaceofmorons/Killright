@@ -85,7 +85,10 @@ public static class RelationshipHighlightCalculator
         if (pilot.CharacterId is null)
         {
             foreach (var row in rows)
+            {
                 row.HighlightBrush = null;
+                row.IsHighlightShowing = false;
+            }
 
             return;
         }
@@ -94,6 +97,8 @@ public static class RelationshipHighlightCalculator
 
         foreach (var row in rows)
         {
+            row.IsHighlightShowing = true;
+
             Color? tint = Classify(row, pilot, isNpc, out _) switch
             {
                 RowRole.Pilot => HighlightColorCalculator.ForPilot(pilotColor, highlightOpacity),
@@ -115,6 +120,7 @@ public static class RelationshipHighlightCalculator
         foreach (var row in rows)
         {
             row.HighlightBrush = null;
+            row.IsHighlightShowing = false;
             ResetRelationshipValues(row);
         }
     }

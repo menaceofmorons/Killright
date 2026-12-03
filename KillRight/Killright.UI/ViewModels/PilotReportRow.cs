@@ -75,9 +75,16 @@ public class PilotReportRow : INotifyPropertyChanged
         set => SetField(ref _isNewPilot, value, nameof(RowBackgroundKind));
     }
 
+    private bool _isHighlightShowing;
+    public bool IsHighlightShowing
+    {
+        get => _isHighlightShowing;
+        set => SetField(ref _isHighlightShowing, value, nameof(RowBackgroundKind));
+    }
+
     public RowBackgroundKind RowBackgroundKind => _highlightBrush is not null
         ? RowBackgroundKind.Highlight
-        : _isNewPilot
+        : _isNewPilot && !_isHighlightShowing
             ? RowBackgroundKind.NewPilot
             : RowBackgroundKind.None;
 
