@@ -71,6 +71,53 @@ public sealed class TintedRowFillTests
     }
 
     [Fact]
+    public void UnclassifiedRow_KeepsANullBrush()
+    {
+        var hovered = new PilotReportRow { CharacterId = 1, Pilot = "A" };
+        var stranger = new PilotReportRow { CharacterId = 9, Pilot = "Z" };
+
+        RelationshipHighlightCalculator.ApplyTints(new[] { hovered, stranger }, hovered, _ => false, Tint, Tint, TintOpacity, AppTheme.Dark, DarkRow, 40);
+
+        Assert.NotNull(hovered.HighlightBrush);
+        Assert.Null(stranger.HighlightBrush);
+    }
+
+    [Fact]
+    public void DrawnBrushesRefreshed_FiresOnOpacityAndThemeChanges()
+    {
+        Sta.Run(() =>
+        {
+            var previousTheme = AppearanceManager.ResolvedTheme;
+            var previousPercent = AppearanceManager.BackgroundOpacityPercent;
+            var previousDictionaries = Application.Current.Resources.MergedDictionaries.ToArray();
+            var count = 0;
+            void Handler() => count++;
+            AppearanceManager.DrawnBrushesRefreshed += Handler;
+
+            try
+            {
+                AppearanceManager.ApplyBackgroundOpacity(70);
+                Assert.Equal(1, count);
+
+                AppearanceManager.ApplyTheme(AppTheme.Dark);
+                Assert.Equal(2, count);
+            }
+            finally
+            {
+                AppearanceManager.DrawnBrushesRefreshed -= Handler;
+                AppearanceManager.ApplyTheme(previousTheme);
+                AppearanceManager.ApplyBackgroundOpacity(previousPercent);
+
+                var merged = Application.Current.Resources.MergedDictionaries;
+                merged.Clear();
+
+                foreach (var dictionary in previousDictionaries)
+                    merged.Add(dictionary);
+            }
+        });
+    }
+
+    [Fact]
     public void HeaderAndNewPilotBrushes_FollowTheOpacityAndTheTheme_WithoutChangingTheThemeBrushes()
     {
         Sta.Run(() =>
@@ -96,14 +143,26 @@ public sealed class TintedRowFillTests
                 Assert.Equal((themeHeader.R, themeHeader.G, themeHeader.B), (dimmed.R, dimmed.G, dimmed.B));
                 Assert.Equal((byte)102, dimmed.A);
                 Assert.Equal(themeHeader, ((SolidColorBrush)resources["Brush.Header.Background"]).Color);
-                Assert.Equal((byte)102, ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color.A);
+                Assert.True(HighlightColorResolver.TryResolveColor("#FFADD8E6", AppTheme.Dark, out var darkColor));
+                var tint = HighlightColorCalculator.ForNewPilot(darkColor, TintOpacity);
+                var darkGrid = ((SolidColorBrush)resources["Brush.Grid.Background"]).Color;
+                Assert.Equal(TintedRowFill.Compose(darkGrid, tint, 40), ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color);
+                Assert.Equal(tint, ((SolidColorBrush)resources[AppearanceManager.NewPilotOpaqueBrushKey]).Color);
+
+                AppearanceManager.ApplyBackgroundOpacity(100);
+                Assert.Equal(TintedRowFill.Compose(darkGrid, tint, 100), ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color);
+                AppearanceManager.ApplyBackgroundOpacity(40);
 
                 AppearanceManager.ApplyTheme(AppTheme.Light);
 
                 var lightHeader = ((SolidColorBrush)resources["Brush.Header.Background"]).Color;
                 var lightDrawn = ((SolidColorBrush)resources[AppearanceManager.MainHeaderBackgroundBrushKey]).Color;
                 Assert.Equal((lightHeader.R, lightHeader.G, lightHeader.B, (byte)102), (lightDrawn.R, lightDrawn.G, lightDrawn.B, lightDrawn.A));
-                Assert.Equal((byte)102, ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color.A);
+                var lightGrid = ((SolidColorBrush)resources["Brush.Grid.Background"]).Color;
+                Assert.True(HighlightColorResolver.TryResolveColor("#FFADD8E6", AppTheme.Light, out var lightColor));
+                var lightTint = HighlightColorCalculator.ForNewPilot(lightColor, TintOpacity);
+                Assert.Equal(TintedRowFill.Compose(lightGrid, lightTint, 40), ((SolidColorBrush)resources[AppearanceManager.NewPilotBrushKey]).Color);
+                Assert.Equal(lightTint, ((SolidColorBrush)resources[AppearanceManager.NewPilotOpaqueBrushKey]).Color);
             }
             finally
             {
