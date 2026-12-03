@@ -62,7 +62,11 @@ public static class AppearanceManager
         else
         {
             resources.Remove(NewPilotBrushKey);
-            resources[NewPilotOpaqueBrushKey] = resources[NewPilotBrushKey];
+            var themeBrush = resources[NewPilotBrushKey];
+            resources[NewPilotOpaqueBrushKey] = themeBrush;
+
+            if (themeBrush is SolidColorBrush themeSolid && GridRowColor is { } gridColor)
+                resources[NewPilotBrushKey] = TintedRowFill.ComposeBrush(gridColor, themeSolid.Color, _backgroundOpacity);
         }
     }
 
