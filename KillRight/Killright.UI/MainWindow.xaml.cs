@@ -496,7 +496,10 @@ public partial class MainWindow : Window
         if (_hold.HighlightPilot is not { } highlightPilot)
         {
             foreach (var row in rows)
+            {
                 row.HighlightBrush = null;
+                row.IsHighlightShowing = false;
+            }
 
             return;
         }
