@@ -30,7 +30,7 @@ metadata:
 - zKillboard API calls (killmails, statistics, prices, posting, history dumps, R2Z2 feed): the official wiki https://github.com/zKillboard/zKillboard/wiki and its API sub-pages are the source; consult them before implementing or changing any zKill integration, never rely on assumptions (pre-framework)
 - The engine dll location is resolved from `CARGO_TARGET_DIR`, falling back to `killright_engine/target` (`EngineTargetDir` in `Killright.UI.csproj`, same rule in `Build-Package.ps1`); never hard-code a cargo output path in a project, script or test (WS-1.1)
 - `KillrightEngineRuntime` binds exports through `INativeLibrary.GetExport<T>`; test fakes must return delegates, not function pointers (`GetDelegateForFunctionPointer` hands back the original delegate type) (WS-1.3)
-- `Killright.UI.csproj` copies the engine dll from the cargo output for the build configuration (`debug`/`release`); a missing dll fails the build with MSB3030, so build the engine in the matching profile (`--release` for Release) first (WS-1.3)
+- `Killright.UI.csproj` copies the engine dll from the cargo output for the build configuration (`debug`/`release`); a missing dll fails the build with MSB3030, so build the engine in the matching profile (`--release` for Release) first, including in every fresh worktree before any `dotnet test` (WS-1.3, WS-BU01.3)
 - xunit test classes that initialise the real engine share one `[Collection("RealEngine")]`; the engine runtime is process-wide, so parallel classes fail intermittently (WS-1.4)
 - Group Detection skips pairs whose current identities share a corporation; seeded test pilots need distinct corporation ids (WS-1.4)
 - A stub `HttpMessageHandler` that returns synchronously ignores a pre-cancelled token; cancellation tests need a handler that awaits the token (WS-1.5)
@@ -44,3 +44,4 @@ metadata:
 - Test seed rows timestamped with SQL `unixepoch()` ignore `ApplicationClock`; take seed times from the application clock (WS-1.Integration)
 - A WPF `UserControl` with a fixed Width still takes layout space when empty; collapse it rather than rely on centring (WS-BU01.1)
 - In `Killright.UI`, `Style` resolves to the namespace `Killright.UI.Style`; use `System.Windows.Style` in code-behind (WS-BU01.1)
+- `KillRightDatabase.Close()` and `SetAsideFiles()` call the process-wide `SqliteConnection.ClearAllPools()`; `Killright.Storage.Tests` therefore runs with assembly-level parallelisation disabled, keep it so (WS-BU01.3)
