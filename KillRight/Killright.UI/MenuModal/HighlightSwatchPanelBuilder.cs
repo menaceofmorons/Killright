@@ -33,7 +33,7 @@ public static class HighlightSwatchPanelBuilder
                 }
             };
 
-            defaultBorder.SetResourceReference(Border.BackgroundProperty, AppearanceManager.NewPilotBrushKey);
+            defaultBorder.SetResourceReference(Border.BackgroundProperty, AppearanceManager.NewPilotOpaqueBrushKey);
             defaultBorder.MouseLeftButtonDown += (_, _) => onSelectDefault();
             panel.Children.Add(defaultBorder);
         }
@@ -63,6 +63,6 @@ public static class HighlightSwatchPanelBuilder
         if (HighlightColorResolver.TryResolveColor(selectedHex, resolvedTheme, out var color))
             chip.Background = new SolidColorBrush(color);
         else
-            chip.SetResourceReference(Border.BackgroundProperty, AppearanceManager.NewPilotBrushKey);
+            chip.SetResourceReference(Border.BackgroundProperty, AppearanceManager.NewPilotOpaqueBrushKey);
     }
 }

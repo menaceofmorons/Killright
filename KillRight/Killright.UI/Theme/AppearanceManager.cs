@@ -9,6 +9,8 @@ public static class AppearanceManager
 {
     public const string NewPilotBrushKey = "Brush.Row.NewPilot";
 
+    public const string NewPilotOpaqueBrushKey = "Brush.Row.NewPilot.Opaque";
+
     public const string MainWindowBackgroundBrushKey = "Brush.Main.WindowBackground";
     public const string MainGridBackgroundBrushKey = "Brush.Main.GridBackground";
     public const string MainHeaderBackgroundBrushKey = "Brush.Main.HeaderBackground";
@@ -55,9 +57,13 @@ public static class AppearanceManager
             resources[NewPilotBrushKey] = GridRowColor is { } rowColor
                 ? TintedRowFill.ComposeBrush(rowColor, tint, _backgroundOpacity)
                 : new SolidColorBrush(tint);
+            resources[NewPilotOpaqueBrushKey] = new SolidColorBrush(tint);
         }
         else
+        {
             resources.Remove(NewPilotBrushKey);
+            resources[NewPilotOpaqueBrushKey] = resources[NewPilotBrushKey];
+        }
     }
 
     public static void ApplyBackgroundOpacity(int percent)
