@@ -116,7 +116,7 @@ The tint clears when the mouse leaves the cell, and it is off while a Pilot Filt
 
 ### New Pilots in Scan
 
-After a scan, rows whose pilot was not in the previous scan are tinted in the new-pilot colour until the next scan.
+After a scan, rows whose pilot was not in the previous scan are tinted in the new-pilot colour until the next scan. While a Pilot or Relationship highlight is showing (hover or hold), the new-pilot tint is hidden. It returns when the highlight clears.
 
 ## Pilot Details
 
@@ -143,7 +143,7 @@ You can activate grid filters to limit what you see:
 
 Filters stack: each new filter applies to the rows still visible. A column that carries an Ignore shows `(I)` before its title and one that carries a Filter to shows `(F)`. While a Pilot Filter is on, `(F)` shows before Pilot.
 
-Filters clear when you press *Ctrl+R*, when a new scan starts, or when you hide a filtered column.
+Filters clear when you press *Ctrl+R* or hide a filtered column. A new scan keeps them, unless that would leave the scan empty. Then the filter is removed.
 
 ## Menu
 
@@ -157,6 +157,8 @@ Filters clear when you press *Ctrl+R*, when a new scan starts, or when you hide 
 - **Theme** Select the colour scheme of KillRight
 - **Highlight Colours** How Pilot, Related and New pilot are highlighted on the grid.
 - **Grid Font Size** Set to Large, Medium, Small or Tiny.
+- **Background opacity** Make the window more or less see-through. It applies to the window background, the title bar and the highlighted cells.
+- **Check for updates** When KillRight starts, check whether a new version is out. If there is, an Update Available window shows what changed and a download link.
 - **Skip Backup on Close** Skip the backup once, for this session only.
 - **Default**
   - ***Save:*** Creates a snapshot of current settings as your default
@@ -168,6 +170,8 @@ Filters clear when you press *Ctrl+R*, when a new scan starts, or when you hide 
 ![The Menu, Columns tab](images/12-menu-columns.png)
 
 Choose which columns show and in what order. Pilot cannot be hidden but can be moved.
+
+Each column can show a short title (a single letter) instead of its full title. Use **Short** on a column to switch it, or **All short** and **All full** to switch every column. You can also choose **Short title** from a column's menu in the grid.
 
 ### Ignore List
 

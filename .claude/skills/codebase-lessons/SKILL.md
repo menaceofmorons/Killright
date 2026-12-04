@@ -23,7 +23,7 @@ metadata:
 - `killright_engine` builds its lib as `cdylib` + `rlib`; the CLI bin links the lib through `rlib`, and CLI integration tests in `tests/` run it via `CARGO_BIN_EXE_killright_engine_cli` (WS-1.3)
 
 ### Conventions
-- {lesson} (WS-x.y)
+- Release notes in `CHANGELOG.md` are short: one line per change, small changes folded into one line, a general Summary; the drafted and the approved 1.0.0-beta.2 entries are in `references/release-notes-examples.md` (T-REL 1.0.0-beta.2)
 
 ### Gotchas
 - `KillRightDatabase.WriteGate` is static and shared by every instance, so parallel tests can hold it; tests that wait on it need a generous timeout (WS-1.2)
