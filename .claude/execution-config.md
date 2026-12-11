@@ -62,6 +62,13 @@ Scopes: `wave` per T-TLO §2.6; `full` per §2.7 and §3. A check must pass on a
 | unit-engine | `cargo test --manifest-path killright_engine/Cargo.toml` | `killright_engine/Cargo.toml` | full | `killright_engine/` |
 | unit-app | `dotnet test KillRight/KillRight.sln --no-restore` | `KillRight/KillRight.sln` | full | `KillRight/, killright_engine/` |
 
+## Test Data (Team Lead)
+Run before a build is handed to the Developer, so it never opens live data (`dev-testing`, Developer builds). `{build}` is the folder holding the app. An app that stores no data replaces the table with the line `none — {reason}`.
+
+| Command | Requires |
+| --- | --- |
+| `powershell -NoProfile -File scripts/refresh-test-data.ps1 "{build}"` | `scripts/refresh-test-data.ps1` |
+
 ## Release (`#T-REL`, `#T-RS`)
 | Var | Value | Notes |
 | --- | --- | --- |
