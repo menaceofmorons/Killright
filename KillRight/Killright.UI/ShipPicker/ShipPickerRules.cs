@@ -7,6 +7,8 @@ public static class ShipNameFilter
 {
     public static IReadOnlyList<SdeShip> Apply(IReadOnlyList<SdeShip> ships, string? text)
     {
+        ArgumentNullException.ThrowIfNull(ships);
+
         var needle = text?.Trim();
 
         if (string.IsNullOrEmpty(needle))

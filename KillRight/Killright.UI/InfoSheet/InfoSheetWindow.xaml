@@ -10,11 +10,16 @@
         Background="Transparent"
         Deactivated="InfoSheetWindow_Deactivated">
     <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Killright.UI;component/Theme/ChromeStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
         <Style x:Key="SheetTitleStyle" TargetType="Border">
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
             <Setter Property="BorderThickness" Value="0,1,0,1" />
             <Setter Property="Padding" Value="0,4,0,4" />
         </Style>
+        </ResourceDictionary>
     </Window.Resources>
     <Border Background="{DynamicResource Brush.Grid.Background}"
             BorderBrush="{DynamicResource Brush.Border}"

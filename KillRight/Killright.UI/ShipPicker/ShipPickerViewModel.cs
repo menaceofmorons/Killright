@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using Killright.Shared.Sde;
+using Killright.UI.ViewModels;
 
 namespace Killright.UI.ShipPicker;
 
@@ -14,6 +14,8 @@ public sealed class ShipPickerViewModel : INotifyPropertyChanged
 
     public ShipPickerViewModel(long characterId, IReadOnlyList<SdeShip> ships)
     {
+        ArgumentNullException.ThrowIfNull(ships);
+
         CharacterId = characterId;
         _ships = ships;
         _visibleShips = ships;
@@ -28,7 +30,7 @@ public sealed class ShipPickerViewModel : INotifyPropertyChanged
         get => _filterText;
         set
         {
-            if (!SetField(ref _filterText, value))
+            if (!PropertyChangeNotifier.SetField(this, PropertyChanged, ref _filterText, value))
                 return;
 
             VisibleShips = ShipNameFilter.Apply(_ships, value);
@@ -44,7 +46,7 @@ public sealed class ShipPickerViewModel : INotifyPropertyChanged
         get => _visibleShips;
         private set
         {
-            if (!SetField(ref _visibleShips, value))
+            if (!PropertyChangeNotifier.SetField(this, PropertyChanged, ref _visibleShips, value))
                 return;
 
             OnPropertyChanged(nameof(NoMatchesVisibility));
@@ -56,7 +58,7 @@ public sealed class ShipPickerViewModel : INotifyPropertyChanged
         get => _selectedShip;
         set
         {
-            if (!SetField(ref _selectedShip, value))
+            if (!PropertyChangeNotifier.SetField(this, PropertyChanged, ref _selectedShip, value))
                 return;
 
             OnPropertyChanged(nameof(IsOpenEnabled));
@@ -75,15 +77,5 @@ public sealed class ShipPickerViewModel : INotifyPropertyChanged
     private void OnPropertyChanged(string propertyName)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-
-    private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return false;
-
-        field = value;
-        OnPropertyChanged(propertyName!);
-        return true;
     }
 }

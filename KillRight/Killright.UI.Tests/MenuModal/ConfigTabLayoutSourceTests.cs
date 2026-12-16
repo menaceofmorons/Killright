@@ -87,6 +87,8 @@ public sealed class ConfigTabLayoutSourceTests
     [Theory]
     [InlineData("MenuModal/MenuModalWindow.xaml")]
     [InlineData("Shortcuts/ShortcutsWindow.xaml")]
+    [InlineData("InfoSheet/InfoSheetWindow.xaml")]
+    [InlineData("ShipPicker/ShipPickerWindow.xaml")]
     public void SecondaryWindows_MergeTheThemedChromeStyles(string path)
     {
         Assert.Contains("Theme/ChromeStyles.xaml", Read(path));
