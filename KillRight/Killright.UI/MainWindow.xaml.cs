@@ -26,6 +26,7 @@ using Killright.UI.ClipboardMonitoring;
 using Killright.UI.Configuration;
 using Killright.UI.Diagnostics;
 using Killright.UI.InfoSheet;
+using Killright.UI.ShipPicker;
 using Killright.UI.Interop;
 using Killright.UI.MenuModal;
 using Killright.UI.Resources;
@@ -52,6 +53,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, bool> _shortTitleById = new();
     private readonly Dictionary<DataGridColumn, System.Windows.Style> _baseHeaderStyles = new();
     private InfoSheetWindow? _infoSheet;
+    private bool _shipPickerOpen;
     private PilotReportRow? _pendingHoverRow;
     private IReadOnlySet<string>? _previousScanKeys;
     private readonly GridFilterState _filters = new();
@@ -535,13 +537,20 @@ public partial class MainWindow : Window
             LoadTotalsForInfoSheetAsync,
             LoadBirthdayForInfoSheetAsync,
             characterId => LoadLastActivityForInfoSheetAsync(characterId, lookupTag),
-            factionId => App.SdeReferenceDataStore.GetFactionName(factionId));
+            factionId => App.SdeReferenceDataStore.GetFactionName(factionId),
+            ReadShipClassificationLoaded());
 
         var infoSheet = new InfoSheetWindow(viewModel)
         {
             Owner = this,
             Topmost = Topmost
         };
+
+        if (row.CharacterId is { } shipLossesCharacterId)
+        {
+            infoSheet.ShipLossesRequested += () =>
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, () => OpenShipPicker(shipLossesCharacterId));
+        }
 
         var sheetSize = MeasureInfoSheet(infoSheet);
         var rowInDips = new Rect(
@@ -567,6 +576,48 @@ public partial class MainWindow : Window
         infoSheet.Show();
 
         _ = LoadInfoSheetAsync(viewModel, row, lookupTag);
+    }
+
+    private static bool ReadShipClassificationLoaded()
+    {
+        try
+        {
+            return App.SdeReferenceDataStore.HasShipClassification();
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void OpenShipPicker(long characterId)
+    {
+        if (_shipPickerOpen)
+            return;
+
+        IReadOnlyList<Killright.Shared.Sde.SdeShip> ships;
+
+        try
+        {
+            ships = App.SdeReferenceDataStore.GetShips();
+        }
+        catch
+        {
+            return;
+        }
+
+        _shipPickerOpen = true;
+        App.UpdateNotice.SetModalOpen(true);
+
+        try
+        {
+            new ShipPickerWindow(new ShipPickerViewModel(characterId, ships)) { Owner = this }.ShowDialog();
+        }
+        finally
+        {
+            _shipPickerOpen = false;
+            App.UpdateNotice.SetModalOpen(false);
+        }
     }
 
     private static Size MeasureInfoSheet(InfoSheetWindow infoSheet)

@@ -28,6 +28,15 @@ public partial class InfoSheetWindow : Window
         });
     }
 
+    public event Action? ShipLossesRequested;
+
+    private void ShipLosses_Click(object sender, RoutedEventArgs e)
+    {
+        _closeScheduled = true;
+        ShipLossesRequested?.Invoke();
+        Close();
+    }
+
     private void InfoSheetWindow_Deactivated(object? sender, EventArgs e)
     {
         if (!_dismissArmed || _closeScheduled)

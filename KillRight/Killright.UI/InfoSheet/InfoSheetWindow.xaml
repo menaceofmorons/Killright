@@ -138,6 +138,13 @@
                     <Run Text="{x:Static resources:UiText.InfoSheetLabelAttackers}" FontWeight="Bold" /><Run Text="{Binding LastActivityAttackersValue, Mode=OneWay}" />
                 </TextBlock>
             </StackPanel>
+
+            <Button Content="{x:Static resources:UiText.InfoSheetButtonShipLosses}"
+                    IsEnabled="{Binding IsShipLossesEnabled}"
+                    HorizontalAlignment="Right"
+                    Margin="0,8,0,0"
+                    Padding="10,2"
+                    Click="ShipLosses_Click" />
         </StackPanel>
     </Border>
 </Window>

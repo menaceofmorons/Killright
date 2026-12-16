@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using Killright.UI.Resources;
+using Killright.UI.ShipPicker;
 using Killright.UI.ViewModels;
 
 namespace Killright.UI.InfoSheet;
@@ -44,6 +45,7 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
     public string NotesValue { get; }
     public string FactionValue { get; }
     public Visibility FactionVisibility { get; }
+    public bool IsShipLossesEnabled { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -145,8 +147,10 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
         Func<long, Task<InfoSheetTotals?>> loadTotals,
         Func<string, Task<DateOnly?>> loadBirthday,
         Func<long, Task<PilotLastActivitySummary?>> loadLastActivity,
-        Func<long, string?>? lookupFactionName = null)
+        Func<long, string?>? lookupFactionName = null,
+        bool shipClassificationLoaded = false)
     {
+        IsShipLossesEnabled = ShipLossesButtonRule.IsEnabled(row.CharacterId, shipClassificationLoaded);
         _row = row;
         _loadTotals = loadTotals;
         _loadBirthday = loadBirthday;
