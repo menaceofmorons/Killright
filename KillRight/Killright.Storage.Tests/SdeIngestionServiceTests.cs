@@ -36,7 +36,7 @@ public sealed class SdeIngestionServiceTests
         var (_, store) = CreateStore();
 
         await store.ReplaceTablesAsync(new SdeReplacementData(
-            Types: [new SdeType(587, "Rifter")],
+            Types: [new SdeType(587, "Rifter", IsShip: true)],
             SolarSystems: [],
             NpcCorporationIds: [],
             BuildNumber: 3542233,
