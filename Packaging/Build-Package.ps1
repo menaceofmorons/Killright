@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$version   = '1.0.0-beta.2'
+$version   = '1.0.0-beta.3'
 if ($VersionOverride) { $version = $VersionOverride }
 $codeRoot= Split-Path $PSScriptRoot -Parent
 $engineDir = Join-Path $codeRoot 'killright_engine'
