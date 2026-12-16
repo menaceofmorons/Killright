@@ -48,3 +48,4 @@ metadata:
 - `AppearanceManager.ApplyNewPilotColor` composes the tint over `GridRowColor`, which is null until `ApplyTheme` runs; a test that checks the composed colour must apply a theme first (WS-BU01.3)
 - `HasShipClassification()` is true after any `ReplaceTablesAsync` with rows, even with no ships; to seed an unclassified table, insert with raw SQL into `main.sde_types (type_id, name)` (#WS-BU02.1)
 - `Strings.Get` returns the key itself when an entry is missing, so a mistyped key shows on screen and raises no error (#WS-BU02.1)
+- The app's data folder is fixed at `%LOCALAPPDATA%\KillRight`, so a manual run of any build touches it; run card tests of an installed build in a second Windows user account (#WS-BU02.1)
