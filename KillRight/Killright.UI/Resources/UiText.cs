@@ -222,6 +222,12 @@ public static class UiText
     public static string FormatErrorLoading(string source) =>
         string.Format(CultureInfo.CurrentCulture, Strings.Get("InfoSheet.ErrorLoadingFormat"), source);
 
+    public static string InfoSheetButtonShipLosses => Strings.Get("InfoSheet.Button.ShipLosses");
+    public static string WindowTitleShipPicker => Strings.Get("Window.Title.ShipPicker");
+    public static string ShipPickerFilterHint => Strings.Get("ShipPicker.FilterHint");
+    public static string ShipPickerNoMatches => Strings.Get("ShipPicker.NoMatches");
+    public static string ShipPickerButtonOpen => Strings.Get("ShipPicker.Button.Open");
+
     public static string WindowTitleSdeFirstRunLoad => Strings.Get("Window.Title.SdeFirstRunLoad");
     public static string SdeButtonRetry => Strings.Get("Sde.Button.Retry");
     public static string SdeStageCheckingManifest => Strings.Get("Sde.Stage.CheckingManifest");
