@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Killright.UI.Interop;
 
 namespace Killright.UI.ShipPicker;
 
@@ -11,6 +11,8 @@ public partial class ShipPickerWindow : Window
 
     public ShipPickerWindow(ShipPickerViewModel viewModel)
     {
+        ArgumentNullException.ThrowIfNull(viewModel);
+
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
@@ -46,8 +48,8 @@ public partial class ShipPickerWindow : Window
         if (address is null)
             return;
 
-        Process.Start(new ProcessStartInfo(address) { UseShellExecute = true });
-        Close();
+        if (BrowserLauncher.Open(address, "the ship losses page"))
+            Close();
     }
 
     private static DependencyObject? FindListBoxItem(DependencyObject source)

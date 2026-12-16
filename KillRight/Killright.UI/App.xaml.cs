@@ -24,6 +24,7 @@ using Killright.UI.Analysis;
 using Killright.UI.Configuration;
 using Killright.UI.Diagnostics;
 using Killright.UI.InfoSheet;
+using Killright.UI.Interop;
 using Killright.UI.Resources;
 using Killright.UI.Scan;
 using Killright.UI.Sde;
@@ -384,14 +385,7 @@ public partial class App : Application
 
     private static void OpenInBrowser(Uri url)
     {
-        try
-        {
-            Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            EngineFailureLog.Record($"Opening the release page failed. {ex.Message}");
-        }
+        BrowserLauncher.Open(url.AbsoluteUri, "the release page");
     }
 
     private static void ShowStartupFailure(StartupFailureReason reason)
