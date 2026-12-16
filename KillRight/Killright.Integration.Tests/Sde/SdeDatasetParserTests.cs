@@ -146,7 +146,7 @@ public sealed class SdeDatasetParserTests
         }
     }
 
-    private static string WriteZip(string types, string solarSystems, string npcCorporations, string factions = "", bool includeFactionsEntry = true)
+    private static string WriteZip(string types, string solarSystems, string npcCorporations, string factions = "", bool includeFactionsEntry = true, string groups = "", string categories = "")
     {
         var zipPath = Path.Combine(Path.GetTempPath(), $"sde-dataset-{Guid.NewGuid():N}.zip");
 
@@ -156,6 +156,8 @@ public sealed class SdeDatasetParserTests
         WriteEntry(archive, "types.jsonl", types);
         WriteEntry(archive, "mapSolarSystems.jsonl", solarSystems);
         WriteEntry(archive, "npcCorporations.jsonl", npcCorporations);
+        WriteEntry(archive, "groups.jsonl", groups);
+        WriteEntry(archive, "categories.jsonl", categories);
 
         if (includeFactionsEntry)
             WriteEntry(archive, "factions.jsonl", factions);

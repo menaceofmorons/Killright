@@ -145,6 +145,10 @@ public sealed class PilotLastActivitySummaryBuilderTests
 
         public string? GetFactionName(long factionId) => null;
 
+        public bool HasShipClassification() => throw new NotSupportedException();
+
+        public IReadOnlyList<SdeShip> GetShips() => throw new NotSupportedException();
+
         public Task<bool> HasReferenceDataAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<SdeMetadata> GetMetadataAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
