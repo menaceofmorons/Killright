@@ -322,9 +322,9 @@ public sealed class SdeIngestionServiceTests
 
         using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
-            WriteEntry(archive, "types.jsonl", """{"_key": 999, "name": {"en": "Replaced Type"}, "published": true}""");
-            WriteEntry(archive, "groups.jsonl", "");
-            WriteEntry(archive, "categories.jsonl", "");
+            WriteEntry(archive, "types.jsonl", """{"_key": 999, "name": {"en": "Replaced Type"}, "published": true, "groupID": 25}""");
+            WriteEntry(archive, "groups.jsonl", """{"_key": 25, "categoryID": 6}""");
+            WriteEntry(archive, "categories.jsonl", """{"_key": 6}""");
             WriteEntry(archive, "mapSolarSystems.jsonl", """{"_key": 30000142, "name": {"en": "Jita"}}""");
             WriteEntry(archive, "npcCorporations.jsonl", """{"_key": 1000001, "deleted": false}""");
         }

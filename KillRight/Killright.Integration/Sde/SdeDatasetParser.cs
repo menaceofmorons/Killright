@@ -21,7 +21,14 @@ public static class SdeDatasetParser
         var shipGroupIds = ParseShipGroupIds(
             RequireEntry(archive, GroupsEntryName),
             RequireEntry(archive, CategoriesEntryName));
+        if (shipGroupIds.Count == 0)
+            throw new InvalidDataException($"SDE dataset has no group in ship category {ShipCategoryId}.");
+
         var types = ParseTypes(RequireEntry(archive, TypesEntryName), shipGroupIds);
+
+        if (!types.Exists(type => type.IsShip))
+            throw new InvalidDataException("SDE dataset has no published ship type.");
+
         var solarSystems = ParseSolarSystems(RequireEntry(archive, SolarSystemsEntryName));
         var npcCorporationIds = ParseNpcCorporationIds(RequireEntry(archive, NpcCorporationsEntryName));
         var factions = ParseFactions(RequireEntry(archive, FactionsEntryName));
