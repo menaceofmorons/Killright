@@ -39,7 +39,7 @@ public sealed class SdeIngestionService
             var metadata = await _store.GetMetadataAsync(cancellationToken);
             var now = ApplicationClock.UtcNow;
             var reloadRequired = metadata.BuildNumber is not null
-                && !await _store.HasReferenceDataAsync(cancellationToken);
+                && (!await _store.HasReferenceDataAsync(cancellationToken) || !_store.HasShipClassification());
 
             if (!reloadRequired
                 && metadata.LastCheckedUtc is not null
