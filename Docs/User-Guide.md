@@ -129,6 +129,8 @@ The Top half provides detailed statistics for the Pilot whilst the bottom descri
 - A Kill will show what they killed, with what ship/weapon, and how many attackers involved.
 - A Loss will show what ship they lost.
 
+Select **Ship losses** at the foot of the sheet to see the pilot's losses in one type of ship. Choose a ship from the list, then select **Open**. The pilot's zKillboard losses page for that ship opens in your default browser.
+
 Double-click a Pilot cell to open the pilot's zKillboard page in your browser.
 
 ## Filters

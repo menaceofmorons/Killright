@@ -234,6 +234,11 @@
   <data name="InfoSheet.Source.LastActivity" xml:space="preserve"><value>Last Activity</value></data>
   <data name="InfoSheet.StatsTitleFormat" xml:space="preserve"><value>Stats for {0}</value></data>
   <data name="InfoSheet.ErrorLoadingFormat" xml:space="preserve"><value>Error loading {0}</value></data>
+  <data name="InfoSheet.Button.ShipLosses" xml:space="preserve"><value>Ship losses</value></data>
+  <data name="Window.Title.ShipPicker" xml:space="preserve"><value>KillRight — Ship Losses</value></data>
+  <data name="ShipPicker.FilterHint" xml:space="preserve"><value>Type to filter ships</value></data>
+  <data name="ShipPicker.NoMatches" xml:space="preserve"><value>No ships match</value></data>
+  <data name="ShipPicker.Button.Open" xml:space="preserve"><value>Open</value></data>
 
   <data name="Window.Title.SdeFirstRunLoad" xml:space="preserve"><value>KillRight — Loading Reference Data</value></data>
   <data name="Window.Title.UpdateNotice" xml:space="preserve"><value>KillRight — Update Available</value></data>
