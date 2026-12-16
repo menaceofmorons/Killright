@@ -46,3 +46,4 @@ metadata:
 - In `Killright.UI`, `Style` resolves to the namespace `Killright.UI.Style`; use `System.Windows.Style` in code-behind (WS-BU01.1)
 - `KillRightDatabase.Close()` and `SetAsideFiles()` call the process-wide `SqliteConnection.ClearAllPools()`; `Killright.Storage.Tests` therefore runs with assembly-level parallelisation disabled, keep it so (WS-BU01.3)
 - `AppearanceManager.ApplyNewPilotColor` composes the tint over `GridRowColor`, which is null until `ApplyTheme` runs; a test that checks the composed colour must apply a theme first (WS-BU01.3)
+- `HasShipClassification()` is true after any `ReplaceTablesAsync` with rows, even with no ships; to seed an unclassified table, insert with raw SQL into `main.sde_types (type_id, name)` (#WS-BU02.1)
