@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Microsoft.Data.Sqlite;
 using Killright.Core.Activity;
 using Killright.Core.Models;
 using Killright.Core.Style;
@@ -584,8 +585,9 @@ public partial class MainWindow : Window
         {
             return App.SdeReferenceDataStore.HasShipClassification();
         }
-        catch
+        catch (SqliteException exception)
         {
+            EngineFailureLog.Record($"ship classification state could not be read: {exception.Message}");
             return false;
         }
     }
@@ -601,8 +603,9 @@ public partial class MainWindow : Window
         {
             ships = App.SdeReferenceDataStore.GetShips();
         }
-        catch
+        catch (SqliteException exception)
         {
+            EngineFailureLog.Record($"ship list could not be read: {exception.Message}");
             return;
         }
 
