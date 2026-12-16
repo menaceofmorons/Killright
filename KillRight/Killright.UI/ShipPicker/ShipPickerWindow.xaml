@@ -1,0 +1,52 @@
+<Window x:Class="Killright.UI.ShipPicker.ShipPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resources="clr-namespace:Killright.UI.Resources"
+        Title="{x:Static resources:UiText.WindowTitleShipPicker}"
+        Width="320"
+        Height="420"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Window.Background}"
+        Foreground="{DynamicResource Brush.Text.Primary}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Killright.UI;component/Theme/ChromeStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <Button DockPanel.Dock="Bottom"
+                Content="{x:Static resources:UiText.ShipPickerButtonOpen}"
+                IsDefault="True"
+                IsEnabled="{Binding IsOpenEnabled}"
+                Width="80"
+                HorizontalAlignment="Right"
+                Margin="0,12,0,0"
+                Click="Open_Click" />
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBox x:Name="FilterBox" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="{x:Static resources:UiText.ShipPickerFilterHint}"
+                       Visibility="{Binding FilterHintVisibility}"
+                       IsHitTestVisible="False"
+                       Opacity="0.6"
+                       Margin="6,2,0,0"
+                       VerticalAlignment="Center" />
+        </Grid>
+        <Grid>
+            <ListBox x:Name="ShipList"
+                     ItemsSource="{Binding VisibleShips}"
+                     SelectedItem="{Binding SelectedShip}"
+                     DisplayMemberPath="Name"
+                     MouseDoubleClick="ShipList_MouseDoubleClick" />
+            <TextBlock Text="{x:Static resources:UiText.ShipPickerNoMatches}"
+                       Visibility="{Binding NoMatchesVisibility}"
+                       HorizontalAlignment="Center"
+                       Margin="0,12,0,0"
+                       VerticalAlignment="Top" />
+        </Grid>
+    </DockPanel>
+</Window>
