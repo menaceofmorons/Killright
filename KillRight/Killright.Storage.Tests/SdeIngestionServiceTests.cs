@@ -284,6 +284,10 @@ public sealed class SdeIngestionServiceTests
 
         public string? GetFactionName(long factionId) => _inner.GetFactionName(factionId);
 
+        public bool HasShipClassification() => _inner.HasShipClassification();
+
+        public IReadOnlyList<SdeShip> GetShips() => _inner.GetShips();
+
         public Task<bool> HasReferenceDataAsync(CancellationToken cancellationToken = default) => _inner.HasReferenceDataAsync(cancellationToken);
 
         public Task<SdeMetadata> GetMetadataAsync(CancellationToken cancellationToken = default) => _inner.GetMetadataAsync(cancellationToken);
@@ -301,7 +305,9 @@ public sealed class SdeIngestionServiceTests
 
         using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
-            WriteEntry(archive, "types.jsonl", """{"_key": 587, "name": {"en": "Rifter"}, "published": true}""");
+            WriteEntry(archive, "types.jsonl", """{"_key": 587, "name": {"en": "Rifter"}, "published": true, "groupID": 25}""");
+            WriteEntry(archive, "groups.jsonl", """{"_key": 25, "categoryID": 6}""");
+            WriteEntry(archive, "categories.jsonl", """{"_key": 6}""");
             WriteEntry(archive, "mapSolarSystems.jsonl", """{"_key": 30000142, "name": {"en": "Jita"}}""");
             WriteEntry(archive, "npcCorporations.jsonl", """{"_key": 1000001, "deleted": false}""");
             WriteEntry(archive, "factions.jsonl", """{"_key": 500001, "name": {"en": "Caldari State"}}""");
@@ -317,6 +323,8 @@ public sealed class SdeIngestionServiceTests
         using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
         {
             WriteEntry(archive, "types.jsonl", """{"_key": 999, "name": {"en": "Replaced Type"}, "published": true}""");
+            WriteEntry(archive, "groups.jsonl", "");
+            WriteEntry(archive, "categories.jsonl", "");
             WriteEntry(archive, "mapSolarSystems.jsonl", """{"_key": 30000142, "name": {"en": "Jita"}}""");
             WriteEntry(archive, "npcCorporations.jsonl", """{"_key": 1000001, "deleted": false}""");
         }

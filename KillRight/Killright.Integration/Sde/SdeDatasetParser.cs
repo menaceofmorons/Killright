@@ -10,12 +10,18 @@ public static class SdeDatasetParser
     private const string SolarSystemsEntryName = "mapSolarSystems.jsonl";
     private const string NpcCorporationsEntryName = "npcCorporations.jsonl";
     private const string FactionsEntryName = "factions.jsonl";
+    private const string GroupsEntryName = "groups.jsonl";
+    private const string CategoriesEntryName = "categories.jsonl";
+    private const long ShipCategoryId = 6;
 
     public static SdeDatasetContents ParseZip(string zipPath)
     {
         using var archive = ZipFile.OpenRead(zipPath);
 
-        var types = ParseTypes(RequireEntry(archive, TypesEntryName));
+        var shipGroupIds = ParseShipGroupIds(
+            RequireEntry(archive, GroupsEntryName),
+            RequireEntry(archive, CategoriesEntryName));
+        var types = ParseTypes(RequireEntry(archive, TypesEntryName), shipGroupIds);
         var solarSystems = ParseSolarSystems(RequireEntry(archive, SolarSystemsEntryName));
         var npcCorporationIds = ParseNpcCorporationIds(RequireEntry(archive, NpcCorporationsEntryName));
         var factions = ParseFactions(RequireEntry(archive, FactionsEntryName));
@@ -29,7 +35,7 @@ public static class SdeDatasetParser
             ?? throw new InvalidDataException($"SDE dataset zip is missing required entry '{entryName}'.");
     }
 
-    private static List<SdeType> ParseTypes(ZipArchiveEntry entry)
+    private static List<SdeType> ParseTypes(ZipArchiveEntry entry, IReadOnlySet<long> shipGroupIds)
     {
         var types = new List<SdeType>();
 
@@ -42,10 +48,44 @@ public static class SdeDatasetParser
             if (!TryGetKeyAndEnglishName(line.RootElement, out var typeId, out var name))
                 continue;
 
-            types.Add(new SdeType(typeId, name));
+            var isShip = line.RootElement.TryGetProperty("groupID", out var groupProperty)
+                && groupProperty.ValueKind == JsonValueKind.Number
+                && shipGroupIds.Contains(groupProperty.GetInt64());
+
+            types.Add(new SdeType(typeId, name, isShip));
         }
 
         return types;
+    }
+
+    private static HashSet<long> ParseShipGroupIds(ZipArchiveEntry groupsEntry, ZipArchiveEntry categoriesEntry)
+    {
+        var shipCategoryPresent = false;
+
+        foreach (var line in ReadJsonLines(categoriesEntry))
+        {
+            if (line.RootElement.TryGetProperty("_key", out var keyProperty)
+                && keyProperty.ValueKind == JsonValueKind.Number
+                && keyProperty.GetInt64() == ShipCategoryId)
+                shipCategoryPresent = true;
+        }
+
+        var groupIds = new HashSet<long>();
+
+        if (!shipCategoryPresent)
+            return groupIds;
+
+        foreach (var line in ReadJsonLines(groupsEntry))
+        {
+            if (line.RootElement.TryGetProperty("_key", out var keyProperty)
+                && keyProperty.ValueKind == JsonValueKind.Number
+                && line.RootElement.TryGetProperty("categoryID", out var categoryProperty)
+                && categoryProperty.ValueKind == JsonValueKind.Number
+                && categoryProperty.GetInt64() == ShipCategoryId)
+                groupIds.Add(keyProperty.GetInt64());
+        }
+
+        return groupIds;
     }
 
     private static List<SdeSolarSystem> ParseSolarSystems(ZipArchiveEntry entry)

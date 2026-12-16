@@ -138,6 +138,46 @@ public sealed class SdeReferenceDataStore : ISdeReferenceDataStore
         }
     }
 
+    public bool HasShipClassification()
+    {
+        using var connection = _database.OpenConnection();
+
+        if (!TypesHaveShipColumn(connection))
+            return false;
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT EXISTS (SELECT 1 FROM main.sde_types);";
+
+        return Convert.ToBoolean(command.ExecuteScalar());
+    }
+
+    public IReadOnlyList<SdeShip> GetShips()
+    {
+        using var connection = _database.OpenConnection();
+
+        if (!TypesHaveShipColumn(connection))
+            return [];
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT type_id, name FROM main.sde_types WHERE is_ship = 1 ORDER BY name COLLATE NOCASE, type_id;";
+
+        using var reader = command.ExecuteReader();
+        var ships = new List<SdeShip>();
+
+        while (reader.Read())
+            ships.Add(new SdeShip(reader.GetInt64(0), reader.GetString(1)));
+
+        return ships;
+    }
+
+    private static bool TypesHaveShipColumn(SqliteConnection connection)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT EXISTS (SELECT 1 FROM pragma_table_info('sde_types', 'main') WHERE name = 'is_ship');";
+
+        return Convert.ToBoolean(command.ExecuteScalar());
+    }
+
     public Task<bool> HasReferenceDataAsync(CancellationToken cancellationToken = default)
     {
         using var connection = _database.OpenConnection();
@@ -202,7 +242,7 @@ public sealed class SdeReferenceDataStore : ISdeReferenceDataStore
     {
         using var connection = _database.OpenConnection();
 
-        CreateStagingTable(connection, null, "sde_types_staging", "type_id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL");
+        CreateStagingTable(connection, null, "sde_types_staging", "type_id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, is_ship INTEGER NOT NULL DEFAULT 0 CHECK (is_ship IN (0, 1))");
         InsertTypes(connection, null, "sde_types_staging", data.Types);
 
         CreateStagingTable(connection, null, "sde_solar_systems_staging", "system_id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL");
@@ -343,12 +383,12 @@ public sealed class SdeReferenceDataStore : ISdeReferenceDataStore
             var values = string.Join(
                 ",",
                 types.Skip(offset).Take(InsertBatchSize)
-                    .Select(row => parameters.Row(SqlValueFormatter.Long(row.TypeId), SqlValueFormatter.String(row.Name))));
+                    .Select(row => parameters.Row(SqlValueFormatter.Long(row.TypeId), SqlValueFormatter.String(row.Name), SqlValueFormatter.Long(row.IsShip ? 1 : 0))));
 
             if (values.Length == 0)
                 continue;
 
-            command.CommandText = $"INSERT INTO main.{tableName} (type_id, name) VALUES {values};";
+            command.CommandText = $"INSERT INTO main.{tableName} (type_id, name, is_ship) VALUES {values};";
             command.ExecuteNonQuery();
         }
     }

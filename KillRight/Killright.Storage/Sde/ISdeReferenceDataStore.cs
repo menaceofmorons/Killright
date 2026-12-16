@@ -14,6 +14,10 @@ public interface ISdeReferenceDataStore
 
     string? GetFactionName(long factionId);
 
+    bool HasShipClassification();
+
+    IReadOnlyList<SdeShip> GetShips();
+
     Task<bool> HasReferenceDataAsync(
         CancellationToken cancellationToken = default);
 
