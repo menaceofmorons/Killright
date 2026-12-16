@@ -12,7 +12,7 @@ public sealed class SdeDatasetParserTests
     {
         var zipPath = WriteZip(
             types: """
-                {"_key": 587, "name": {"en": "Rifter", "de": "Rifter DE"}, "published": true}
+                {"_key": 587, "name": {"en": "Rifter", "de": "Rifter DE"}, "published": true, "groupID": 25}
                 {"_key": 999, "name": {"en": "Unpublished Stub"}, "published": false}
                 {"_key": 1000, "name": {"de": "No English Name"}, "published": true}
                 """,
@@ -37,7 +37,7 @@ public sealed class SdeDatasetParserTests
     public void ParseZip_SolarSystemsEntry_KeepsAllRowsWithEnglishNames()
     {
         var zipPath = WriteZip(
-            types: "",
+            types: ShipType,
             solarSystems: """
                 {"_key": 30000142, "name": {"en": "Jita"}}
                 {"_key": 30000144, "name": {"en": "Perimeter"}}
@@ -62,7 +62,7 @@ public sealed class SdeDatasetParserTests
     public void ParseZip_NpcCorporationsEntry_KeepsRowsRegardlessOfDeletedFlag()
     {
         var zipPath = WriteZip(
-            types: "",
+            types: ShipType,
             solarSystems: "",
             npcCorporations: """
                 {"_key": 1000001, "deleted": false}
@@ -85,7 +85,7 @@ public sealed class SdeDatasetParserTests
     public void ParseZip_FactionsEntry_KeepsRowsWithEnglishNames()
     {
         var zipPath = WriteZip(
-            types: "",
+            types: ShipType,
             solarSystems: "",
             npcCorporations: "",
             factions: """
@@ -111,7 +111,7 @@ public sealed class SdeDatasetParserTests
     [Fact]
     public void ParseZip_MissingFactionsEntry_Throws()
     {
-        var zipPath = WriteZip(types: "", solarSystems: "", npcCorporations: "", includeFactionsEntry: false);
+        var zipPath = WriteZip(types: ShipType, solarSystems: "", npcCorporations: "", includeFactionsEntry: false);
 
         try
         {
@@ -146,7 +146,9 @@ public sealed class SdeDatasetParserTests
         }
     }
 
-    private static string WriteZip(string types, string solarSystems, string npcCorporations, string factions = "", bool includeFactionsEntry = true, string groups = "", string categories = "")
+    private const string ShipType = """{"_key": 587, "name": {"en": "Rifter"}, "published": true, "groupID": 25}""";
+
+    private static string WriteZip(string types, string solarSystems, string npcCorporations, string factions = "", bool includeFactionsEntry = true, string groups = """{"_key": 25, "categoryID": 6}""", string categories = """{"_key": 6}""")
     {
         var zipPath = Path.Combine(Path.GetTempPath(), $"sde-dataset-{Guid.NewGuid():N}.zip");
 

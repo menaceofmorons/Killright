@@ -43,34 +43,54 @@ public sealed class ShipClassificationExtractionTests
             {"_key": 35, "name": {"en": "No Category Group"}, "published": true, "groupID": 300}
             {"_key": 36, "name": {"en": "Unknown Group"}, "published": true, "groupID": 9999}
             {"_key": 37, "name": {"en": "No Group"}, "published": true}
+            {"_key": 587, "name": {"en": "Rifter"}, "published": true, "groupID": 25}
             """,
             Groups,
             Categories);
 
-        Assert.Equal(4, contents.Types.Count);
-        Assert.All(contents.Types, type => Assert.False(type.IsShip));
+        Assert.Equal(5, contents.Types.Count);
+        Assert.Equal(587, Assert.Single(contents.Types, type => type.IsShip).TypeId);
     }
 
     [Fact]
     public void ParseZip_UnpublishedShipType_IsExcluded()
     {
         var contents = Parse(
-            """{"_key": 588, "name": {"en": "Hidden Ship"}, "published": false, "groupID": 25}""",
+            """
+            {"_key": 588, "name": {"en": "Hidden Ship"}, "published": false, "groupID": 25}
+            {"_key": 587, "name": {"en": "Rifter"}, "published": true, "groupID": 25}
+            """,
             Groups,
             Categories);
 
-        Assert.Empty(contents.Types);
+        Assert.Equal(587, Assert.Single(contents.Types).TypeId);
     }
 
     [Fact]
-    public void ParseZip_ShipCategoryAbsent_MarksNoShips()
+    public void ParseZip_ShipCategoryAbsent_Throws()
     {
-        var contents = Parse(
+        Assert.Throws<InvalidDataException>(() => Parse(
             """{"_key": 587, "name": {"en": "Rifter"}, "published": true, "groupID": 25}""",
             Groups,
-            """{"_key": 4}""");
+            """{"_key": 4}"""));
+    }
 
-        Assert.False(Assert.Single(contents.Types).IsShip);
+    [Fact]
+    public void ParseZip_NoGroupInShipCategory_Throws()
+    {
+        Assert.Throws<InvalidDataException>(() => Parse(
+            """{"_key": 34, "name": {"en": "Tritanium"}, "published": true, "groupID": 18}""",
+            """{"_key": 18, "categoryID": 4}""",
+            Categories));
+    }
+
+    [Fact]
+    public void ParseZip_NoPublishedShipType_Throws()
+    {
+        Assert.Throws<InvalidDataException>(() => Parse(
+            """{"_key": 588, "name": {"en": "Hidden Ship"}, "published": false, "groupID": 25}""",
+            Groups,
+            Categories));
     }
 
     [Theory]
