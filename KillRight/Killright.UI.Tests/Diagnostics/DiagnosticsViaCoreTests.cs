@@ -105,6 +105,17 @@ public sealed class DiagnosticsViaCoreTests
         Assert.Equal(0, runtime.Calls);
     }
 
+    [Fact]
+    public async Task Client_NullArguments_Throw()
+    {
+        var runtime = new StubRuntime(Group);
+        var client = new EngineDiagnosticsClient(runtime, new FakeEngineInputReader());
+
+        Assert.Throws<ArgumentNullException>("runtime", () => new EngineDiagnosticsClient(null!, new FakeEngineInputReader()));
+        Assert.Throws<ArgumentNullException>("inputReader", () => new EngineDiagnosticsClient(runtime, null!));
+        await Assert.ThrowsAsync<ArgumentNullException>("scannedCharacterIds", () => client.DiagnoseGroupDetectionAsync(null!));
+    }
+
     private static async Task<DataTable> ThreatTableAsync(IKillrightEngineRuntime runtime, IEngineInputReader reader) =>
         EngineDiagnosticsTables.Threat(await new EngineDiagnosticsClient(runtime, reader).DiagnoseThreatAsync(Lukas));
 

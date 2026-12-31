@@ -30,6 +30,7 @@ public sealed class KillmailPurgeScheduler : IPostScanPurge
         Action? passStarted = null,
         Action? passFinished = null)
     {
+        ArgumentNullException.ThrowIfNull(cache);
         _cache = cache;
         _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
         _logFailure = logFailure;

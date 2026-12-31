@@ -1,7 +1,3 @@
-using System.Collections;
-using System.Globalization;
-using System.Resources;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -50,7 +46,7 @@ public sealed class NoHardcodedUiStringsTests
                 new SdeFirstRunLoadWindow(null!),
                 new UpdateNoticeWindow(notice),
             };
-            var allowed = ResourceText();
+            var allowed = ResourceTextMatcher.Create();
             var violations = new List<string>();
 
             foreach (var window in windows)
@@ -71,34 +67,16 @@ public sealed class NoHardcodedUiStringsTests
         var panel = new StackPanel();
         panel.Children.Add(new Button { Content = "Not from the resource set" });
 
-        Assert.Equal(["Not from the resource set"], ShownText(panel).Where(text => !ResourceText()(text)));
+        Assert.Equal(["Not from the resource set"], ShownText(panel).Where(text => !ResourceTextMatcher.Create()(text)));
     });
 
-    private static Func<string, bool> ResourceText()
-    {
-        var values = new ResourceManager("Killright.UI.Resources.Strings", typeof(App).Assembly)
-            .GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: true)!
-            .Cast<DictionaryEntry>()
-            .Select(entry => (string)entry.Value!)
-            .ToHashSet();
-
-        foreach (var value in values.ToArray())
-        {
-            var label = value.IndexOf(':') + 1;
-
-            if (label > 0)
-                values.UnionWith([value[..label], value[label..]]);
-        }
-
-        var templates = values
-            .Where(value => Regex.IsMatch(value, @"\{\d") && Regex.Replace(value, @"\{[^}]*\}", string.Empty).Trim().Length > 0)
-            .Select(value => new Regex(
-                "^" + Regex.Replace(Regex.Escape(value), @"\\\{\d[^}]*}", ".*") + "$",
-                RegexOptions.Singleline))
-            .ToArray();
-
-        return text => values.Contains(text) || templates.Any(template => template.IsMatch(text));
-    }
+    [Theory]
+    [InlineData("Show the Threat band")]
+    [InlineData("Reload the graph")]
+    [InlineData("Pilot/System")]
+    [InlineData("Ships (all)")]
+    public void ResourceCheck_TextThatOnlyFitsAWordlessTemplate_IsReported(string literal) =>
+        Assert.False(ResourceTextMatcher.Create()(literal));
 
     private static IEnumerable<string> ShownText(DependencyObject root)
     {

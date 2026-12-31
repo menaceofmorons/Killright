@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
+using Killright.Core.InfoSheet;
 using Killright.Integration.Esi;
 using Killright.Integration.RateLimiting;
 using Killright.Integration.Sde;
@@ -37,7 +38,8 @@ public sealed class CompositionTests
     [InlineData(typeof(SdeClient))]
     [InlineData(typeof(EsiClient))]
     [InlineData(typeof(zKillClient))]
-    public void Startup_GivesEachExternalClientTheFailureLog(Type client)
+    [InlineData(typeof(InfoSheetReader))]
+    public void Startup_GivesEachClientAndTheInfoSheetReaderTheFailureLog(Type client)
     {
         Assert.True(Startup.ArgumentsOf(client).Uses(typeof(EngineFailureLog), nameof(EngineFailureLog.Record)));
     }
