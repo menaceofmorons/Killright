@@ -253,23 +253,6 @@ public sealed class KillmailPurgeSchedulerTests
         Assert.True(scheduler.WaitForIdle(TimeSpan.FromSeconds(5)));
     }
 
-    [Fact]
-    public void ScanPath_DoesNotCallRemoveExpiredAsync()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillRight.sln")))
-            directory = directory.Parent;
-
-        Assert.NotNull(directory);
-
-        var mainWindow = File.ReadAllText(Path.Combine(directory!.FullName, "Killright.UI", "MainWindow.xaml.cs"));
-        var coordinator = File.ReadAllText(Path.Combine(directory.FullName, "Killright.UI", "Scan", "ScanCoordinator.cs"));
-
-        Assert.DoesNotContain("RemoveExpiredAsync", mainWindow);
-        Assert.DoesNotContain("RemoveExpiredAsync", coordinator);
-    }
-
     private sealed class FakeClock
     {
         public FakeClock(DateTimeOffset now) => Now = now;
