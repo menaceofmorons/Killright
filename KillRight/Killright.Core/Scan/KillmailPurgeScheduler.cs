@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using Killright.Core.Killmails;
-using Killright.Core.Scan;
-using Killright.UI.Configuration;
 
-namespace Killright.UI.Scan;
+namespace Killright.Core.Scan;
 
 public sealed class KillmailPurgeScheduler : IPostScanPurge
 {
@@ -25,12 +23,12 @@ public sealed class KillmailPurgeScheduler : IPostScanPurge
 
     public KillmailPurgeScheduler(
         IRecentKillmailCache cache,
+        TimeSpan postScanInterval,
         Func<DateTimeOffset>? utcNow = null,
         Action<string>? logFailure = null,
         Action<string, double>? recordPass = null,
         Action? passStarted = null,
-        Action? passFinished = null,
-        TimeSpan? postScanInterval = null)
+        Action? passFinished = null)
     {
         _cache = cache;
         _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
@@ -38,7 +36,7 @@ public sealed class KillmailPurgeScheduler : IPostScanPurge
         _recordPass = recordPass;
         _passStarted = passStarted;
         _passFinished = passFinished;
-        _postScanInterval = postScanInterval ?? new PurgeSettings().MinimumInterval;
+        _postScanInterval = postScanInterval;
     }
 
     public bool WaitForIdle(TimeSpan timeout)

@@ -81,11 +81,12 @@ public sealed class EngineBatchIntegrationTests
         using (var session = database.OpenScanSession())
             ScanWriter.Commit(session, after, 11, now);
 
-        var threat = await new EngineDiagnosticsClient(runtime, reader).DiagnoseThreatAsync(Lukas);
+        var threat = EngineDiagnosticsTables.Threat(await new EngineDiagnosticsClient(runtime, reader).DiagnoseThreatAsync(Lukas));
         Assert.Contains(threat.Rows.Cast<System.Data.DataRow>(), row => (string)row["Component"] == "Score");
         Assert.DoesNotContain(threat.Rows.Cast<System.Data.DataRow>(), row => (string)row["Component"] == "Failure");
 
-        var group = await new EngineDiagnosticsClient(runtime, reader).DiagnoseGroupDetectionAsync([Lukas, Tral]);
+        var group = EngineDiagnosticsTables.Group(
+            await new EngineDiagnosticsClient(runtime, reader).DiagnoseGroupDetectionAsync([Lukas, Tral]));
         Assert.NotEmpty(group.DirectRelationships.Columns);
 
         database.Close();

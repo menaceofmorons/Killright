@@ -98,7 +98,7 @@ public sealed class EngineRequestInputTests
         var result = await client.DiagnoseGroupDetectionAsync([Lukas, Tral]);
 
         Assert.Equal(1, runtime.Calls);
-        Assert.Equal(2, result.ChainAnalysisDurationMs);
+        Assert.Equal(2, result!.ChainAnalysisDurationMs);
 
         using var request = JsonDocument.Parse(runtime.LastRequest!);
         Assert.Equal(1, request.RootElement.GetProperty("group_inputs").GetProperty("direct_evidence").GetArrayLength());
@@ -113,7 +113,7 @@ public sealed class EngineRequestInputTests
 
         var result = await client.DiagnoseGroupDetectionAsync([Lukas, Tral]);
 
-        Assert.Same(GroupDetectionDiagnosticsResult.Empty, result);
+        Assert.Null(result);
         Assert.Equal(0, runtime.Calls);
     }
 
@@ -123,7 +123,7 @@ public sealed class EngineRequestInputTests
         var runtime = new CapturingRuntime(ThreatDiagnosticsResponse);
         var client = new EngineDiagnosticsClient(runtime, new FakeEngineInputReader());
 
-        var table = await client.DiagnoseThreatAsync(Lukas);
+        var table = EngineDiagnosticsTables.Threat(await client.DiagnoseThreatAsync(Lukas));
 
         Assert.Equal(1, runtime.Calls);
         Assert.Contains(table.Rows.Cast<System.Data.DataRow>(), row => (string)row["Component"] == "Score" && (string)row["Value"] == "21");
@@ -140,7 +140,7 @@ public sealed class EngineRequestInputTests
         var reader = new FakeEngineInputReader(new Dictionary<long, string> { [Lukas] = "repository_read_error:statistics" });
         var client = new EngineDiagnosticsClient(runtime, reader);
 
-        var table = await client.DiagnoseThreatAsync(Lukas);
+        var table = EngineDiagnosticsTables.Threat(await client.DiagnoseThreatAsync(Lukas));
 
         var row = Assert.Single(table.Rows.Cast<System.Data.DataRow>());
         Assert.Equal("Failure", (string)row["Component"]);

@@ -3,8 +3,10 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using Killright.Core.Engine;
+using Killright.Core.Esi;
 using Killright.Core.Scan;
 using Killright.Integration.zKill;
+using Killright.Shared;
 using Killright.Shared.Time;
 using Killright.Storage.Database;
 using Xunit;
@@ -56,7 +58,8 @@ public sealed class ArchitectureTests
         {
             typeof(ScanCoordinator), typeof(ScanContext), typeof(ScanPipeline), typeof(PilotIdentityResolver),
             typeof(RecentKillmailRefresher), typeof(ScanActivityResolver), typeof(ScanPilotSelector),
-            typeof(BoundedConcurrentRunner), typeof(PilotListParser), typeof(IgnoreListFilter), typeof(ScanWriteBatch)
+            typeof(BoundedConcurrentRunner), typeof(PilotListParser), typeof(IgnoreListFilter), typeof(ScanWriteBatch),
+            typeof(KillmailPurgeScheduler), typeof(IgnoreEntryValidator), typeof(EngineDiagnosticsClient)
         };
 
         Assert.All(scanTypes, type => Assert.Equal(typeof(ScanPipeline).Assembly, type.Assembly));
@@ -81,6 +84,64 @@ public sealed class ArchitectureTests
         Assert.Contains("SdeReferenceDataStore.GetShips", access);
     }
 
+    [Fact]
+    public void UiAssembly_CallsNeitherTheEngineNorAnExternalServiceClient()
+    {
+        Assert.Empty(FindServiceCalls(typeof(App).Assembly));
+    }
+
+    [Fact]
+    public void ServiceCalls_AreFoundInAnAssemblyThatMakesThem()
+    {
+        var calls = FindServiceCalls(typeof(ArchitectureTests).Assembly);
+
+        Assert.Contains("IEsiClient.ResolveEntityByExactNameAsync", calls);
+        Assert.Contains("IKillrightEngineRuntime.DiagnoseThreatAsync", calls);
+    }
+
+    private static Task CallServices(IEsiClient esiClient, IKillrightEngineRuntime runtime) => Task.WhenAll(
+        esiClient.ResolveEntityByExactNameAsync(string.Empty, IgnoreEntryType.Pilot),
+        runtime.DiagnoseThreatAsync(string.Empty));
+
+    private static IReadOnlyList<string> FindServiceCalls(Assembly assembly)
+    {
+        string[] owners =
+        [
+            "IKillrightEngineRuntime", "KillrightEngineRuntime", "IEsiClient", "EsiClient",
+            "IzKillClient", "IzKillScanClient", "zKillClient", "IUpdateCheckClient", "UpdateCheckClient",
+            "ISdeClient", "SdeClient"
+        ];
+
+        return FindMemberCalls(assembly)
+            .Where(call => owners.Contains(call.Owner) && call.Name.EndsWith("Async", StringComparison.Ordinal))
+            .Select(call => $"{call.Owner}.{call.Name}")
+            .ToList();
+    }
+
+    private static IReadOnlyList<(string Owner, string Name)> FindMemberCalls(Assembly assembly)
+    {
+        using var stream = File.OpenRead(assembly.Location);
+        using var portableExecutable = new PEReader(stream);
+        var metadata = portableExecutable.GetMetadataReader();
+        var calls = new List<(string Owner, string Name)>();
+
+        foreach (var handle in metadata.MemberReferences)
+        {
+            var member = metadata.GetMemberReference(handle);
+
+            if (member.Parent.Kind != HandleKind.TypeReference && member.Parent.Kind != HandleKind.TypeDefinition)
+                continue;
+
+            var owner = member.Parent.Kind == HandleKind.TypeReference
+                ? metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)member.Parent).Name)
+                : metadata.GetString(metadata.GetTypeDefinition((TypeDefinitionHandle)member.Parent).Name);
+
+            calls.Add((owner, metadata.GetString(member.Name)));
+        }
+
+        return calls;
+    }
+
     private static IReadOnlyList<string> FindInfoSheetServiceAccess(Assembly assembly)
     {
         string[] anyOwner =
@@ -93,28 +154,10 @@ public sealed class ArchitectureTests
         ];
         string[] cacheMembers = ["GetAsync", "UpsertAsync"];
 
-        using var stream = File.OpenRead(assembly.Location);
-        using var portableExecutable = new PEReader(stream);
-        var metadata = portableExecutable.GetMetadataReader();
-        var access = new List<string>();
-
-        foreach (var handle in metadata.MemberReferences)
-        {
-            var member = metadata.GetMemberReference(handle);
-
-            if (member.Parent.Kind != HandleKind.TypeReference && member.Parent.Kind != HandleKind.TypeDefinition)
-                continue;
-
-            var owner = member.Parent.Kind == HandleKind.TypeReference
-                ? metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)member.Parent).Name)
-                : metadata.GetString(metadata.GetTypeDefinition((TypeDefinitionHandle)member.Parent).Name);
-            var name = metadata.GetString(member.Name);
-
-            if (anyOwner.Contains(name) || (cacheOwners.Contains(owner) && cacheMembers.Contains(name)))
-                access.Add($"{owner}.{name}");
-        }
-
-        return access;
+        return FindMemberCalls(assembly)
+            .Where(call => anyOwner.Contains(call.Name) || (cacheOwners.Contains(call.Owner) && cacheMembers.Contains(call.Name)))
+            .Select(call => $"{call.Owner}.{call.Name}")
+            .ToList();
     }
 
     private static IReadOnlyList<string> FindNativeEngineCalls(Assembly assembly)

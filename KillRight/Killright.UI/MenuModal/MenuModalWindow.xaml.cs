@@ -413,27 +413,15 @@ public partial class MenuModalWindow : Window
             ? Enum.Parse<IgnoreEntryType>((string)item.Tag)
             : IgnoreEntryType.Pilot;
 
-        long id;
-        string resolvedName;
+        var resolved = await App.IgnoreEntryValidator.ValidateAsync(name, type, _pendingKnownEntityId);
 
-        if (_pendingKnownEntityId is { } knownId)
+        if (resolved is null)
         {
-            id = knownId;
-            resolvedName = name;
+            ShowIgnoreListMessage(UiText.FormatEsiUnresolved(name, UiText.EntityTypeName(type)));
+            return;
         }
-        else
-        {
-            var resolved = await App.EsiClient.ResolveEntityByExactNameAsync(name, type);
 
-            if (resolved is null)
-            {
-                ShowIgnoreListMessage(UiText.FormatEsiUnresolved(name, UiText.EntityTypeName(type)));
-                return;
-            }
-
-            id = resolved.Id;
-            resolvedName = resolved.Name;
-        }
+        var (id, resolvedName) = (resolved.Id, resolved.Name);
 
         if (_workingState.IgnoreListEntries.Any(entry => entry.Id == id && entry.Type == type))
         {
