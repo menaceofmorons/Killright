@@ -25,6 +25,7 @@ using Killright.Core.Identity;
 using Killright.Core.Esi;
 using Killright.Core.Scan;
 using Killright.Core.Tests.Engine;
+using Killright.UI.Configuration;
 using Xunit;
 
 namespace Killright.UI.Tests.Scan;
@@ -297,6 +298,75 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
         Assert.Equal(0, (await ReadDatabase()).Killmails);
     }
 
+    [Fact]
+    public async Task Scan_ResolvesIdentitiesOnTheScanDatabaseSession()
+    {
+        var store = new RecordingScanStore(new ScanStore(_database));
+        var identities = new RecordingIdentityCache(new PilotIdentityCache(_database));
+        var coordinator = new ScanCoordinator(Pipeline(store, identities).RunAsync, () => { }, () => { }, _faults.Add);
+
+        await coordinator.Submit([Lukas]).WaitAsync(Timeout);
+
+        Assert.Empty(_faults);
+        Assert.Same(store.Sessions[0], Assert.Single(identities.Sessions));
+    }
+
+    [Fact]
+    public async Task Run_RejectsAMissingNameListOrContext()
+    {
+        var context = new ScanContext(1, CancellationToken.None, () => true);
+
+        await Assert.ThrowsAsync<ArgumentNullException>("pilotNames", () => Pipeline().RunAsync(null!, null, context));
+        await Assert.ThrowsAsync<ArgumentNullException>("context", () => Pipeline().RunAsync([Lukas], null, null!));
+    }
+
+    [Theory]
+    [InlineData(1, 5)]
+    [InlineData(2, 1)]
+    public async Task Composition_GivesTheIdentityResolverTheEsiLimitAndThePipelineTheZkillLimit(int esiLimit, int zkillLimit)
+    {
+        var running = 0;
+        var peak = 0;
+        _onPoint = async (point, _) =>
+        {
+            if (point != "details")
+                return;
+
+            var now = Interlocked.Increment(ref running);
+
+            lock (_gate)
+                peak = Math.Max(peak, now);
+
+            await Task.Delay(200);
+            Interlocked.Decrement(ref running);
+        };
+
+        var settings = new ApplicationSettings
+        {
+            Network = new NetworkSettings { EsiMaxConcurrency = esiLimit, Zkill = new ZkillSettings { MaxConcurrency = zkillLimit } }
+        };
+        var basis = Pipeline();
+        var resolver = App.CreateIdentityResolver(settings, basis.EsiClient, new PilotIdentityCache(_database), new EsiEntityNameCache(_database));
+        var pipeline = MainWindow.CreateScanPipeline(
+            settings,
+            basis.EsiClient,
+            basis.ZkillClient,
+            basis.RequestLimiter,
+            resolver,
+            basis.Store,
+            basis.StatisticsCache,
+            basis.ActivityCache,
+            basis.EngineClient,
+            basis.ReferenceData,
+            basis.IgnoreList,
+            basis.ApplyRows);
+
+        await resolver.ResolveAsync([Lukas, Tral], null, CancellationToken.None).WaitAsync(Timeout);
+
+        Assert.Equal(esiLimit, peak);
+        Assert.Equal(zkillLimit, pipeline.ZkillMaxConcurrency);
+    }
+
     private static async Task<int> RowsUpTo(string phase)
     {
         using var uncancelled = new ScanCoordinatorBehaviourTests();
@@ -320,7 +390,7 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
         await _onPoint(point, cancellationToken);
     }
 
-    private ScanPipeline Pipeline()
+    private ScanPipeline Pipeline(IScanStore? store = null, IPilotIdentityCache? identities = null)
     {
         var esi = new FakeEsiClient(this);
         var limiter = new FakeLimiter();
@@ -335,8 +405,8 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
                 new zKillClientOptions { RequestTimeout = TimeSpan.FromMinutes(1) },
                 limiter),
             RequestLimiter = limiter,
-            IdentityResolver = new PilotIdentityResolver(esi, new PilotIdentityCache(_database), new EsiEntityNameCache(_database), 8),
-            Store = new ScanStore(_database),
+            IdentityResolver = new PilotIdentityResolver(esi, identities ?? new PilotIdentityCache(_database), new EsiEntityNameCache(_database), 8),
+            Store = store ?? new ScanStore(_database),
             StatisticsCache = new zKillStatisticsCache(_database),
             ActivityCache = new zKillActivityCache(_database),
             EngineClient = new RustRecentStyleClient(new FakeRuntime(this), new FakeEngineInputReader()),
@@ -409,6 +479,55 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
 
             return $$$"""[{"killmail_id":{{{id}}},"killmail_time":"{{{owner._killmailTime:yyyy-MM-ddTHH:mm:ssZ}}}","solar_system_id":30000142,"victim":{"character_id":999,"ship_type_id":587},"attackers":[],"zkb":{"hash":"h{{{id}}}","locationID":40000001,"solo":true,"npc":false}}]""";
         }
+    }
+
+    private sealed class RecordingScanStore(IScanStore inner) : IScanStore
+    {
+        public List<IScanSession> Sessions { get; } = [];
+
+        public IScanSession OpenScanSession()
+        {
+            var session = inner.OpenScanSession();
+            Sessions.Add(session);
+            return session;
+        }
+
+        public void Commit(
+            IScanSession session,
+            ScanWriteBatch batch,
+            int qualificationFleetThreshold,
+            DateTimeOffset cachedAtUtc,
+            ScanTimings? timings = null,
+            string? tag = null) =>
+            inner.Commit(session, batch, qualificationFleetThreshold, cachedAtUtc, timings, tag);
+    }
+
+    private sealed class RecordingIdentityCache(IPilotIdentityCache inner) : IPilotIdentityCache
+    {
+        public List<IScanSession?> Sessions { get; } = [];
+
+        public Task<IReadOnlyDictionary<string, PilotIdentityCacheRecord>> GetRecordsAsync(
+            IReadOnlyCollection<string> inputNames,
+            IScanSession? session = null,
+            CancellationToken cancellationToken = default)
+        {
+            Sessions.Add(session);
+            return inner.GetRecordsAsync(inputNames, session, cancellationToken);
+        }
+
+        public Task<Pilot?> GetAsync(string inputName, TimeSpan maximumAge, CancellationToken cancellationToken = default) =>
+            inner.GetAsync(inputName, maximumAge, cancellationToken);
+
+        public Task UpsertAsync(Pilot pilot, CancellationToken cancellationToken = default) => inner.UpsertAsync(pilot, cancellationToken);
+
+        public Task<DateOnly?> GetBirthdayAsync(string inputName, CancellationToken cancellationToken = default) =>
+            inner.GetBirthdayAsync(inputName, cancellationToken);
+
+        public Task<PilotIdentityCacheRecord?> GetRecordAsync(string inputName, CancellationToken cancellationToken = default) =>
+            inner.GetRecordAsync(inputName, cancellationToken);
+
+        public Task UpsertRecordAsync(PilotIdentityCacheRecord record, CancellationToken cancellationToken = default) =>
+            inner.UpsertRecordAsync(record, cancellationToken);
     }
 
     private sealed class FakeLimiter : IRequestStartLimiter

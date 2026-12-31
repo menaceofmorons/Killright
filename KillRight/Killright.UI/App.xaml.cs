@@ -277,13 +277,7 @@ public partial class App : Application
             new EsiClient(
                 esiHttpClient,
                 log: EngineFailureLog.Record);
-        IdentityResolver =
-            new PilotIdentityResolver(
-                EsiClient,
-                PilotIdentityCache,
-                EsiEntityNameCache,
-                Settings.Network.EsiMaxConcurrency,
-                () => ApplicationClock.UtcNow.UtcDateTime);
+        IdentityResolver = CreateIdentityResolver(Settings, EsiClient, PilotIdentityCache, EsiEntityNameCache);
 
         var zKillHandler =
             new HttpClientHandler
@@ -371,6 +365,20 @@ public partial class App : Application
             () => UpdateCheck.Start(_updateCheckCancellation.Token),
             "Update check",
             EngineFailureLog.Record);
+    }
+
+    internal static PilotIdentityResolver CreateIdentityResolver(
+        ApplicationSettings settings,
+        IEsiClient esiClient,
+        IPilotIdentityCache identityCache,
+        IEsiEntityNameCache nameCache)
+    {
+        return new PilotIdentityResolver(
+            esiClient,
+            identityCache,
+            nameCache,
+            settings.Network.EsiMaxConcurrency,
+            () => ApplicationClock.UtcNow.UtcDateTime);
     }
 
     private static void ShowUpdateNotice(Window owner, ReleaseInfo release)

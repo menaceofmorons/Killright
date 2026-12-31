@@ -45,6 +45,9 @@ public sealed class ScanPipeline
 
     public async Task RunAsync(IReadOnlyList<string> pilotNames, ScanTimings? timings, ScanContext context)
     {
+        ArgumentNullException.ThrowIfNull(pilotNames);
+        ArgumentNullException.ThrowIfNull(context);
+
         var cancellationToken = context.Token;
         var ignoreList = IgnoreList();
         var esiRequestsAtStart = EsiClient.RequestCount;
@@ -370,8 +373,9 @@ public sealed class ScanPipeline
         {
             return await StatisticsCache.GetManyAsync(characterIds, CacheDurations.zKillStatistics, session);
         }
-        catch
+        catch (Exception exception)
         {
+            EngineFailureLog.Record($"Statistics cache read failed: {exception}");
             return new Dictionary<long, zKillStatistics>();
         }
     }
@@ -384,8 +388,9 @@ public sealed class ScanPipeline
         {
             return await ActivityCache.GetManyAsync(characterIds, session);
         }
-        catch
+        catch (Exception exception)
         {
+            EngineFailureLog.Record($"Activity cache read failed: {exception}");
             return new Dictionary<long, zKillActivity>();
         }
     }
@@ -496,8 +501,9 @@ public sealed class ScanPipeline
                 statistics.NoHistory,
                 ApplicationClock.UtcNow));
         }
-        catch
+        catch (Exception exception)
         {
+            EngineFailureLog.Record($"Statistics classification failed for character {characterId}: {exception}");
         }
 
         return (statistics, true);

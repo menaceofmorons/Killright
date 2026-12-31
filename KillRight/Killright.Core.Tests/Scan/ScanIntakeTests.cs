@@ -142,6 +142,12 @@ public sealed class ScanIntakeTests
         Assert.Equal(0, applied);
     }
 
+    [Fact]
+    public void Submit_MissingText_IsRejected()
+    {
+        Assert.Throws<ArgumentNullException>("clipboardText", () => { _ = Intake().Submit(null!); });
+    }
+
     private ScanIntake Intake() => new(
         (names, _, _) =>
         {
