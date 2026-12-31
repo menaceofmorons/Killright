@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private readonly MainWindowViewModel _viewModel;
     private readonly Dictionary<string, DataGridColumn> _columnsById;
     private readonly DispatcherTimer _hoverTimer;
-    private readonly ScanCoordinator _scanCoordinator;
+    private readonly ScanIntake _scanIntake;
     private readonly ScanPipeline _scanPipeline;
     private readonly IReadOnlyList<RelationshipConfidenceBandSetting> _relationshipConfidenceBands;
     private readonly IReadOnlyList<ThreatBandSetting> _threatBands;
@@ -97,21 +97,12 @@ public partial class MainWindow : Window
             ApplyRows = ApplyRowsAsync
         };
 
-        _scanCoordinator = new ScanCoordinator(
+        _scanIntake = new ScanIntake(
             ResolvePilotsTimedAsync,
-            () =>
-            {
-                App.PurgeScheduler.ScanStarted();
-                App.IdleCheckpointScheduler.ActivityStarted();
-            },
-            () =>
-            {
-                App.PurgeScheduler.ScanFinished();
-                _ = App.PurgeScheduler.RunPostScanPassAsync();
-                _ = App.IdleCheckpointScheduler.ActivityFinished();
-            },
+            App.PurgeScheduler,
+            App.IdleCheckpointScheduler,
             exception => EngineFailureLog.Record($"scan failed: {exception}"));
-        App.ScanCoordinator = _scanCoordinator;
+        App.ScanCoordinator = _scanIntake.Coordinator;
 
         var initial = App.UiState.Current;
         Topmost = initial.AlwaysOnTop;
@@ -812,7 +803,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        _scanCoordinator.CancelCurrent();
+        _scanIntake.Coordinator.CancelCurrent();
         App.UiState.SaveNow();
     }
 
@@ -916,17 +907,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        IReadOnlyList<string> pilotNames;
-
-        using (timings.Measure(ScanTimings.ScanLevel, "clipboard_parse"))
-        {
-            pilotNames = PilotListParser.ParseIfLikelyPilotList(text);
-        }
-
-        if (pilotNames.Count == 0)
-            return;
-
-        _ = _scanCoordinator.Submit(pilotNames, timings);
+        _ = _scanIntake.Submit(text, timings);
     }
 
     internal ObservableCollection<PilotReportRow> Pilots => _viewModel.Pilots;
@@ -977,11 +958,8 @@ public partial class MainWindow : Window
 
         using (timings.Measure(ScanTimings.ScanLevel, "grid_update"))
         {
-            await Dispatcher.InvokeAsync(() =>
+            await Dispatcher.InvokeAsync(() => context.ApplyIfCurrent(() =>
             {
-                if (!context.IsCurrent())
-                    return;
-
                 _hoverTimer.Stop();
                 _pendingHoverRow = null;
 
@@ -1012,7 +990,7 @@ public partial class MainWindow : Window
 
                 if (filtersCleared)
                     RefreshFilterView();
-            });
+            }));
         }
 
         if (timings is not null)

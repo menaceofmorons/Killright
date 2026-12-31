@@ -1,8 +1,9 @@
 using System.Diagnostics;
+using Killright.Core.Scan;
 
 namespace Killright.UI.Scan;
 
-public sealed class IdleCheckpointScheduler
+public sealed class IdleCheckpointScheduler : IIdleCheckpoint
 {
     public const string IdleTag = "idle";
 

@@ -1,10 +1,11 @@
 using System.Diagnostics;
+using Killright.Core.Scan;
 using Killright.Storage.Killmails;
 using Killright.UI.Configuration;
 
 namespace Killright.UI.Scan;
 
-public sealed class KillmailPurgeScheduler
+public sealed class KillmailPurgeScheduler : IPostScanPurge
 {
     public const string StartupTag = "startup";
     public const string PostScanTag = "post_scan";

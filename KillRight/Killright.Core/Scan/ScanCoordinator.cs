@@ -2,7 +2,19 @@ using Killright.Shared.Diagnostics;
 
 namespace Killright.Core.Scan;
 
-public sealed record ScanContext(long Id, CancellationToken Token, Func<bool> IsCurrent);
+public sealed record ScanContext(long Id, CancellationToken Token, Func<bool> IsCurrent)
+{
+    public bool ApplyIfCurrent(Action apply)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+
+        if (!IsCurrent())
+            return false;
+
+        apply();
+        return true;
+    }
+}
 
 public sealed class ScanCoordinator
 {
