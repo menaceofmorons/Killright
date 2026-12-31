@@ -49,3 +49,4 @@ metadata:
 - `SdeDatasetParser.ParseZip` throws `InvalidDataException` on a dataset with no published ships, so SDE fixtures need ship rows (category 6); to seed an unclassified table, insert with raw SQL into `main.sde_types (type_id, name)` (WS-BU02.1)
 - `Strings.Get` returns the key itself when an entry is missing, so a mistyped key shows on screen and raises no error (WS-BU02.1)
 - The app's data folder is fixed at `%LOCALAPPDATA%\KillRight`, so a manual run of any build touches it; run card tests of an installed build in a second Windows user account (WS-BU02.1)
+- The shown version, the update-check running version and the User-Agent all come from `ClientIdentity.ReadVersion`; only `Packaging/Build-Package.ps1` passes `-p:Version`, so any other build reports `1.0.0` (WS-2.1)
