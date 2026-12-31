@@ -8,11 +8,23 @@ namespace Killright.UI.Tests.Analysis;
 
 internal sealed record BuiltApplicationRun(string Logged, string DialogText);
 
-internal static class BuiltApplicationStartup
+internal sealed class TemporaryUserProfile : IDisposable
+{
+    public TemporaryUserProfile()
+    {
+        Directory.CreateDirectory(System.IO.Path.Combine(Path, "AppData", "Local"));
+    }
+
+    public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"killrightProfile.{Guid.NewGuid():N}");
+
+    public void Dispose() => Directory.Delete(Path, recursive: true);
+}
+
+internal static partial class BuiltApplicationStartup
 {
     private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(60);
 
-    public static BuiltApplicationRun Run(Action<string> arrange, string? userProfile = null)
+    public static BuiltApplicationRun Run(Action<string> arrange, string userProfile)
     {
         var runMarker = $"killrightApp.{Guid.NewGuid():N}";
         var appFolder = Path.Combine(Path.GetTempPath(), runMarker);
@@ -28,8 +40,7 @@ internal static class BuiltApplicationStartup
                 UseShellExecute = false
             };
 
-            if (userProfile is not null)
-                startInfo.Environment["USERPROFILE"] = userProfile;
+            startInfo.Environment["USERPROFILE"] = userProfile;
 
             using var process = Process.Start(startInfo)!;
 
@@ -44,9 +55,7 @@ internal static class BuiltApplicationStartup
             Assert.True(dialogText is not null, "The startup failure dialog was not shown.");
             Assert.Equal(0, process.ExitCode);
 
-            var logPath = userProfile is null
-                ? EngineFailureLogPaths.GetDefaultLogPath()
-                : Path.Combine(userProfile, "AppData", "Local", "KillRight", Path.GetFileName(EngineFailureLogPaths.GetDefaultLogPath()));
+            var logPath = Path.Combine(userProfile, "AppData", "Local", "KillRight", Path.GetFileName(EngineFailureLogPaths.GetDefaultLogPath()));
 
             return new BuiltApplicationRun(ReadLinesCarrying(logPath, runMarker), dialogText!);
         }
@@ -84,11 +93,11 @@ internal static class BuiltApplicationStartup
 
         while ((label = FindWindowEx(dialog, label, "Static", null)) != IntPtr.Zero)
         {
-            var text = new System.Text.StringBuilder(512);
-            SendMessageForText(label, WmGetText, text.Capacity, text);
+            var text = new char[512];
+            var length = (int)SendMessageForText(label, WmGetText, text.Length, text);
 
-            if (text.Length > 0)
-                return text.ToString();
+            if (length > 0)
+                return new string(text, 0, length);
         }
 
         return string.Empty;
@@ -121,8 +130,8 @@ internal static class BuiltApplicationStartup
     private const uint BmClick = 0x00F5;
     private const uint WmGetText = 0x000D;
 
-    [DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)]
-    private static extern IntPtr SendMessageForText(IntPtr window, uint message, IntPtr capacity, System.Text.StringBuilder text);
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint SendMessageForText(nint window, uint message, nint capacity, [Out] char[] text);
 
     private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
 
