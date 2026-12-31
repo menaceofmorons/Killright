@@ -57,17 +57,8 @@ public partial class MainWindow : Window
     private bool _shipPickerOpen;
     private PilotReportRow? _pendingHoverRow;
     private IReadOnlySet<string>? _previousScanKeys;
-    private readonly GridFilterState _filters = new();
     private readonly PilotHoldState _hold = new();
-
-    private static readonly string[] FilterableColumnIds =
-    {
-        ColumnIds.Pilot,
-        ColumnIds.Corporation,
-        ColumnIds.Alliance,
-        ColumnIds.FactionWarfare,
-        ColumnIds.Style
-    };
+    private readonly GridFilter _filter;
 
     public MainWindow()
     {
@@ -76,7 +67,8 @@ public partial class MainWindow : Window
         MinHeight = WindowLimits.MinimumHeight;
         _viewModel = new MainWindowViewModel();
         DataContext = _viewModel;
-        CollectionViewSource.GetDefaultView(_viewModel.Pilots).Filter = item => item is PilotReportRow row && _filters.IsVisible(row);
+        _filter = new GridFilter(_hold, App.SdeReferenceDataStore.IsNpcCorporation);
+        CollectionViewSource.GetDefaultView(_viewModel.Pilots).Filter = item => item is PilotReportRow row && _filter.IsVisible(row);
 
         _relationshipConfidenceBands = RelationshipConfidenceBandSetting.ValidateOrDefault(App.Settings.RelationshipConfidenceBands);
         _threatBands = ThreatBandSetting.ValidateOrDefault(App.Settings.ThreatBands);
@@ -227,8 +219,8 @@ public partial class MainWindow : Window
 
         ResetSortIfHiddenColumnIsSorted();
 
-        if (FilterableColumnIds.Any(columnId => _filters.CarriesFilter(columnId) && _columnsById[columnId].Visibility != Visibility.Visible))
-            ClearFilters();
+        ShowCleared(_filter.ClearForHiddenColumns(
+            _columnsById.Where(pair => pair.Value.Visibility != Visibility.Visible).Select(pair => pair.Key)));
 
         ApplyColumnTitles();
     }
@@ -245,7 +237,7 @@ public partial class MainWindow : Window
                 _baseHeaderStyles[column] = baseStyle;
             }
 
-            column.Header = ColumnTitles.Header(columnId, shortTitle, _filters.HeaderPrefix(columnId));
+            column.Header = ColumnTitles.Header(columnId, shortTitle, _filter.HeaderPrefix(columnId));
 
             var headerStyle = new System.Windows.Style(typeof(DataGridColumnHeader), baseStyle);
 
@@ -362,44 +354,30 @@ public partial class MainWindow : Window
 
     private ContextMenu? BuildTempFilterMenu(DataGridColumn column, PilotReportRow row)
     {
-        if (column == ColumnCorporation)
-            return BuildFieldMenu(GridFilterField.Corporation, row);
+        var columnId = _columnsById.FirstOrDefault(pair => pair.Value == column).Key;
+        var fields = GridFilter.FieldsFor(columnId, row);
 
-        if (column == ColumnAlliance)
-            return BuildFieldMenu(GridFilterField.Alliance, row);
-
-        if (column == ColumnFactionWarfare)
-            return BuildFieldMenu(GridFilterField.FactionWarfare, row);
-
-        if (column != ColumnStyle)
+        if (fields.Count == 0)
             return null;
 
         var menu = new ContextMenu();
 
-        foreach (var (field, header) in new[]
+        if (column != ColumnStyle)
         {
-            (GridFilterField.GeneralStyle, UiText.GridFilterMenuGeneral),
-            (GridFilterField.RecentStyle, UiText.GridFilterMenuRecent)
-        })
-        {
-            if (!GridFilterState.TryGetKey(row, field, out _))
-                continue;
+            AddFilterItems(menu.Items, fields[0], row);
+            return menu;
+        }
 
-            var slotItem = new MenuItem { Header = header };
+        foreach (var field in fields)
+        {
+            var slotItem = new MenuItem
+            {
+                Header = field == GridFilterField.GeneralStyle ? UiText.GridFilterMenuGeneral : UiText.GridFilterMenuRecent
+            };
             AddFilterItems(slotItem.Items, field, row);
             menu.Items.Add(slotItem);
         }
 
-        return menu.Items.Count == 0 ? null : menu;
-    }
-
-    private ContextMenu? BuildFieldMenu(GridFilterField field, PilotReportRow row)
-    {
-        if (!GridFilterState.TryGetKey(row, field, out _))
-            return null;
-
-        var menu = new ContextMenu();
-        AddFilterItems(menu.Items, field, row);
         return menu;
     }
 
@@ -415,7 +393,7 @@ public partial class MainWindow : Window
 
         item.Click += (_, _) =>
         {
-            if (_filters.Add(row, field, mode))
+            if (_filter.Add(row, field, mode))
                 RefreshFilterView();
         };
 
@@ -424,33 +402,25 @@ public partial class MainWindow : Window
 
     private void ApplyPilotFilter(PilotReportRow row)
     {
-        if (_filters.IsPilotFilterActive || row.CharacterId is null)
+        if (!_filter.CanApplyPilotFilter(row))
             return;
 
         _hoverTimer.Stop();
         _pendingHoverRow = null;
-        _hold.Hover(null);
 
-        _filters.ApplyPilotFilter(row, _viewModel.Pilots, App.SdeReferenceDataStore.IsNpcCorporation);
-        _hold.SetFiltered(row);
+        _filter.ApplyPilotFilter(row, _viewModel.Pilots);
         RefreshRelationship();
 
         RefreshFilterView();
     }
 
-    private void ClearFilters()
+    private void ShowCleared(GridFilterClearing cleared)
     {
-        if (!_filters.IsActive)
+        if (cleared == GridFilterClearing.Nothing)
             return;
 
-        var pilotFilterWasActive = _filters.IsPilotFilterActive;
-        _filters.Clear();
-
-        if (pilotFilterWasActive)
-        {
-            _hold.SetFiltered(null);
+        if (cleared == GridFilterClearing.FiltersAndPilotFilter)
             RefreshRelationship();
-        }
 
         RefreshFilterView();
     }
@@ -748,8 +718,7 @@ public partial class MainWindow : Window
         column.Visibility = Visibility.Collapsed;
         ResetSortIfHiddenColumnIsSorted();
 
-        if (_filters.CarriesFilter(columnId))
-            ClearFilters();
+        ShowCleared(_filter.ClearForHiddenColumns(new[] { columnId }));
 
         var updatedColumns = App.UiState.Current.Columns
             .Select(columnState => columnState.Id == columnId ? columnState with { Visible = false } : columnState)
@@ -874,11 +843,11 @@ public partial class MainWindow : Window
             e.Handled = true;
             Close();
         }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.R)
+        else if (GridFilter.IsClearShortcut(e.Key, Keyboard.Modifiers))
         {
             e.Handled = true;
             _hold.ReleaseHold();
-            ClearFilters();
+            ShowCleared(_filter.Clear());
             RefreshRelationship();
         }
         else if (e.Key == Key.F1)
@@ -1000,9 +969,7 @@ public partial class MainWindow : Window
 
                 using (timings.Measure(ScanTimings.ScanLevel, "grid_filters_clear"))
                 {
-                    _hold.Reset();
-                    var wasActive = _filters.IsActive;
-                    filtersCleared = wasActive && !_filters.RetainForNewScan(rows, App.SdeReferenceDataStore.IsNpcCorporation);
+                    filtersCleared = _filter.ApplyNewScan(rows);
                 }
 
                 using (timings.Measure(ScanTimings.ScanLevel, "grid_flag"))
@@ -1015,11 +982,8 @@ public partial class MainWindow : Window
                     _viewModel.Pilots.ReplaceAll(rows);
                 }
 
-                if (_filters.PilotFilterPilot is { } filterPilot)
-                {
-                    _hold.SetFiltered(filterPilot);
+                if (_filter.HoldFilteredPilot())
                     RefreshRelationship();
-                }
 
                 if (filtersCleared)
                     RefreshFilterView();
