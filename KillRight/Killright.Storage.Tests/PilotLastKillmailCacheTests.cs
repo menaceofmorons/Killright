@@ -95,11 +95,31 @@ public sealed class PilotLastKillmailCacheTests
         Assert.False((await cache.GetAsync(91321792))!.HasKillmail);
     }
 
-    private static PilotLastKillmailCache CreateCache()
+    [Fact]
+    public async Task GetAsync_KillmailRowWithoutKillTime_ReadsAsAbsent()
+    {
+        var database = CreateDatabase();
+
+        using (var connection = database.OpenConnection())
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = $"""
+                INSERT INTO main.pilot_last_killmail_cache (character_id, has_killmail, killmail_id, kill_time_utc, activity_type, system_id, checked_at_utc)
+                VALUES ({Lukas}, 1, 138772243, NULL, 'Kill', 30001586, 1790553600);
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        Assert.Null(await new PilotLastKillmailCache(database).GetAsync(Lukas));
+    }
+
+    private static PilotLastKillmailCache CreateCache() => new(CreateDatabase());
+
+    private static KillRightDatabase CreateDatabase()
     {
         var path = Path.Combine(Path.GetTempPath(), $"pilotLastKillmail.{Guid.NewGuid():N}.db");
         var database = new KillRightDatabase(new KillRightDatabaseOptions { DatabasePath = path });
         database.EnsureCreated();
-        return new PilotLastKillmailCache(database);
+        return database;
     }
 }

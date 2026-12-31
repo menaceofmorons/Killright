@@ -47,6 +47,9 @@ public sealed class PilotLastKillmailCache : IPilotLastKillmailCache
             return Task.FromResult<PilotLastKillmailRecord?>(
                 new PilotLastKillmailRecord(characterId, false, null, null, checkedAtUtc));
 
+        if (reader.IsDBNull(2))
+            return Task.FromResult<PilotLastKillmailRecord?>(null);
+
         var activityType = Enum.TryParse<zKillActivityType>(reader.GetNullableString(3), out var parsed)
             ? parsed
             : zKillActivityType.Kill;
