@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Windows;
 using Killright.Core.Scan;
 using Killright.Shared;
 using Killright.UI.Resources;
@@ -167,6 +168,37 @@ public static class UiStateDefaults
             Visible = catalogEntry.DefaultVisible
         })
         .ToList();
+
+    public static UiStateModel WithDefaultBounds(UiStateModel state, Rect workArea)
+    {
+        var (left, top) = WindowBoundsCalculator.CenterOn(
+            workArea.Left,
+            workArea.Top,
+            workArea.Width,
+            workArea.Height,
+            WindowWidth,
+            WindowHeight);
+
+        return state with { WindowLeft = left, WindowTop = top, WindowWidth = WindowWidth, WindowHeight = WindowHeight };
+    }
+
+    public static UiStateModel WithStartupBounds(UiStateModel state, bool isUsingDefaults, Rect workArea, Rect virtualScreen)
+    {
+        if (isUsingDefaults)
+            return WithDefaultBounds(state, workArea);
+
+        var (left, top) = WindowBoundsCalculator.ClampToVirtualScreen(
+            state.WindowLeft,
+            state.WindowTop,
+            state.WindowWidth,
+            state.WindowHeight,
+            virtualScreen.Left,
+            virtualScreen.Top,
+            virtualScreen.Width,
+            virtualScreen.Height);
+
+        return state with { WindowLeft = left, WindowTop = top };
+    }
 
     public static bool IsEffectivelyVisible(ColumnState column, bool developerTabRevealed)
     {

@@ -538,21 +538,8 @@ public partial class MenuModalWindow : Window
 
     private void ResetSystem_Click(object sender, RoutedEventArgs e)
     {
-        var workArea = SystemParameters.WorkArea;
-        var (left, top) = WindowBoundsCalculator.CenterOn(
-            workArea.Left,
-            workArea.Top,
-            workArea.Width,
-            workArea.Height,
-            UiStateDefaults.WindowWidth,
-            UiStateDefaults.WindowHeight);
-
-        _workingState = _workingState with
+        _workingState = UiStateDefaults.WithDefaultBounds(_workingState, SystemParameters.WorkArea) with
         {
-            WindowLeft = left,
-            WindowTop = top,
-            WindowWidth = UiStateDefaults.WindowWidth,
-            WindowHeight = UiStateDefaults.WindowHeight,
             AlwaysOnTop = UiStateDefaults.AlwaysOnTop,
             Theme = UiStateDefaults.Theme,
             GridFontTier = UiStateDefaults.DefaultGridFontTier,
