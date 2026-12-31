@@ -3,7 +3,7 @@ using Killright.Integration.zKill;
 using Killright.Shared.Constants;
 using Killright.Shared.Killmails;
 using Killright.Shared.zKill;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.Storage.Killmails;
 using Killright.Storage.zKill;
 

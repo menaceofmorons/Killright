@@ -1,7 +1,6 @@
 using System.Data;
 using System.Text.Json;
-using Killright.Storage.Engine;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 
 namespace Killright.UI.Diagnostics;
 

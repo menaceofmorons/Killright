@@ -5,11 +5,11 @@ using Killright.Shared;
 using Killright.Shared.Killmails;
 using Killright.Shared.zKill;
 using Killright.Storage.Database;
+using Killright.Core.Engine;
 using Killright.Storage.Engine;
 using Killright.Storage.Identity;
 using Killright.Storage.Scan;
 using Killright.Storage.Sde;
-using Killright.UI.Analysis;
 using Killright.UI.Configuration;
 using Xunit;
 

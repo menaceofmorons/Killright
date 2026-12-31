@@ -1,4 +1,4 @@
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Xunit;
 
 namespace Killright.Storage.Tests.Diagnostics;

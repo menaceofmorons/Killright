@@ -1,6 +1,6 @@
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
-namespace Killright.UI.Analysis;
+namespace Killright.Core.Engine;
 
 public interface IKillrightEngineRuntime : IDisposable
 {

@@ -1,12 +1,13 @@
 using Killright.Core.Models;
+using Killright.Shared.zKill;
 using Killright.Shared;
 using Killright.Shared.Killmails;
 using Killright.Storage.Database;
+using Killright.Core.Engine;
 using Killright.Storage.Engine;
 using Killright.Storage.Identity;
 using Killright.Storage.Scan;
 using Killright.Storage.Sde;
-using Killright.UI.Analysis;
 using Killright.UI.Diagnostics;
 using Xunit;
 
@@ -73,7 +74,7 @@ public sealed class EngineBatchIntegrationTests
         Assert.Contains(results[1].DerivedActivity!.HasPublicActivityData ? "data" : "none", new[] { "data", "none" });
 
         var after = new ScanWriteBatch();
-        after.AddActivity(new Killright.Integration.zKill.zKillActivity(Lukas, true, 1, 0, now, Killright.Shared.zKill.zKillActivityType.Kill, now));
+        after.AddActivity(new Killright.Shared.zKill.zKillActivity(Lukas, true, 1, 0, now, Killright.Shared.zKill.zKillActivityType.Kill, now));
 
         using (var session = database.OpenScanSession())
             ScanWriter.Commit(session, after, 11, now);

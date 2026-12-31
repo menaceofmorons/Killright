@@ -1,7 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Killright.Shared.Data;
+using Killright.Shared.zKill;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.Storage.Identity;
 using Killright.Storage.Killmails;
 using Killright.Storage.zKill;
@@ -197,7 +198,7 @@ public static class ScanWriter
     private static void WriteActivities(
         SqliteConnection connection,
         SqliteTransaction transaction,
-        IReadOnlyList<Killright.Integration.zKill.zKillActivity> activities)
+        IReadOnlyList<Killright.Shared.zKill.zKillActivity> activities)
     {
         foreach (var chunk in activities.Chunk(ChunkSize))
         {

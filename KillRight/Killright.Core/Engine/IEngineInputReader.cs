@@ -1,6 +1,6 @@
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
-namespace Killright.Storage.Engine;
+namespace Killright.Core.Engine;
 
 public interface IEngineInputReader
 {

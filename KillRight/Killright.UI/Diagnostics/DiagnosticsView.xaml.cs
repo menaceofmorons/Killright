@@ -4,7 +4,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using Killright.Shared.Time;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.UI.Resources;
 
 namespace Killright.UI.Diagnostics;

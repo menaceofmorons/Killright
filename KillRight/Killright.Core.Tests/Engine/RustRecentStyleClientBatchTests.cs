@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Killright.Shared.zKill;
-using Killright.Storage.Diagnostics;
-using Killright.UI.Analysis;
+using Killright.Shared.Diagnostics;
+using Killright.Core.Engine;
 using Xunit;
 
-namespace Killright.UI.Tests.Analysis;
+namespace Killright.Core.Tests.Engine;
 
 public sealed class RustRecentStyleClientBatchTests
 {

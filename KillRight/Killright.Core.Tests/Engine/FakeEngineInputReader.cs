@@ -1,7 +1,7 @@
-using Killright.Storage.Diagnostics;
-using Killright.Storage.Engine;
+using Killright.Shared.Diagnostics;
+using Killright.Core.Engine;
 
-namespace Killright.UI.Tests.Analysis;
+namespace Killright.Core.Tests.Engine;
 
 internal sealed class FakeEngineInputReader : IEngineInputReader
 {

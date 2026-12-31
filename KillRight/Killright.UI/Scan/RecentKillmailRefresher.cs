@@ -1,7 +1,7 @@
 using Killright.Core.Activity;
 using Killright.Integration.zKill;
 using Killright.Shared.zKill;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.Storage.Scan;
 
 namespace Killright.UI.Scan;

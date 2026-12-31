@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Killright.Storage.Diagnostics;
+namespace Killright.Shared.Diagnostics;
 
 public sealed record TimingRow(
     DateTimeOffset UtcTimestamp,

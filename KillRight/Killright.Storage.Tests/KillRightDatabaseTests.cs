@@ -1,5 +1,5 @@
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Microsoft.Data.Sqlite;
 using Xunit;
 

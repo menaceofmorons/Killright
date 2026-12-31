@@ -1,7 +1,7 @@
 using Killright.Integration.Sde;
 using Killright.Shared.Sde;
 using Killright.Shared.Time;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
 namespace Killright.Storage.Sde;
 

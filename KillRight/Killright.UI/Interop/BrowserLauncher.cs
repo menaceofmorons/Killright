@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
 namespace Killright.UI.Interop;
 

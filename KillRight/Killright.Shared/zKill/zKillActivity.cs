@@ -1,6 +1,4 @@
-using Killright.Shared.zKill;
-
-namespace Killright.Integration.zKill;
+namespace Killright.Shared.zKill;
 
 public sealed record zKillActivity(
     long CharacterId,

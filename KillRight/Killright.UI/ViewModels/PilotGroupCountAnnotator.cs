@@ -1,5 +1,5 @@
 using Killright.UI.Resources;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 
 namespace Killright.UI.ViewModels;
 

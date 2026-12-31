@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Killright.Storage.Engine;
+namespace Killright.Core.Engine;
 
 public sealed record EngineKillmailRow(
     [property: JsonPropertyName("killmail_id")] long KillmailId,

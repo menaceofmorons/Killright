@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
-namespace Killright.UI.Analysis;
+namespace Killright.Core.Engine;
 
 public sealed class KillrightEngineRuntime : IKillrightEngineRuntime
 {
