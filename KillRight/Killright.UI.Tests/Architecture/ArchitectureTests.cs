@@ -3,6 +3,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using Killright.Core.Engine;
+using Killright.Core.Scan;
 using Killright.Integration.zKill;
 using Killright.Shared.Time;
 using Killright.Storage.Database;
@@ -32,6 +33,36 @@ public sealed class ArchitectureTests
         Assert.Contains("NativeLibrary", calls);
         Assert.Contains("GetDelegateForFunctionPointer", calls);
         Assert.Contains("killright_initialize", calls);
+    }
+
+    [Fact]
+    public void CoreAssembly_ReferencesNeitherIntegrationNorStorage()
+    {
+        var references = typeof(ScanPipeline).Assembly.GetReferencedAssemblies().Select(name => name.Name).ToList();
+
+        Assert.Contains("Killright.Shared", references);
+        Assert.DoesNotContain("Killright.Integration", references);
+        Assert.DoesNotContain("Killright.Storage", references);
+    }
+
+    [Theory]
+    [InlineData(typeof(App))]
+    [InlineData(typeof(zKillClient))]
+    [InlineData(typeof(KillRightDatabase))]
+    [InlineData(typeof(ApplicationClock))]
+    public void ScanTypes_ExistOnlyInCore(Type assemblyMarker)
+    {
+        var scanTypes = new[]
+        {
+            typeof(ScanCoordinator), typeof(ScanContext), typeof(ScanPipeline), typeof(PilotIdentityResolver),
+            typeof(RecentKillmailRefresher), typeof(ScanActivityResolver), typeof(ScanPilotSelector),
+            typeof(BoundedConcurrentRunner), typeof(PilotListParser), typeof(IgnoreListFilter), typeof(ScanWriteBatch)
+        };
+
+        Assert.All(scanTypes, type => Assert.Equal(typeof(ScanPipeline).Assembly, type.Assembly));
+        Assert.Empty(assemblyMarker.Assembly.GetTypes()
+            .Select(type => type.Name)
+            .Intersect(scanTypes.Select(type => type.Name)));
     }
 
     private static IReadOnlyList<string> FindNativeEngineCalls(Assembly assembly)

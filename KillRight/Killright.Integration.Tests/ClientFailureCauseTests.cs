@@ -1,4 +1,5 @@
 using System.Net;
+using Killright.Core.Esi;
 using Killright.Integration.Esi;
 using Killright.Integration.Sde;
 using Killright.Integration.Tests.Esi;

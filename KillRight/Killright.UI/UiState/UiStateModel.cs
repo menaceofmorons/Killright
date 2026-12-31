@@ -1,4 +1,5 @@
 using System.Linq;
+using Killright.Core.Scan;
 using Killright.Shared;
 using Killright.UI.Resources;
 
@@ -52,15 +53,6 @@ public sealed record ColumnState
     public bool Visible { get; init; } = true;
 
     public bool ShortTitle { get; init; }
-}
-
-public sealed record IgnoreListEntry
-{
-    public long Id { get; init; }
-
-    public IgnoreEntryType Type { get; init; }
-
-    public string Name { get; init; } = string.Empty;
 }
 
 public sealed record UserDefaultSnapshot

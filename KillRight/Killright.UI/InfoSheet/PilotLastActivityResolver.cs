@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Killright.Core.zKill;
 using Killright.Integration.zKill;
 using Killright.Shared.Constants;
 using Killright.Shared.Killmails;

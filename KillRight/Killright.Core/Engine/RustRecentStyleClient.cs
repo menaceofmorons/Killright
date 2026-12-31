@@ -13,16 +13,11 @@ public sealed class RustRecentStyleClient
 {
     private readonly IKillrightEngineRuntime _runtime;
     private readonly IEngineInputReader _inputReader;
-    private readonly IReadOnlyList<ThreatBandSetting> _threatBands;
 
-    public RustRecentStyleClient(
-        IKillrightEngineRuntime runtime,
-        IEngineInputReader inputReader,
-        IReadOnlyList<ThreatBandSetting>? threatBands = null)
+    public RustRecentStyleClient(IKillrightEngineRuntime runtime, IEngineInputReader inputReader)
     {
         _runtime = runtime;
         _inputReader = inputReader;
-        _threatBands = ThreatBandSetting.ValidateOrDefault(threatBands);
     }
 
     public async Task<PilotEngineAnalysisResult> AnalyzeAsync(
@@ -68,7 +63,7 @@ public sealed class RustRecentStyleClient
             return new PilotEngineAnalysisResult(
                 MapRecentStyle(response?.recent_style),
                 response?.is_recent_podder ?? false,
-                MapThreatScore(response?.threat?.score),
+                response?.threat?.score,
                 FailureReason: null,
                 Timings: engineTimings);
         }
@@ -166,7 +161,7 @@ public sealed class RustRecentStyleClient
                     return new PilotEngineAnalysisResult(
                         MapRecentStyle(result.recent_style),
                         result.is_recent_podder ?? false,
-                        MapThreatScore(result.threat?.score),
+                        result.threat?.score,
                         FailureReason: null,
                         DerivedActivity: MapDerivedActivity(result.derived_activity));
                 }).ToList();
@@ -293,11 +288,6 @@ public sealed class RustRecentStyleClient
         return StyleCodes.TryFromCode(value, out var style) ? style : StyleClassification.Unknown;
     }
 
-    private string MapThreatScore(int? score)
-    {
-        return ThreatBandMapper.MapScore(score, _threatBands);
-    }
-
     private sealed record PilotAnalysisRequest(
         long character_id,
         IReadOnlyList<long>? scanned_character_ids,
@@ -420,7 +410,7 @@ public sealed record PilotDerivedActivity(
 public sealed record PilotEngineAnalysisResult(
     StyleClassification RecentStyle,
     bool IsRecentPodder,
-    string ThreatBand,
+    int? ThreatScore,
     string? FailureReason,
     EngineTimings? Timings = null,
     PilotDerivedActivity? DerivedActivity = null)
@@ -428,31 +418,6 @@ public sealed record PilotEngineAnalysisResult(
     public static PilotEngineAnalysisResult Failed(string reason) => new(
         StyleClassification.Unknown,
         false,
-        ThreatBandMapper.Unknown,
+        null,
         reason);
-}
-
-public static class ThreatBandMapper
-{
-    public const string None = "None";
-    public const string Unknown = "Unk";
-
-    public static string PositionKey(int position) => position.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    public static string MapScore(int? score, IReadOnlyList<ThreatBandSetting> bands)
-    {
-        if (score is not int value)
-            return Unknown;
-
-        if (value <= 0)
-            return None;
-
-        for (var index = 0; index < bands.Count; index++)
-        {
-            if (value >= bands[index].MinimumScore && value <= bands[index].MaximumScore)
-                return PositionKey(index + 1);
-        }
-
-        return None;
-    }
 }

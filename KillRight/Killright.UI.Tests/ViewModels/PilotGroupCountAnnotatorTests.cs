@@ -1,3 +1,6 @@
+using Killright.Shared;
+using Killright.Core.Scan;
+using Killright.Core.Models;
 using Killright.Core.Engine;
 using Killright.UI.ViewModels;
 using Xunit;
@@ -10,6 +13,20 @@ public sealed class PilotGroupCountAnnotatorTests
 
     private static PilotRelationship Relationship(RelationshipLinkType linkType) =>
         new(1, 2, linkType, 50, 50, null, null, null);
+
+    private static void Annotate(IReadOnlyList<PilotReportRow> rows)
+    {
+        var pilots = rows.Select(row => new Pilot
+        {
+            InputName = row.InputName,
+            VerifyStatus = VerifyStatus.Partial,
+            Corporation = row.CorporationId is { } corporationId ? new Corporation { CorporationId = corporationId, Name = "Test Corp" } : null,
+            Alliance = row.AllianceId is { } allianceId ? new Alliance { AllianceId = allianceId, Name = "Test Alliance" } : null,
+            FactionId = row.FactionId
+        }).ToList();
+
+        PilotGroupCountAnnotator.Annotate(rows, SameGroupCounter.Count(pilots, NpcCorporationIds));
+    }
 
     [Fact]
     public void Annotate_DirectAndChainRelationships_FormatsAsDirectSlashChain()
@@ -28,7 +45,7 @@ public sealed class PilotGroupCountAnnotatorTests
             }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.Equal("3/1", rows[0].Group);
     }
@@ -41,7 +58,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { GroupRelationships = new[] { Relationship(RelationshipLinkType.Chain) } }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.Equal("-/1", rows[0].Group);
     }
@@ -51,7 +68,7 @@ public sealed class PilotGroupCountAnnotatorTests
     {
         var rows = new[] { new PilotReportRow() };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.Equal("-/-", rows[0].Group);
     }
@@ -65,7 +82,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { CorporationId = 2000001, Corporation = "Acme" }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.All(rows, row => Assert.Equal("Acme [2]", row.Corporation));
     }
@@ -75,7 +92,7 @@ public sealed class PilotGroupCountAnnotatorTests
     {
         var rows = new[] { new PilotReportRow { CorporationId = 2000001, Corporation = "Acme" } };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.Equal("Acme", rows[0].Corporation);
     }
@@ -89,7 +106,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { CorporationId = null, Corporation = "unk" }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.All(rows, row => Assert.Equal("unk", row.Corporation));
     }
@@ -103,7 +120,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { CorporationId = 1000001, Corporation = "NPC Corp" }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.All(rows, row => Assert.Equal("NPC Corp", row.Corporation));
     }
@@ -117,7 +134,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { AllianceId = null, Alliance = "None" }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.All(rows, row => Assert.Equal("None", row.Alliance));
     }
@@ -132,7 +149,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow { AllianceId = 99000001, Alliance = "Federation" }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.All(rows, row => Assert.Equal("Federation [3]", row.Alliance));
     }
@@ -148,7 +165,7 @@ public sealed class PilotGroupCountAnnotatorTests
             new PilotReportRow()
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
 
         Assert.Equal("Ca (2)", rows[0].FactionWarfare);
         Assert.Equal("Ca (2)", rows[1].FactionWarfare);
@@ -166,15 +183,15 @@ public sealed class PilotGroupCountAnnotatorTests
             new() { FactionId = 500004 }
         };
 
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
         Assert.All(rows, row => Assert.Equal("Ga (3)", row.FactionWarfare));
 
         rows.RemoveAt(2);
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
         Assert.All(rows, row => Assert.Equal("Ga (2)", row.FactionWarfare));
 
         rows.RemoveAt(1);
-        PilotGroupCountAnnotator.Annotate(rows, NpcCorporationIds);
+        Annotate(rows);
         Assert.Equal("Ga", rows[0].FactionWarfare);
     }
 }

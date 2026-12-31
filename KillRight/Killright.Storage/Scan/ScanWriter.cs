@@ -1,4 +1,6 @@
 using Microsoft.Data.Sqlite;
+using Killright.Core.Scan;
+using Killright.Core.Identity;
 using Killright.Shared.Data;
 using Killright.Shared.zKill;
 using Killright.Storage.Database;

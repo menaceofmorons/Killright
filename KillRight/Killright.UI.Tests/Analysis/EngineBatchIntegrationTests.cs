@@ -1,3 +1,5 @@
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Shared.zKill;
 using Killright.Shared;

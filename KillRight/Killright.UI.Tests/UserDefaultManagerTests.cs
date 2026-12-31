@@ -1,3 +1,4 @@
+using Killright.Core.Scan;
 using Killright.Shared;
 using Killright.UI.UiState;
 using Xunit;

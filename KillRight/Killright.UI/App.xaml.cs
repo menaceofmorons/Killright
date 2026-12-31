@@ -3,6 +3,11 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Windows;
+using Killright.Core.zKill;
+using Killright.Core.Scan;
+using Killright.Core.RateLimiting;
+using Killright.Core.Identity;
+using Killright.Core.Esi;
 using Killright.Integration.Esi;
 using Killright.Integration.RateLimiting;
 using Killright.Integration.Sde;
@@ -261,8 +266,7 @@ public partial class App : Application
         RecentStyleClient =
             new RustRecentStyleClient(
                 EngineRuntime,
-                EngineInputReader,
-                Settings.ThreatBands);
+                EngineInputReader);
 
         var esiHttpClient =
             new HttpClient

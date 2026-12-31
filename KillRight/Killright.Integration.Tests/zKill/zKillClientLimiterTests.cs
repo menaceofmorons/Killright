@@ -1,4 +1,5 @@
 using System.Net;
+using Killright.Core.RateLimiting;
 using Killright.Integration.RateLimiting;
 using Killright.Integration.Tests.Esi;
 using Killright.Integration.zKill;

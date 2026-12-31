@@ -1,3 +1,4 @@
+using Killright.Core.Identity;
 using Killright.Storage.Database;
 using Killright.Storage.Identity;
 using Xunit;

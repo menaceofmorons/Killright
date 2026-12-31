@@ -1,16 +1,15 @@
+using Killright.Core.Scan;
 using Killright.Shared.Sde;
 
 namespace Killright.Storage.Sde;
 
-public interface ISdeReferenceDataStore
+public interface ISdeReferenceDataStore : INpcCorporationReader
 {
     string? GetTypeName(long typeId);
 
     string? GetSolarSystemName(long systemId);
 
     bool IsNpcCorporation(long corporationId);
-
-    IReadOnlySet<long> GetNpcCorporationIds();
 
     string? GetFactionName(long factionId);
 

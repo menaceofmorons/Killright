@@ -1,3 +1,4 @@
+using Killright.UI.ViewModels;
 using Killright.Core.Style;
 using Killright.Core.Engine;
 using Killright.UI.Configuration;

@@ -1,4 +1,6 @@
 using Microsoft.Data.Sqlite;
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Shared;
 using Killright.Shared.Data;
@@ -103,7 +105,7 @@ public sealed class PilotIdentityCache : IPilotIdentityCache
 
     public Task<IReadOnlyDictionary<string, PilotIdentityCacheRecord>> GetRecordsAsync(
         IReadOnlyCollection<string> inputNames,
-        ScanDatabaseSession? session = null,
+        IScanSession? session = null,
         CancellationToken cancellationToken = default)
     {
         var records = new Dictionary<string, PilotIdentityCacheRecord>(StringComparer.Ordinal);
@@ -116,7 +118,7 @@ public sealed class PilotIdentityCache : IPilotIdentityCache
             return Task.FromResult<IReadOnlyDictionary<string, PilotIdentityCacheRecord>>(records);
 
         using var ownedConnection = session is null ? _database.OpenConnection() : null;
-        var connection = session?.Connection ?? ownedConnection!;
+        var connection = ((ScanDatabaseSession?)session)?.Connection ?? ownedConnection!;
 
         foreach (var chunk in normalizedNames.Chunk(500))
         {

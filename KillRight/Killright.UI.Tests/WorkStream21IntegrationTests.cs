@@ -1,4 +1,6 @@
 using System.Globalization;
+using Killright.Core.zKill;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Style;
 using Killright.Integration.zKill;
@@ -9,7 +11,6 @@ using Killright.Storage.Database;
 using Killright.Storage.Killmails;
 using Killright.Storage.zKill;
 using Killright.UI.InfoSheet;
-using Killright.UI.Scan;
 using Killright.UI.ViewModels;
 using Xunit;
 

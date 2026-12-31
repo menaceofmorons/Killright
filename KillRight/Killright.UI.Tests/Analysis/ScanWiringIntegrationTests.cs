@@ -1,4 +1,7 @@
 using System.Text.Json.Nodes;
+using Killright.UI.ViewModels;
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Style;
 using Killright.Shared;
@@ -73,7 +76,7 @@ public sealed class ScanWiringIntegrationTests
         var result = (await database.Client(runtime).AnalyzePilotsAsync([PilotA])).Single();
 
         Assert.Null(result.FailureReason);
-        Assert.Equal(expectedBand, result.ThreatBand);
+        Assert.Equal(expectedBand, Band(result));
     }
 
     [Fact]
@@ -222,17 +225,24 @@ public sealed class ScanWiringIntegrationTests
         var group = await client.AnalyzeGroupAsync(ids);
 
         Assert.All(pilots, pilot => Assert.Null(pilot.FailureReason));
-        Assert.All(pilots, pilot => Assert.NotEqual(ThreatBandMapper.Unknown, pilot.ThreatBand));
+        Assert.All(pilots, pilot => Assert.NotEqual(ThreatBandMapper.Unknown, Band(pilot)));
         Assert.Equal(StyleClassification.Gang, pilots[0].RecentStyle);
         Assert.Equal(StyleClassification.Gang, pilots[1].RecentStyle);
         Assert.Equal(StyleClassification.Inactive, pilots[3].RecentStyle);
-        Assert.Equal(ThreatBandMapper.None, pilots[3].ThreatBand);
-        Assert.NotEqual(ThreatBandMapper.None, pilots[0].ThreatBand);
+        Assert.Equal(ThreatBandMapper.None, Band(pilots[3]));
+        Assert.NotEqual(ThreatBandMapper.None, Band(pilots[0]));
 
         Assert.Contains(group.Relationships, r => IsPair(r, PilotA, PilotB) && r.LinkType == RelationshipLinkType.Direct && r.Strength > 0);
         Assert.Contains(group.Relationships, r => IsPair(r, PilotB, PilotC) && r.LinkType == RelationshipLinkType.Direct && r.Strength > 0);
         Assert.Contains(group.Relationships, r => IsPair(r, PilotA, PilotC) && r.LinkType == RelationshipLinkType.Chain && r.Strength <= 75);
         Assert.DoesNotContain(group.Relationships, r => r.PilotACharacterId == PilotD || r.PilotBCharacterId == PilotD);
+    }
+
+    private static string Band(PilotEngineAnalysisResult result)
+    {
+        var bands = ApplicationSettingsLoader.Load(IntegrationPaths.ShippedSettingsPath()).Settings!.ThreatBands;
+
+        return ThreatBandMapper.MapScore(result.ThreatScore, bands);
     }
 
     private static async Task<string> ThreatBandFor(string settingsPath, zKillStatistics statistics)
@@ -245,7 +255,7 @@ public sealed class ScanWiringIntegrationTests
 
         Assert.Null(result.FailureReason);
 
-        return result.ThreatBand;
+        return Band(result);
     }
 
     private static async Task<StyleClassification> RecentStyleFor(string settingsPath)
@@ -352,9 +362,7 @@ public sealed class ScanWiringIntegrationTests
 
         public RustRecentStyleClient Client(IKillrightEngineRuntime runtime)
         {
-            var bands = ApplicationSettingsLoader.Load(IntegrationPaths.ShippedSettingsPath()).Settings!.ThreatBands;
-
-            return new RustRecentStyleClient(runtime, Reader, bands);
+            return new RustRecentStyleClient(runtime, Reader);
         }
 
         public void SeedPilot(long characterId, zKillStatistics? statistics, string? generalStyle)

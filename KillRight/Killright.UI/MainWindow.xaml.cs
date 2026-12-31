@@ -10,6 +10,8 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Data.Sqlite;
+using Killright.Storage.Scan;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Shared;
 using Killright.Shared.Time;
@@ -40,6 +42,7 @@ public partial class MainWindow : Window
     private readonly ScanCoordinator _scanCoordinator;
     private readonly ScanPipeline _scanPipeline;
     private readonly IReadOnlyList<RelationshipConfidenceBandSetting> _relationshipConfidenceBands;
+    private readonly IReadOnlyList<ThreatBandSetting> _threatBands;
     private ClipboardMonitor? _clipboardMonitor;
     private bool _menuModalOpen;
     private readonly ColumnLayoutPersistenceGate _columnPersistence = new();
@@ -71,6 +74,7 @@ public partial class MainWindow : Window
         CollectionViewSource.GetDefaultView(_viewModel.Pilots).Filter = item => item is PilotReportRow row && _filters.IsVisible(row);
 
         _relationshipConfidenceBands = RelationshipConfidenceBandSetting.ValidateOrDefault(App.Settings.RelationshipConfidenceBands);
+        _threatBands = ThreatBandSetting.ValidateOrDefault(App.Settings.ThreatBands);
         _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(HoverDelayMilliseconds) };
         _hoverTimer.Tick += HoverTimer_Tick;
         AppearanceManager.DrawnBrushesRefreshed += RefreshRelationship;
@@ -82,7 +86,7 @@ public partial class MainWindow : Window
             ZkillClient = App.zKillClient,
             RequestLimiter = App.zKillRequestLimiter,
             IdentityResolver = App.IdentityResolver,
-            Database = App.Database,
+            Store = new ScanStore(App.Database),
             StatisticsCache = App.zKillStatisticsCache,
             ActivityCache = App.zKillActivityCache,
             EngineClient = App.RecentStyleClient,
@@ -967,8 +971,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task ApplyRowsAsync(List<PilotReportRow> rows, ScanContext context, ScanTimings? timings)
+    private async Task ApplyRowsAsync(IReadOnlyList<ScanPilotResult> results, ScanContext context, ScanTimings? timings)
     {
+        var rows = PilotReportRowFactory.FromScan(results, _threatBands);
+
         using (timings.Measure(ScanTimings.ScanLevel, "grid_update"))
         {
             await Dispatcher.InvokeAsync(() =>

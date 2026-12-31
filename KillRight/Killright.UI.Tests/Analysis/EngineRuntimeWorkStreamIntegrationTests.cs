@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Style;
 using Killright.Core.Tests.Engine;
@@ -113,7 +115,7 @@ public sealed class EngineRuntimeWorkStreamIntegrationTests
         {
             Assert.Equal("missing_runtime", result.FailureReason);
             Assert.Equal(StyleClassification.Unknown, result.RecentStyle);
-            Assert.Equal("Unk", result.ThreatBand);
+            Assert.Null(result.ThreatScore);
         });
 
         var row = PilotReportRowFactory.FromPilot(
@@ -122,7 +124,7 @@ public sealed class EngineRuntimeWorkStreamIntegrationTests
             null,
             results[0].RecentStyle,
             results[0].IsRecentPodder,
-            results[0].ThreatBand,
+            ThreatBandMapper.MapScore(results[0].ThreatScore, ThreatBandSetting.Defaults),
             false,
             false,
             results[0].FailureReason);

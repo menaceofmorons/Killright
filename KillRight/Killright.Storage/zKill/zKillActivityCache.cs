@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
-using Killright.Integration.zKill;
+using Killright.Core.zKill;
+using Killright.Core.Scan;
 using Killright.Shared.Data;
 using Killright.Shared.zKill;
 using Killright.Storage.Database;
@@ -65,7 +66,7 @@ public sealed class zKillActivityCache : IzKillActivityCache
 
     public Task<IReadOnlyDictionary<long, zKillActivity>> GetManyAsync(
         IReadOnlyCollection<long> characterIds,
-        ScanDatabaseSession? session = null,
+        IScanSession? session = null,
         CancellationToken cancellationToken = default)
     {
         var results = new Dictionary<long, zKillActivity>();
@@ -74,7 +75,7 @@ public sealed class zKillActivityCache : IzKillActivityCache
             return Task.FromResult<IReadOnlyDictionary<long, zKillActivity>>(results);
 
         using var ownedConnection = session is null ? _database.OpenConnection() : null;
-        var connection = session?.Connection ?? ownedConnection!;
+        var connection = ((ScanDatabaseSession?)session)?.Connection ?? ownedConnection!;
 
         foreach (var chunk in characterIds.Distinct().Chunk(500))
         {

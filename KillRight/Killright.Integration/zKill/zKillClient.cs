@@ -1,13 +1,15 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Killright.Core.zKill;
+using Killright.Core.RateLimiting;
 using Killright.Integration.RateLimiting;
 using Killright.Shared.Killmails;
 using Killright.Shared.zKill;
 
 namespace Killright.Integration.zKill;
 
-public sealed class zKillClient : IzKillClient
+public sealed class zKillClient : IzKillScanClient
 {
     private const string CapsuleShipGroupId = "29";
 

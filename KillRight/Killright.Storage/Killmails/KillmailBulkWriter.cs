@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using Killright.Core.Scan;
 using Killright.Shared.Data;
 using Killright.Shared.Killmails;
 using Killright.Storage.Database;
