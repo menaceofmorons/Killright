@@ -1,6 +1,6 @@
 using System.Diagnostics;
+using Killright.Core.Killmails;
 using Killright.Core.Scan;
-using Killright.Storage.Killmails;
 using Killright.UI.Configuration;
 
 namespace Killright.UI.Scan;

@@ -1,7 +1,6 @@
-using Killright.Integration.zKill;
 using Killright.Shared.zKill;
 
-namespace Killright.Storage.Killmails;
+namespace Killright.Core.Killmails;
 
 public interface IRecentKillmailCache
 {

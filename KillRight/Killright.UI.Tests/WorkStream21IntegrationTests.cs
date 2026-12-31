@@ -1,4 +1,5 @@
 using System.Globalization;
+using Killright.Core.InfoSheet;
 using Killright.Core.zKill;
 using Killright.Core.Scan;
 using Killright.Core.Models;

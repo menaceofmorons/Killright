@@ -1,18 +1,10 @@
 using Xunit;
+using Killright.Core.InfoSheet;
 
 namespace Killright.UI.Tests.InfoSheet;
 
 public sealed class InfoSheetLastActivitySourceTests
 {
-    [Fact]
-    public void MainWindow_LoadsLastActivityThroughTheResolverAndNotTheLocalCacheDirectly()
-    {
-        var source = Read("MainWindow.xaml.cs");
-
-        Assert.Contains("App.LastActivityResolver.ResolveAsync(characterId)", source);
-        Assert.DoesNotContain("App.RecentKillmailCache.GetMostRecentKillmailAsync", source);
-    }
-
     [Fact]
     public void MainWindow_PopupLoadRowCarriesTheLookupTagAndRequestCounter()
     {

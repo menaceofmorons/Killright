@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
+using Killright.Core.InfoSheet;
 using Killright.UI.InfoSheet;
 using Killright.UI.ViewModels;
 using Xunit;

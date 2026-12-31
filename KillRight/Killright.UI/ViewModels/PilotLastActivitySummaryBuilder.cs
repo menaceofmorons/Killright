@@ -1,6 +1,6 @@
+using Killright.Core.Killmails;
+using Killright.Core.Sde;
 using Killright.Shared.zKill;
-using Killright.Storage.Killmails;
-using Killright.Storage.Sde;
 using Killright.UI.Resources;
 
 namespace Killright.UI.ViewModels;
@@ -9,7 +9,7 @@ public static class PilotLastActivitySummaryBuilder
 {
     public static PilotLastActivitySummary? Build(
         PilotRecentKillmail? lastActivity,
-        ISdeReferenceDataStore? sdeStore)
+        IReferenceNameReader? sdeStore)
     {
         if (lastActivity is null)
             return null;
@@ -29,7 +29,7 @@ public static class PilotLastActivitySummaryBuilder
         };
     }
 
-    private static string ResolveTypeName(ISdeReferenceDataStore? sdeStore, long? typeId)
+    private static string ResolveTypeName(IReferenceNameReader? sdeStore, long? typeId)
     {
         if (sdeStore is null || typeId is null)
             return UiText.PlaceholderEmDash;
@@ -44,7 +44,7 @@ public static class PilotLastActivitySummaryBuilder
         }
     }
 
-    private static string ResolveSystemName(ISdeReferenceDataStore? sdeStore, long systemId)
+    private static string ResolveSystemName(IReferenceNameReader? sdeStore, long systemId)
     {
         if (sdeStore is null)
             return UiText.PlaceholderEmDash;

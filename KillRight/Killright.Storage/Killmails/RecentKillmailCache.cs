@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Data.Sqlite;
-using Killright.Integration.zKill;
+using Killright.Core.Killmails;
 using Killright.Shared.Data;
 using Killright.Shared.Killmails;
 using Killright.Shared.Time;

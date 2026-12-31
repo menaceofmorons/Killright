@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Killright.Core.InfoSheet;
 using Killright.UI.Resources;
 using Killright.UI.ShipPicker;
 using Killright.UI.ViewModels;

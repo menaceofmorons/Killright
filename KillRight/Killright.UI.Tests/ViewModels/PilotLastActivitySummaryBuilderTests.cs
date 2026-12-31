@@ -1,3 +1,4 @@
+using Killright.Core.Killmails;
 using Killright.Shared.Sde;
 using Killright.Shared.zKill;
 using Killright.Storage.Killmails;

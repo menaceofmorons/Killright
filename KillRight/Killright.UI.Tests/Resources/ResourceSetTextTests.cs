@@ -1,3 +1,4 @@
+using Killright.Core.Killmails;
 using Killright.Shared.zKill;
 using Killright.Storage.Killmails;
 using Killright.UI.MenuModal;

@@ -1,21 +1,12 @@
 using Killright.Core.Scan;
+using Killright.Core.Sde;
 using Killright.Shared.Sde;
 
 namespace Killright.Storage.Sde;
 
-public interface ISdeReferenceDataStore : INpcCorporationReader
+public interface ISdeReferenceDataStore : INpcCorporationReader, IReferenceDataReader
 {
-    string? GetTypeName(long typeId);
-
-    string? GetSolarSystemName(long systemId);
-
     bool IsNpcCorporation(long corporationId);
-
-    string? GetFactionName(long factionId);
-
-    bool HasShipClassification();
-
-    IReadOnlyList<SdeShip> GetShips();
 
     Task<bool> HasReferenceDataAsync(
         CancellationToken cancellationToken = default);

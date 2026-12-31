@@ -1,3 +1,5 @@
+using Killright.Core.InfoSheet;
+using Killright.Core.Killmails;
 using Killright.Core.zKill;
 using Killright.Integration.zKill;
 using Killright.Shared.Constants;

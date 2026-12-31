@@ -27,7 +27,8 @@ using Killright.Storage.Sde;
 using Killright.Storage.zKill;
 using Killright.UI.Configuration;
 using Killright.UI.Diagnostics;
-using Killright.UI.InfoSheet;
+using Killright.Core.InfoSheet;
+using Killright.Core.Killmails;
 using Killright.UI.Interop;
 using Killright.UI.Resources;
 using Killright.UI.Scan;
@@ -53,7 +54,7 @@ public partial class App : Application
     public static IzKillActivityCache zKillActivityCache { get; private set; } = null!;
     public static IRecentKillmailCache RecentKillmailCache { get; private set; } = null!;
     public static IPilotLastKillmailCache PilotLastKillmailCache { get; private set; } = null!;
-    public static PilotLastActivityResolver LastActivityResolver { get; private set; } = null!;
+    public static InfoSheetReader InfoSheetReader { get; private set; } = null!;
     public static IKillmailStore KillmailStore { get; private set; } = null!;
     public static IzKillStatisticsCache zKillStatisticsCache { get; private set; } = null!;
     public static ISdeReferenceDataStore SdeReferenceDataStore { get; private set; } = null!;
@@ -317,8 +318,11 @@ public partial class App : Application
                 zKillRequestLimiter,
                 EngineFailureLog.Record);
 
-        LastActivityResolver =
-            new PilotLastActivityResolver(
+        InfoSheetReader =
+            new InfoSheetReader(
+                PilotIdentityCache,
+                zKillStatisticsCache,
+                SdeReferenceDataStore,
                 zKillClient,
                 PilotLastKillmailCache,
                 RecentKillmailCache,
