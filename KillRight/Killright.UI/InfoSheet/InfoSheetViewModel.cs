@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using Killright.UI.Resources;
 using Killright.UI.ShipPicker;
@@ -53,91 +52,91 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
     public Visibility LastActivityBodyVisibility
     {
         get => _lastActivityBodyVisibility;
-        private set => SetField(ref _lastActivityBodyVisibility, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityBodyVisibility, value);
     }
 
     public string ErrorLine
     {
         get => _errorLine;
-        private set => SetField(ref _errorLine, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _errorLine, value);
     }
 
     public Visibility ErrorLineVisibility
     {
         get => _errorLineVisibility;
-        private set => SetField(ref _errorLineVisibility, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _errorLineVisibility, value);
     }
 
     public string BirthdayValue
     {
         get => _birthdayValue;
-        private set => SetField(ref _birthdayValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _birthdayValue, value);
     }
 
     public string TotalKillsValue
     {
         get => _totalKillsValue;
-        private set => SetField(ref _totalKillsValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _totalKillsValue, value);
     }
 
     public string TotalSolosValue
     {
         get => _totalSolosValue;
-        private set => SetField(ref _totalSolosValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _totalSolosValue, value);
     }
 
     public string TotalLossesValue
     {
         get => _totalLossesValue;
-        private set => SetField(ref _totalLossesValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _totalLossesValue, value);
     }
 
     public string LastActivityDateTimeValue
     {
         get => _lastActivityDateTimeValue;
-        private set => SetField(ref _lastActivityDateTimeValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityDateTimeValue, value);
     }
 
     public string LastActivityKillLossValue
     {
         get => _lastActivityKillLossValue;
-        private set => SetField(ref _lastActivityKillLossValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityKillLossValue, value);
     }
 
     public string LastActivitySystemValue
     {
         get => _lastActivitySystemValue;
-        private set => SetField(ref _lastActivitySystemValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivitySystemValue, value);
     }
 
     public string LastActivityShipValue
     {
         get => _lastActivityShipValue;
-        private set => SetField(ref _lastActivityShipValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityShipValue, value);
     }
 
     public string LastActivityWeaponValue
     {
         get => _lastActivityWeaponValue;
-        private set => SetField(ref _lastActivityWeaponValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityWeaponValue, value);
     }
 
     public string LastActivityVictimValue
     {
         get => _lastActivityVictimValue;
-        private set => SetField(ref _lastActivityVictimValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityVictimValue, value);
     }
 
     public string LastActivityAttackersValue
     {
         get => _lastActivityAttackersValue;
-        private set => SetField(ref _lastActivityAttackersValue, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityAttackersValue, value);
     }
 
     public Visibility LastActivityKillOnlyVisibility
     {
         get => _lastActivityKillOnlyVisibility;
-        private set => SetField(ref _lastActivityKillOnlyVisibility, value);
+        private set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _lastActivityKillOnlyVisibility, value);
     }
 
     public InfoSheetViewModel(
@@ -328,15 +327,6 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
 
     private void OnPropertyChanged(string propertyName)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-
-    private void SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return;
-
-        field = value;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

@@ -1,6 +1,5 @@
 using Killright.UI.Resources;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using Killright.Core.Style;
@@ -60,7 +59,9 @@ public class PilotReportRow : INotifyPropertyChanged
         get => _highlightBrush;
         set
         {
-            SetField(ref _highlightBrush, value, nameof(HasHighlight));
+            if (PropertyChangeNotifier.SetField(this, PropertyChanged, ref _highlightBrush, value))
+                OnPropertyChanged(nameof(HasHighlight));
+
             OnPropertyChanged(nameof(RowBackgroundKind));
         }
     }
@@ -71,14 +72,22 @@ public class PilotReportRow : INotifyPropertyChanged
     public bool IsNewPilot
     {
         get => _isNewPilot;
-        set => SetField(ref _isNewPilot, value, nameof(RowBackgroundKind));
+        set
+        {
+            if (PropertyChangeNotifier.SetField(this, PropertyChanged, ref _isNewPilot, value))
+                OnPropertyChanged(nameof(RowBackgroundKind));
+        }
     }
 
     private bool _isHighlightShowing;
     public bool IsHighlightShowing
     {
         get => _isHighlightShowing;
-        set => SetField(ref _isHighlightShowing, value, nameof(RowBackgroundKind));
+        set
+        {
+            if (PropertyChangeNotifier.SetField(this, PropertyChanged, ref _isHighlightShowing, value))
+                OnPropertyChanged(nameof(RowBackgroundKind));
+        }
     }
 
     public RowBackgroundKind RowBackgroundKind => _highlightBrush is not null
@@ -91,7 +100,7 @@ public class PilotReportRow : INotifyPropertyChanged
     public string RelationshipStrengthDisplay
     {
         get => _relationshipStrengthDisplay;
-        set => SetField(ref _relationshipStrengthDisplay, value);
+        set => PropertyChangeNotifier.SetField(this, PropertyChanged, ref _relationshipStrengthDisplay, value);
     }
 
     private string? _relationshipConfidenceBand;
@@ -118,16 +127,4 @@ public class PilotReportRow : INotifyPropertyChanged
 
     private void OnPropertyChanged(string propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-    private void SetField<T>(ref T field, T value, string? alsoNotify = null, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return;
-
-        field = value;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-        if (alsoNotify is not null)
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(alsoNotify));
-    }
 }
