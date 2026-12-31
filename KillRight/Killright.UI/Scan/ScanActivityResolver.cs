@@ -8,6 +8,8 @@ public sealed record ActivityResolution(zKillActivity? Activity, bool Persist);
 
 public static class ScanActivityResolver
 {
+    private static readonly TimeSpan WeekWindow = TimeSpan.FromDays(7);
+
     public static ActivityResolution Resolve(
         long characterId,
         zKillStatistics? statistics,
@@ -56,11 +58,13 @@ public static class ScanActivityResolver
             if (stored is null && !hasPublicActivityData && lastSuccessfulRecentCallUtc is null)
                 return new ActivityResolution(killmailDerived, false);
 
+            var storedCountsExpired = lastKillUtc < now - WeekWindow;
+
             var merged = new zKillActivity(
                 characterId,
                 hasPublicActivityData,
-                killmailDerived?.KillsWeek ?? stored?.KillsWeek,
-                killmailDerived?.SoloWeek ?? stored?.SoloWeek,
+                killmailDerived?.KillsWeek ?? (storedCountsExpired ? 0 : stored?.KillsWeek),
+                killmailDerived?.SoloWeek ?? (storedCountsExpired ? 0 : stored?.SoloWeek),
                 lastActiveUtc,
                 lastActivityType,
                 now,

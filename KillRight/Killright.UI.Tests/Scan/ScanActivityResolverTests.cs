@@ -78,6 +78,42 @@ public sealed class ScanActivityResolverTests
     }
 
     [Fact]
+    public void Resolve_WithoutDerivedAndLastKillOlderThanTheWeek_ZeroesTheStoredCounts()
+    {
+        var stored = Stored(lastActive: Now.AddDays(-8), type: zKillActivityType.Kill, killsWeek: 1, soloWeek: 1) with { LastKillUtc = Now.AddDays(-8) };
+
+        var resolution = ScanActivityResolver.Resolve(Lukas, null, stored, null, null, null, Now);
+
+        Assert.Equal(0, resolution.Activity!.KillsWeek);
+        Assert.Equal(0, resolution.Activity.SoloWeek);
+    }
+
+    [Theory]
+    [InlineData(6)]
+    [InlineData(7)]
+    public void Resolve_WithoutDerivedAndLastKillInsideTheWeek_KeepsTheStoredCounts(int daysAgo)
+    {
+        var stored = Stored(lastActive: Now.AddDays(-daysAgo), type: zKillActivityType.Kill, killsWeek: 3, soloWeek: 2) with { LastKillUtc = Now.AddDays(-daysAgo) };
+
+        var resolution = ScanActivityResolver.Resolve(Lukas, null, stored, null, null, null, Now);
+
+        Assert.Equal(3, resolution.Activity!.KillsWeek);
+        Assert.Equal(2, resolution.Activity.SoloWeek);
+    }
+
+    [Fact]
+    public void Resolve_DerivedCountsWithAnOldStoredLastKill_UsesTheDerivedCounts()
+    {
+        var stored = Stored(lastActive: Now.AddDays(-8), type: zKillActivityType.Kill, killsWeek: 9, soloWeek: 8) with { LastKillUtc = Now.AddDays(-8) };
+        var derived = Derived(lastActive: Now.AddDays(-1), type: zKillActivityType.Kill, killsWeek: 2, soloWeek: 1) with { LastKillUtc = Now.AddDays(-1) };
+
+        var resolution = ScanActivityResolver.Resolve(Lukas, null, stored, derived, null, null, Now);
+
+        Assert.Equal(2, resolution.Activity!.KillsWeek);
+        Assert.Equal(1, resolution.Activity.SoloWeek);
+    }
+
+    [Fact]
     public void Resolve_NothingStoredNothingDerivedNoCall_IsNotPersistedAndReturnsTheDerivedValue()
     {
         var resolution = ScanActivityResolver.Resolve(Lukas, null, null, null, null, null, Now);
