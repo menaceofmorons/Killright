@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <ReleaseBuild Condition="'$(ReleaseBuild)' == ''">false</ReleaseBuild>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(ReleaseBuild)' == 'true'">
