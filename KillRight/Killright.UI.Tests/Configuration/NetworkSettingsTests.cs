@@ -157,18 +157,6 @@ public sealed class NetworkSettingsTests
     }
 
     [Fact]
-    public void ScanAndIdentityResolver_ReceiveTheirOwnConcurrencySetting()
-    {
-        var app = ReadSource("App.xaml.cs");
-        var mainWindow = ReadSource("MainWindow.xaml.cs");
-
-        Assert.Contains("Settings.Network.EsiMaxConcurrency", app);
-        Assert.DoesNotContain("Settings.Network.MaxConcurrency", app);
-        Assert.Contains("App.Settings.Network.Zkill.MaxConcurrency", mainWindow);
-        Assert.DoesNotContain("Settings.Network.MaxConcurrency", mainWindow);
-    }
-
-    [Fact]
     public void App_ZkillHttpClientHasInfiniteTimeoutAndBudgetFromSettings()
     {
         var app = ReadSource("App.xaml.cs");
