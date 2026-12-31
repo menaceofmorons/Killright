@@ -57,3 +57,5 @@ metadata:
 - `Killright.Storage` and `Killright.Integration` reference `Killright.Core`, never the reverse; a type Core needs from them moves to Core or Shared (WS-2.2)
 - `.cs` files are `eol=lf`; a scripted edit that inserts `\r\n` leaves mixed line endings in the working copy (WS-2.2)
 - `KillrightEngineRuntime.IsAvailable` stays true after `Dispose`; a later call returns the `missing_runtime` fallback, so assert disposal on the result of a call (WS-2.2)
+- A collapsed `TabItem`'s XAML content is still constructed with its window, so hiding a tab does not stop its control's constructor work; create the content in code only when it is needed (WS-2.3)
+- `Packaging/Build-Package.ps1` wipes `Packaging/out` first; to exercise an output check, place the test file in a copied input such as `Docs/images`, then remove it (WS-2.3)
