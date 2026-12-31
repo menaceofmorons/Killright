@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using Killright.Core.Engine;
+using Killright.UI.Resources;
 
 namespace Killright.UI.Diagnostics;
 
@@ -48,14 +49,14 @@ public sealed class EngineDiagnosticsClient
         CancellationToken cancellationToken = default)
     {
         var table = new DataTable();
-        table.Columns.Add("Component", typeof(string));
-        table.Columns.Add("Value", typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticComponent, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticValue, typeof(string));
 
         var pilotInputs = (await _inputReader.ReadPilotInputsAsync([characterId], null, cancellationToken)).Single();
 
         if (pilotInputs.Inputs is null)
         {
-            table.Rows.Add("Failure", pilotInputs.FailureReason ?? "no_response");
+            table.Rows.Add(UiText.DeveloperDiagnosticFailure, pilotInputs.FailureReason ?? UiText.DeveloperDiagnosticNoResponse);
             return table;
         }
 
@@ -66,24 +67,24 @@ public sealed class EngineDiagnosticsClient
 
         if (!string.IsNullOrWhiteSpace(envelope?.failure) || envelope?.diagnostics is null)
         {
-            table.Rows.Add("Failure", envelope?.failure ?? "no_response");
+            table.Rows.Add(UiText.DeveloperDiagnosticFailure, envelope?.failure ?? UiText.DeveloperDiagnosticNoResponse);
             return table;
         }
 
         var diagnostics = envelope.diagnostics;
-        table.Rows.Add("Historical Capability", diagnostics.historical_capability.ToString());
-        table.Rows.Add("Survivability", diagnostics.survivability.ToString());
-        table.Rows.Add("Loss Quality", diagnostics.loss_quality.ToString());
-        table.Rows.Add("Recent Activity Modifier", diagnostics.recent_activity_modifier.ToString("0.###"));
-        table.Rows.Add("Security Modifier", diagnostics.security_modifier.ToString());
-        table.Rows.Add("Score", diagnostics.score.ToString());
-        table.Rows.Add("Coverage Start Present", diagnostics.coverage_start_present.ToString());
-        table.Rows.Add("Observed Days", diagnostics.observed_days.ToString("0.###"));
-        table.Rows.Add("Counted Kills", diagnostics.counted_kills.ToString());
-        table.Rows.Add("Daily Rate", diagnostics.daily_rate.ToString("0.###"));
-        table.Rows.Add("Gate Rule", diagnostics.gate_rule);
-        table.Rows.Add("Gate Cap", diagnostics.gate_cap?.ToString() ?? "-");
-        table.Rows.Add("Floor Applied", diagnostics.floor_applied.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticHistoricalCapability, diagnostics.historical_capability.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticSurvivability, diagnostics.survivability.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticLossQuality, diagnostics.loss_quality.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticRecentActivityModifier, diagnostics.recent_activity_modifier.ToString("0.###"));
+        table.Rows.Add(UiText.DeveloperDiagnosticSecurityModifier, diagnostics.security_modifier.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticScore, diagnostics.score.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticCoverageStartPresent, diagnostics.coverage_start_present.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticObservedDays, diagnostics.observed_days.ToString("0.###"));
+        table.Rows.Add(UiText.DeveloperDiagnosticCountedKills, diagnostics.counted_kills.ToString());
+        table.Rows.Add(UiText.DeveloperDiagnosticDailyRate, diagnostics.daily_rate.ToString("0.###"));
+        table.Rows.Add(UiText.DeveloperDiagnosticGateRule, diagnostics.gate_rule);
+        table.Rows.Add(UiText.DeveloperDiagnosticGateCap, diagnostics.gate_cap?.ToString() ?? UiText.PlaceholderDash);
+        table.Rows.Add(UiText.DeveloperDiagnosticFloorApplied, diagnostics.floor_applied.ToString());
 
         return table;
     }
@@ -91,19 +92,19 @@ public sealed class EngineDiagnosticsClient
     private static DataTable BuildDirectRelationshipsTable(List<DirectRelationshipDiagnosticPayload> rows)
     {
         var table = new DataTable();
-        table.Columns.Add("PilotA", typeof(long));
-        table.Columns.Add("PilotB", typeof(long));
-        table.Columns.Add("Qualifies", typeof(bool));
-        table.Columns.Add("GatedByCurrentMembership", typeof(bool));
-        table.Columns.Add("AfterSplitBranch", typeof(string));
-        table.Columns.Add("CountedSharedKills", typeof(long));
-        table.Columns.Add("SplitBonusApplied", typeof(bool));
-        table.Columns.Add("GangQuality", typeof(string));
-        table.Columns.Add("SampleFactor", typeof(string));
-        table.Columns.Add("Strength", typeof(string));
-        table.Columns.Add("Confidence", typeof(string));
-        table.Columns.Add("LastCountedKillTimeUtc", typeof(string));
-        table.Columns.Add("ContributingKillmails", typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticPilotA, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticPilotB, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticQualifies, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticGatedByCurrentMembership, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticAfterSplitBranch, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticCountedSharedKills, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticSplitBonusApplied, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticGangQuality, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticSampleFactor, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticStrength, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticConfidence, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticLastCountedKillTimeUtc, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticContributingKillmails, typeof(string));
 
         foreach (var row in rows)
         {
@@ -120,10 +121,12 @@ public sealed class EngineDiagnosticsClient
                 row.strength?.ToString() ?? string.Empty,
                 row.confidence?.ToString() ?? string.Empty,
                 row.last_counted_kill_time_utc ?? string.Empty,
-                string.Join("; ", row.contributing_killmails.Select(killmail =>
-                    $"{killmail.killmail_id}@{killmail.kill_time_utc}" +
-                    $"({(killmail.is_same_corporation_or_alliance ? "same" : "not-same")}," +
-                    $" gang {killmail.unique_attacker_count})")));
+                string.Join(UiText.DeveloperDiagnosticKillmailSeparator, row.contributing_killmails.Select(killmail =>
+                    UiText.FormatDiagnosticKillmail(
+                        killmail.killmail_id,
+                        killmail.kill_time_utc,
+                        killmail.is_same_corporation_or_alliance,
+                        killmail.unique_attacker_count))));
         }
 
         return table;
@@ -132,22 +135,22 @@ public sealed class EngineDiagnosticsClient
     private static DataTable BuildChainsTable(List<ChainedRelationshipDiagnosticPayload> rows)
     {
         var table = new DataTable();
-        table.Columns.Add("PilotA", typeof(long));
-        table.Columns.Add("PilotC", typeof(long));
-        table.Columns.Add("IntermediaryPilot", typeof(long));
-        table.Columns.Add("IntermediaryInScan", typeof(bool));
-        table.Columns.Add("LinkAbCountedSharedKills", typeof(long));
-        table.Columns.Add("LinkAbStrength", typeof(int));
-        table.Columns.Add("LinkAbConfidence", typeof(int));
-        table.Columns.Add("LinkCbCountedSharedKills", typeof(long));
-        table.Columns.Add("LinkCbStrength", typeof(int));
-        table.Columns.Add("LinkCbConfidence", typeof(int));
-        table.Columns.Add("ChainAgeDays", typeof(string));
-        table.Columns.Add("ChainStrengthForThisIntermediary", typeof(int));
-        table.Columns.Add("IsStrongestIntermediaryForPair", typeof(bool));
-        table.Columns.Add("PairDistinctIntermediaryCount", typeof(long));
-        table.Columns.Add("PairIntermediaryBonus", typeof(int));
-        table.Columns.Add("PairChainConfidence", typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticPilotA, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticPilotC, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticIntermediaryPilot, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticIntermediaryInScan, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkAbCountedSharedKills, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkAbStrength, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkAbConfidence, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkCbCountedSharedKills, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkCbStrength, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticLinkCbConfidence, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticChainAgeDays, typeof(string));
+        table.Columns.Add(UiText.DeveloperDiagnosticChainStrengthForThisIntermediary, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticIsStrongestIntermediaryForPair, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticPairDistinctIntermediaryCount, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticPairIntermediaryBonus, typeof(int));
+        table.Columns.Add(UiText.DeveloperDiagnosticPairChainConfidence, typeof(int));
 
         foreach (var row in rows)
         {
@@ -176,9 +179,9 @@ public sealed class EngineDiagnosticsClient
     private static DataTable BuildHubsTable(List<IntermediaryHubSummaryPayload> rows)
     {
         var table = new DataTable();
-        table.Columns.Add("IntermediaryPilot", typeof(long));
-        table.Columns.Add("IntermediaryInScan", typeof(bool));
-        table.Columns.Add("ScannedPilotsLinkedCount", typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticIntermediaryPilot, typeof(long));
+        table.Columns.Add(UiText.DeveloperDiagnosticIntermediaryInScan, typeof(bool));
+        table.Columns.Add(UiText.DeveloperDiagnosticScannedPilotsLinkedCount, typeof(long));
 
         foreach (var row in rows)
         {

@@ -1,6 +1,7 @@
 using Killright.Shared.zKill;
 using Killright.Storage.Killmails;
 using Killright.Storage.Sde;
+using Killright.UI.Resources;
 
 namespace Killright.UI.ViewModels;
 
@@ -18,12 +19,12 @@ public static class PilotLastActivitySummaryBuilder
         return new PilotLastActivitySummary
         {
             DateTime = lastActivity.KillTimeUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm"),
-            KillLoss = isKill ? "Kill" : "Loss",
+            KillLoss = isKill ? UiText.LastActivityKill : UiText.LastActivityLoss,
             System = ResolveSystemName(sdeStore, lastActivity.SystemId),
             Ship = ResolveTypeName(sdeStore, lastActivity.ShipTypeId),
-            Weapon = isKill ? ResolveTypeName(sdeStore, lastActivity.WeaponTypeId) : "—",
-            Victim = isKill ? ResolveTypeName(sdeStore, lastActivity.VictimShipTypeId) : "—",
-            Attackers = isKill ? lastActivity.AttackerCount?.ToString() ?? "—" : "—",
+            Weapon = isKill ? ResolveTypeName(sdeStore, lastActivity.WeaponTypeId) : UiText.PlaceholderEmDash,
+            Victim = isKill ? ResolveTypeName(sdeStore, lastActivity.VictimShipTypeId) : UiText.PlaceholderEmDash,
+            Attackers = isKill ? lastActivity.AttackerCount?.ToString() ?? UiText.PlaceholderEmDash : UiText.PlaceholderEmDash,
             IsKill = isKill
         };
     }
@@ -31,30 +32,30 @@ public static class PilotLastActivitySummaryBuilder
     private static string ResolveTypeName(ISdeReferenceDataStore? sdeStore, long? typeId)
     {
         if (sdeStore is null || typeId is null)
-            return "—";
+            return UiText.PlaceholderEmDash;
 
         try
         {
-            return sdeStore.GetTypeName(typeId.Value) ?? "—";
+            return sdeStore.GetTypeName(typeId.Value) ?? UiText.PlaceholderEmDash;
         }
         catch
         {
-            return "—";
+            return UiText.PlaceholderEmDash;
         }
     }
 
     private static string ResolveSystemName(ISdeReferenceDataStore? sdeStore, long systemId)
     {
         if (sdeStore is null)
-            return "—";
+            return UiText.PlaceholderEmDash;
 
         try
         {
-            return sdeStore.GetSolarSystemName(systemId) ?? "—";
+            return sdeStore.GetSolarSystemName(systemId) ?? UiText.PlaceholderEmDash;
         }
         catch
         {
-            return "—";
+            return UiText.PlaceholderEmDash;
         }
     }
 }

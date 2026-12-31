@@ -10,7 +10,7 @@ public static class PilotGridTooltips
         if (string.IsNullOrWhiteSpace(generalStyle) && string.IsNullOrWhiteSpace(recentStyle))
             return null;
 
-        return $"{generalStyle} / {recentStyle}";
+        return Resources.UiText.FormatSpacedSlashPair(generalStyle, recentStyle);
     }
 
     public static string? FactionName(long? factionId, Func<long, string?> lookupFactionName)

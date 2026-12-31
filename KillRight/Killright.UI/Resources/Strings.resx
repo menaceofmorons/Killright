@@ -359,4 +359,142 @@ This will clear the identity, activity, recent killmail and statistics caches, a
   <data name="Developer.Message.ActionClear" xml:space="preserve"><value>Clear cache</value></data>
   <data name="Developer.Message.ActionCopy" xml:space="preserve"><value>Copy to clipboard</value></data>
   <data name="Developer.Message.ActionQuery" xml:space="preserve"><value>Run query</value></data>
+  <data name="Message.AppTitle" xml:space="preserve"><value>KillRight</value></data>
+  <data name="Message.DatabaseRefused" xml:space="preserve"><value>The KillRight database could not be opened. Close any other program or KillRight window using it and start KillRight again.</value></data>
+  <data name="Message.DatabaseRefused.Title" xml:space="preserve"><value>KillRight - Database</value></data>
+  <data name="Message.Schema.Newer" xml:space="preserve"><value>This database's schema version ({0}) is newer than this build supports ({1}). Install a newer version of KillRight to continue.</value></data>
+  <data name="Message.Schema.NoMigrationPath" xml:space="preserve"><value>This database's schema version ({0}) has no migration path to the version this build requires ({1}).</value></data>
+  <data name="Message.Schema.Title" xml:space="preserve"><value>KillRight - Schema Version</value></data>
+  <data name="Message.UnexpectedError.Title" xml:space="preserve"><value>KillRight - Unexpected Error</value></data>
+  <data name="Menu.Tab.Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="Menu.Columns.DragGlyph" xml:space="preserve"><value>⠿</value></data>
+  <data name="Menu.Appearance.PercentFormat" xml:space="preserve"><value>{0} %</value></data>
+  <data name="Menu.IgnoreList.TypeCorporation" xml:space="preserve"><value>Corporation</value></data>
+  <data name="Highlight.Colour.Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Highlight.Colour.Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Highlight.Colour.Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Highlight.Colour.Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Highlight.Colour.Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Highlight.Colour.Yellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Highlight.Colour.Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Highlight.Colour.Gray" xml:space="preserve"><value>Gray</value></data>
+  <data name="Highlight.DefaultGlyph" xml:space="preserve"><value>/</value></data>
+  <data name="Placeholder.EmDash" xml:space="preserve"><value>—</value></data>
+  <data name="LastActivity.Kill" xml:space="preserve"><value>Kill</value></data>
+  <data name="LastActivity.Loss" xml:space="preserve"><value>Loss</value></data>
+  <data name="Grid.Format.SlashPair" xml:space="preserve"><value>{0}/{1}</value></data>
+  <data name="Grid.Format.SpacedSlashPair" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Grid.Format.NameWithGroupCount" xml:space="preserve"><value>{0} [{1}]</value></data>
+  <data name="Grid.Format.CodeWithCount" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="InfoSheet.SourceSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Developer.Query.PilotRefreshStatus" xml:space="preserve"><value>Pilot Refresh Status</value></data>
+  <data name="Developer.Query.LatestKillmailPerPilot" xml:space="preserve"><value>Latest Killmail Per Pilot</value></data>
+  <data name="Developer.Query.KillmailCountPerPilot" xml:space="preserve"><value>Killmail Count Per Pilot</value></data>
+  <data name="Developer.Query.DuplicateKillmailCheck" xml:space="preserve"><value>Duplicate Killmail Check</value></data>
+  <data name="Developer.Query.ExpiredKillmailCheck" xml:space="preserve"><value>Expired Killmail Check</value></data>
+  <data name="Developer.Query.RecentKillmailRows" xml:space="preserve"><value>Recent Killmail Rows</value></data>
+  <data name="Developer.Query.ShipUsageCheck" xml:space="preserve"><value>Ship Usage Check</value></data>
+  <data name="Developer.Query.AttackerWeaponTypeCheck" xml:space="preserve"><value>Attacker Weapon Type Check</value></data>
+  <data name="Developer.Query.ZKillStatisticsCacheRows" xml:space="preserve"><value>zKill Statistics Cache Rows</value></data>
+  <data name="Developer.Query.ZKillStatisticsCacheCount" xml:space="preserve"><value>zKill Statistics Cache Count</value></data>
+  <data name="Developer.Query.ExpiredZKillStatisticsCacheRows" xml:space="preserve"><value>Expired zKill Statistics Cache Rows</value></data>
+  <data name="Developer.Query.ActivityCacheRows" xml:space="preserve"><value>Activity Cache Rows</value></data>
+  <data name="Developer.Query.IdentityCacheRows" xml:space="preserve"><value>Identity Cache Rows</value></data>
+  <data name="Developer.Query.GroupDetectionPairsBySharedKillCount" xml:space="preserve"><value>Group Detection: Pairs By Shared Kill Count</value></data>
+  <data name="Developer.Query.GroupDetectionAfterSplitCandidatePairs" xml:space="preserve"><value>Group Detection: After-Split Candidate Pairs</value></data>
+  <data name="Developer.Query.GroupDetectionGatedOutPairsCurrentSameCorpAlliance" xml:space="preserve"><value>Group Detection: Gated-Out Pairs (Current Same Corp/Alliance)</value></data>
+  <data name="Developer.Query.GroupDetectionUnscannedHubCandidates" xml:space="preserve"><value>Group Detection: Unscanned Hub Candidates</value></data>
+  <data name="Developer.Query.GroupDetectionPairsWithMultipleIntermediaryCandidates" xml:space="preserve"><value>Group Detection: Pairs With Multiple Intermediary Candidates</value></data>
+  <data name="Developer.Query.GroupDetectionTopHubCandidates" xml:space="preserve"><value>Group Detection: Top Hub Candidates</value></data>
+  <data name="Developer.Value.None" xml:space="preserve"><value>(none)</value></data>
+  <data name="Developer.ClockFormat" xml:space="preserve"><value>Current UTC:   {0:yyyy-MM-dd HH:mm:ss} UTC
+Effective UTC: {1:yyyy-MM-dd HH:mm:ss} UTC
+Offset Days:   {2:+#;-#;0}</value></data>
+  <data name="Developer.SummaryFormat" xml:space="preserve"><value>Identity Cache Rows:      {0}
+Activity Cache Rows:      {1}
+Recent Killmail Rows:     {2}
+Duplicate Killmail Rows:  {3}
+Expired Killmail Rows:    {4}
+Schema Version:           {5}
+Alpha Release Locked:     {6}
+Qualification Threshold (Configured): {7}
+Qualification Threshold (Stored):     {8}
+SDE Build Number:         {9}
+SDE Last Checked UTC:     {10:yyyy-MM-dd HH:mm:ss} UTC
+SDE Last Updated UTC:     {11:yyyy-MM-dd HH:mm:ss} UTC
+SDE Last Check Result:    {12}</value></data>
+  <data name="Developer.DiagnosticSummaryFormat" xml:space="preserve"><value>Diagnostic Summary
+------------------
+Current UTC:              {0:yyyy-MM-dd HH:mm:ss} UTC
+Effective UTC:            {1:yyyy-MM-dd HH:mm:ss} UTC
+Offset Days:              {2:+#;-#;0}
+
+Identity Cache Rows:      {3}
+Activity Cache Rows:      {4}
+Recent Killmail Rows:     {5}
+Duplicate Killmail Rows:  {6}
+Expired Killmail Rows:    {7}
+Schema Version:           {8}
+Alpha Release Locked:     {9}
+Qualification Threshold (Configured): {10}
+Qualification Threshold (Stored):     {11}
+
+SDE Build Number:         {12}
+SDE Last Checked UTC:     {13:yyyy-MM-dd HH:mm:ss} UTC
+SDE Last Updated UTC:     {14:yyyy-MM-dd HH:mm:ss} UTC
+SDE Last Check Result:    {15}</value></data>
+  <data name="Developer.QueryResult.Title" xml:space="preserve"><value>Diagnostics Query</value></data>
+  <data name="Developer.QueryResult.NoRows" xml:space="preserve"><value>0 rows</value></data>
+  <data name="Developer.GroupTimingFormat" xml:space="preserve"><value>Direct Analysis:  {0} ms
+Chain Analysis:   {1} ms</value></data>
+  <data name="Developer.Diagnostic.Component" xml:space="preserve"><value>Component</value></data>
+  <data name="Developer.Diagnostic.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Developer.Diagnostic.Failure" xml:space="preserve"><value>Failure</value></data>
+  <data name="Developer.Diagnostic.HistoricalCapability" xml:space="preserve"><value>Historical Capability</value></data>
+  <data name="Developer.Diagnostic.Survivability" xml:space="preserve"><value>Survivability</value></data>
+  <data name="Developer.Diagnostic.LossQuality" xml:space="preserve"><value>Loss Quality</value></data>
+  <data name="Developer.Diagnostic.RecentActivityModifier" xml:space="preserve"><value>Recent Activity Modifier</value></data>
+  <data name="Developer.Diagnostic.SecurityModifier" xml:space="preserve"><value>Security Modifier</value></data>
+  <data name="Developer.Diagnostic.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Developer.Diagnostic.CoverageStartPresent" xml:space="preserve"><value>Coverage Start Present</value></data>
+  <data name="Developer.Diagnostic.ObservedDays" xml:space="preserve"><value>Observed Days</value></data>
+  <data name="Developer.Diagnostic.CountedKills" xml:space="preserve"><value>Counted Kills</value></data>
+  <data name="Developer.Diagnostic.DailyRate" xml:space="preserve"><value>Daily Rate</value></data>
+  <data name="Developer.Diagnostic.GateRule" xml:space="preserve"><value>Gate Rule</value></data>
+  <data name="Developer.Diagnostic.GateCap" xml:space="preserve"><value>Gate Cap</value></data>
+  <data name="Developer.Diagnostic.FloorApplied" xml:space="preserve"><value>Floor Applied</value></data>
+  <data name="Developer.Diagnostic.PilotA" xml:space="preserve"><value>PilotA</value></data>
+  <data name="Developer.Diagnostic.PilotB" xml:space="preserve"><value>PilotB</value></data>
+  <data name="Developer.Diagnostic.Qualifies" xml:space="preserve"><value>Qualifies</value></data>
+  <data name="Developer.Diagnostic.GatedByCurrentMembership" xml:space="preserve"><value>GatedByCurrentMembership</value></data>
+  <data name="Developer.Diagnostic.AfterSplitBranch" xml:space="preserve"><value>AfterSplitBranch</value></data>
+  <data name="Developer.Diagnostic.CountedSharedKills" xml:space="preserve"><value>CountedSharedKills</value></data>
+  <data name="Developer.Diagnostic.SplitBonusApplied" xml:space="preserve"><value>SplitBonusApplied</value></data>
+  <data name="Developer.Diagnostic.GangQuality" xml:space="preserve"><value>GangQuality</value></data>
+  <data name="Developer.Diagnostic.SampleFactor" xml:space="preserve"><value>SampleFactor</value></data>
+  <data name="Developer.Diagnostic.Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Developer.Diagnostic.Confidence" xml:space="preserve"><value>Confidence</value></data>
+  <data name="Developer.Diagnostic.LastCountedKillTimeUtc" xml:space="preserve"><value>LastCountedKillTimeUtc</value></data>
+  <data name="Developer.Diagnostic.ContributingKillmails" xml:space="preserve"><value>ContributingKillmails</value></data>
+  <data name="Developer.Diagnostic.PilotC" xml:space="preserve"><value>PilotC</value></data>
+  <data name="Developer.Diagnostic.IntermediaryPilot" xml:space="preserve"><value>IntermediaryPilot</value></data>
+  <data name="Developer.Diagnostic.IntermediaryInScan" xml:space="preserve"><value>IntermediaryInScan</value></data>
+  <data name="Developer.Diagnostic.LinkAbCountedSharedKills" xml:space="preserve"><value>LinkAbCountedSharedKills</value></data>
+  <data name="Developer.Diagnostic.LinkAbStrength" xml:space="preserve"><value>LinkAbStrength</value></data>
+  <data name="Developer.Diagnostic.LinkAbConfidence" xml:space="preserve"><value>LinkAbConfidence</value></data>
+  <data name="Developer.Diagnostic.LinkCbCountedSharedKills" xml:space="preserve"><value>LinkCbCountedSharedKills</value></data>
+  <data name="Developer.Diagnostic.LinkCbStrength" xml:space="preserve"><value>LinkCbStrength</value></data>
+  <data name="Developer.Diagnostic.LinkCbConfidence" xml:space="preserve"><value>LinkCbConfidence</value></data>
+  <data name="Developer.Diagnostic.ChainAgeDays" xml:space="preserve"><value>ChainAgeDays</value></data>
+  <data name="Developer.Diagnostic.ChainStrengthForThisIntermediary" xml:space="preserve"><value>ChainStrengthForThisIntermediary</value></data>
+  <data name="Developer.Diagnostic.IsStrongestIntermediaryForPair" xml:space="preserve"><value>IsStrongestIntermediaryForPair</value></data>
+  <data name="Developer.Diagnostic.PairDistinctIntermediaryCount" xml:space="preserve"><value>PairDistinctIntermediaryCount</value></data>
+  <data name="Developer.Diagnostic.PairIntermediaryBonus" xml:space="preserve"><value>PairIntermediaryBonus</value></data>
+  <data name="Developer.Diagnostic.PairChainConfidence" xml:space="preserve"><value>PairChainConfidence</value></data>
+  <data name="Developer.Diagnostic.ScannedPilotsLinkedCount" xml:space="preserve"><value>ScannedPilotsLinkedCount</value></data>
+  <data name="Developer.Diagnostic.NoResponse" xml:space="preserve"><value>no_response</value></data>
+  <data name="Developer.Diagnostic.Same" xml:space="preserve"><value>same</value></data>
+  <data name="Developer.Diagnostic.NotSame" xml:space="preserve"><value>not-same</value></data>
+  <data name="Developer.Diagnostic.KillmailFormat" xml:space="preserve"><value>{0}@{1}({2}, gang {3})</value></data>
+  <data name="Developer.Diagnostic.KillmailSeparator" xml:space="preserve"><value>; </value></data>
 </root>

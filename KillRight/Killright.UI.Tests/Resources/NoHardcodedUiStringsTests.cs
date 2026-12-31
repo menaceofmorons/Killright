@@ -14,7 +14,7 @@ public sealed class NoHardcodedUiStringsTests
         new Dictionary<string, IReadOnlyList<string>>
         {
             ["MainWindow.xaml"] = Array.Empty<string>(),
-            [Path.Combine("MenuModal", "MenuModalWindow.xaml")] = new[] { string.Empty, "Developer", "⠿" },
+            [Path.Combine("MenuModal", "MenuModalWindow.xaml")] = new[] { string.Empty },
             [Path.Combine("Shortcuts", "ShortcutsWindow.xaml")] = Array.Empty<string>(),
             [Path.Combine("InfoSheet", "InfoSheetWindow.xaml")] = Array.Empty<string>(),
             [Path.Combine("ShipPicker", "ShipPickerWindow.xaml")] = Array.Empty<string>(),

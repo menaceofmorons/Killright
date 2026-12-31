@@ -27,7 +27,7 @@ public static class HighlightSwatchPanelBuilder
                 ToolTip = UiText.MenuAppearanceHighlightNewPilotDefault,
                 Child = new TextBlock
                 {
-                    Text = "/",
+                    Text = UiText.HighlightDefaultGlyph,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 }

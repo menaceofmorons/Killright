@@ -23,7 +23,7 @@ public sealed class ConfigTabLayoutSourceTests
                 "{x:Static resources:UiText.MenuTabConfig}",
                 "{x:Static resources:UiText.MenuTabColumns}",
                 "{x:Static resources:UiText.MenuTabIgnoreList}",
-                "Developer",
+                "{x:Static resources:UiText.MenuTabDeveloper}",
             },
             headers);
     }
