@@ -1,5 +1,6 @@
 using Killright.Core.Scan;
 using Killright.Core.Models;
+using Killright.Shared.Diagnostics;
 
 namespace Killright.Core.Identity;
 
@@ -27,8 +28,9 @@ public interface IPilotIdentityCache
                 if (record is not null)
                     records[PilotIdentityCacheRecord.NormalizeInputName(inputName)] = record;
             }
-            catch
+            catch (Exception exception)
             {
+                EngineFailureLog.Record($"Identity cache read failed for {inputName}: {exception}");
             }
         }
 

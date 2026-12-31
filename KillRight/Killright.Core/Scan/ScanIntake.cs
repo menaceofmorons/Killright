@@ -34,6 +34,8 @@ public sealed class ScanIntake
 
     public Task Submit(string clipboardText, ScanTimings? timings = null)
     {
+        ArgumentNullException.ThrowIfNull(clipboardText);
+
         IReadOnlyList<string> pilotNames;
 
         using (timings.Measure(ScanTimings.ScanLevel, "clipboard_parse"))

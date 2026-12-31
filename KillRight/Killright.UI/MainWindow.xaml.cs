@@ -13,6 +13,11 @@ using Microsoft.Data.Sqlite;
 using Killright.Storage.Scan;
 using Killright.Core.Scan;
 using Killright.Core.Models;
+using Killright.Core.Engine;
+using Killright.Core.Esi;
+using Killright.Core.Identity;
+using Killright.Core.RateLimiting;
+using Killright.Core.zKill;
 using Killright.Shared;
 using Killright.Shared.Time;
 using Killright.Shared.Diagnostics;
@@ -79,23 +84,19 @@ public partial class MainWindow : Window
         _hoverTimer.Tick += HoverTimer_Tick;
         AppearanceManager.DrawnBrushesRefreshed += RefreshRelationship;
 
-        _scanPipeline = new ScanPipeline
-        {
-            IgnoreList = () => App.UiState.Current.IgnoreListEntries,
-            EsiClient = App.EsiClient,
-            ZkillClient = App.zKillClient,
-            RequestLimiter = App.zKillRequestLimiter,
-            IdentityResolver = App.IdentityResolver,
-            Store = new ScanStore(App.Database),
-            StatisticsCache = App.zKillStatisticsCache,
-            ActivityCache = App.zKillActivityCache,
-            EngineClient = App.RecentStyleClient,
-            ReferenceData = App.SdeReferenceDataStore,
-            ZkillMaxConcurrency = App.Settings.Network.Zkill.MaxConcurrency,
-            QualificationFleetThreshold = App.Settings.QualificationFleetThreshold,
-            RecentSkipWindow = App.Settings.RecentRefresh.SkipWindow,
-            ApplyRows = ApplyRowsAsync
-        };
+        _scanPipeline = CreateScanPipeline(
+            App.Settings,
+            App.EsiClient,
+            App.zKillClient,
+            App.zKillRequestLimiter,
+            App.IdentityResolver,
+            new ScanStore(App.Database),
+            App.zKillStatisticsCache,
+            App.zKillActivityCache,
+            App.RecentStyleClient,
+            App.SdeReferenceDataStore,
+            () => App.UiState.Current.IgnoreListEntries,
+            ApplyRowsAsync);
 
         _scanIntake = new ScanIntake(
             ResolvePilotsTimedAsync,
@@ -155,6 +156,39 @@ public partial class MainWindow : Window
 
         LocationChanged += MainWindow_LocationChanged;
         SizeChanged += MainWindow_SizeChanged;
+    }
+
+    internal static ScanPipeline CreateScanPipeline(
+        ApplicationSettings settings,
+        IEsiClient esiClient,
+        IzKillScanClient zkillClient,
+        IRequestStartLimiter requestLimiter,
+        PilotIdentityResolver identityResolver,
+        IScanStore store,
+        IzKillStatisticsCache statisticsCache,
+        IzKillActivityCache activityCache,
+        RustRecentStyleClient engineClient,
+        INpcCorporationReader referenceData,
+        Func<IReadOnlyList<IgnoreListEntry>> ignoreList,
+        Func<IReadOnlyList<ScanPilotResult>, ScanContext, ScanTimings?, Task> applyRows)
+    {
+        return new ScanPipeline
+        {
+            IgnoreList = ignoreList,
+            EsiClient = esiClient,
+            ZkillClient = zkillClient,
+            RequestLimiter = requestLimiter,
+            IdentityResolver = identityResolver,
+            Store = store,
+            StatisticsCache = statisticsCache,
+            ActivityCache = activityCache,
+            EngineClient = engineClient,
+            ReferenceData = referenceData,
+            ZkillMaxConcurrency = settings.Network.Zkill.MaxConcurrency,
+            QualificationFleetThreshold = settings.QualificationFleetThreshold,
+            RecentSkipWindow = settings.RecentRefresh.SkipWindow,
+            ApplyRows = applyRows
+        };
     }
 
     internal void ApplyPreviewBounds(UiStateModel state)
