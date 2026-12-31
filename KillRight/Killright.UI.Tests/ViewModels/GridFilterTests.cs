@@ -376,6 +376,38 @@ public sealed class GridFilterTests
     }
 
     [Fact]
+    public void NewScanWithoutTheFilteredPilot_KeepsTheOtherFilters()
+    {
+        var pilot = Row(1, corp: 10);
+        _filter.Add(Row(9, corp: 20), GridFilterField.Corporation, GridFilterMode.Ignore);
+        _filter.ApplyPilotFilter(pilot, new[] { pilot });
+        var scan = new[] { Row(2, corp: 20), Row(3, corp: 30) };
+
+        Assert.True(_filter.ApplyNewScan(scan));
+
+        Assert.False(_filter.IsPilotFilterActive);
+        Assert.False(_filter.HoldFilteredPilot());
+        Assert.Null(_hold.RelationshipPilot);
+        Assert.Equal(new long[] { 3 }, Visible(scan));
+        Assert.Equal(string.Empty, _filter.HeaderPrefix(ColumnIds.Pilot));
+        Assert.Equal("(I) ", _filter.HeaderPrefix(ColumnIds.Corporation));
+    }
+
+    [Fact]
+    public void NewScanWithoutTheFilteredPilot_ClearsEveryFilterWhenTheKeptOnesLeaveNoRow()
+    {
+        var pilot = Row(1, corp: 10);
+        _filter.Add(pilot, GridFilterField.Corporation, GridFilterMode.FilterTo);
+        _filter.ApplyPilotFilter(pilot, new[] { pilot });
+        var scan = new[] { Row(2, corp: 20), Row(3, corp: 30) };
+
+        Assert.True(_filter.ApplyNewScan(scan));
+
+        Assert.Equal(new long[] { 2, 3 }, Visible(scan));
+        Assert.Equal(string.Empty, _filter.HeaderPrefix(ColumnIds.Corporation));
+    }
+
+    [Fact]
     public void NewScanWithNoRowLeftByTheKeptFilters_ClearsEveryFilter()
     {
         _filter.Add(Row(1, corp: 10), GridFilterField.Corporation, GridFilterMode.FilterTo);
