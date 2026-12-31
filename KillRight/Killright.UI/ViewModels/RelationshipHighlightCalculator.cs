@@ -84,12 +84,7 @@ public static class RelationshipHighlightCalculator
     {
         if (pilot.CharacterId is null)
         {
-            foreach (var row in rows)
-            {
-                row.HighlightBrush = null;
-                row.IsHighlightShowing = false;
-            }
-
+            ClearTints(rows);
             return;
         }
 
@@ -117,11 +112,18 @@ public static class RelationshipHighlightCalculator
 
     public static void Clear(IReadOnlyList<PilotReportRow> rows)
     {
+        ClearTints(rows);
+
+        foreach (var row in rows)
+            ResetRelationshipValues(row);
+    }
+
+    public static void ClearTints(IReadOnlyList<PilotReportRow> rows)
+    {
         foreach (var row in rows)
         {
             row.HighlightBrush = null;
             row.IsHighlightShowing = false;
-            ResetRelationshipValues(row);
         }
     }
 

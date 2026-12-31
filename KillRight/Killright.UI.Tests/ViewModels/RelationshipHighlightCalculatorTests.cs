@@ -129,6 +129,38 @@ public sealed class RelationshipHighlightCalculatorTests
     }
 
     [Fact]
+    public void ClearTints_HighlightShowing_ClearsEveryRowAndKeepsRelationshipValues()
+    {
+        var rows = new[]
+        {
+            new PilotReportRow { HighlightBrush = new SolidColorBrush(PilotColor), IsHighlightShowing = true, RelationshipStrengthDisplay = "50", RelationshipConfidenceBand = "3" },
+            new PilotReportRow { IsHighlightShowing = true }
+        };
+
+        RelationshipHighlightCalculator.ClearTints(rows);
+
+        Assert.All(rows, row => Assert.Null(row.HighlightBrush));
+        Assert.All(rows, row => Assert.False(row.IsHighlightShowing));
+        Assert.Equal("50", rows[0].RelationshipStrengthDisplay);
+        Assert.Equal("3", rows[0].RelationshipConfidenceBand);
+    }
+
+    [Fact]
+    public void ClearTints_PilotFilterPath_KeepsTheNewPilotTintAndTheFilteredPilotsValues()
+    {
+        var filtered = new PilotReportRow { CharacterId = 1 };
+        var related = new PilotReportRow { CharacterId = 2, IsNewPilot = true, GroupRelationships = new[] { Relationship(2, 1, 42, 90) } };
+        var rows = new[] { filtered, related };
+        RelationshipHighlightCalculator.Apply(rows, filtered, _ => false, RelationshipConfidenceBandSetting.Defaults, PilotColor, RelatedColor, Opacity);
+
+        RelationshipHighlightCalculator.ApplyRelationshipValues(rows, filtered, _ => false, RelationshipConfidenceBandSetting.Defaults);
+        RelationshipHighlightCalculator.ClearTints(rows);
+
+        Assert.Equal(RowBackgroundKind.NewPilot, related.RowBackgroundKind);
+        Assert.Equal("42", related.RelationshipStrengthDisplay);
+    }
+
+    [Fact]
     public void ApplyRelationshipValues_SetsStrengthAndBandWithoutAnyTint()
     {
         var pilot = new PilotReportRow { CharacterId = 1, Pilot = "Lukas Naarii" };
