@@ -41,7 +41,6 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
     public string GeneralValue { get; }
     public string RecentValue { get; }
     public Visibility DeveloperFieldsVisibility { get; }
-    public string VerifyValue { get; }
     public string NotesValue { get; }
     public string FactionValue { get; }
     public Visibility FactionVisibility { get; }
@@ -168,7 +167,6 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
         GeneralValue = row.GeneralStyle;
         RecentValue = row.RecentStyle;
         DeveloperFieldsVisibility = developerModeRevealed ? Visibility.Visible : Visibility.Collapsed;
-        VerifyValue = row.Verify;
         NotesValue = row.Notes;
 
         if (row.FactionId is { } factionId)

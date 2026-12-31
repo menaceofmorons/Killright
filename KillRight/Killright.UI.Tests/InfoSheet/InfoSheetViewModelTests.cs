@@ -559,7 +559,6 @@ public sealed class InfoSheetViewModelTests
     [Fact]
     public void UiText_InfoSheetDeveloperLabels_HaveResourceValues()
     {
-        Assert.Equal("Verify: ", UiText.InfoSheetLabelVerify);
         Assert.Equal("Notes: ", UiText.InfoSheetLabelNotes);
     }
 

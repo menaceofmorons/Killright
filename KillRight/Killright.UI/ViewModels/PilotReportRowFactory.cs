@@ -63,7 +63,6 @@ public static class PilotReportRowFactory
             Pilot = GetPilotName(pilot),
             EngineAnalysisFailed = engineFailureReason is not null,
             DataRetrievalFailed = affiliationFailed || statisticsCallFailed || recentCallFailed || engineFailureReason is not null,
-            Verify = GetVerifyDisplay(pilot.VerifyStatus),
             Threat = string.IsNullOrWhiteSpace(threatBand)
                 ? UiText.ThreatBandUnk
                 : threatBand,
@@ -111,16 +110,6 @@ public static class PilotReportRowFactory
     private static string GetPilotName(Pilot pilot)
     {
         return string.IsNullOrWhiteSpace(pilot.CharacterName) ? pilot.InputName : pilot.CharacterName;
-    }
-
-    private static string GetVerifyDisplay(VerifyStatus verifyStatus)
-    {
-        return verifyStatus switch
-        {
-            VerifyStatus.Verified => UiText.GridVerifyVerified,
-            VerifyStatus.Partial => UiText.GridVerifyPartial,
-            _ => UiText.PlaceholderUnkLower
-        };
     }
 
     private static string GetAllianceDisplay(Pilot pilot)

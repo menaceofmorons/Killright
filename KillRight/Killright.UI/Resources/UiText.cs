@@ -25,7 +25,6 @@ public static class UiText
     public static string GridColumnHeaderFactionWarfare => Strings.Get("Grid.ColumnHeader.FactionWarfare");
     public static string GridColumnHeaderLastKill => Strings.Get("Grid.ColumnHeader.LastKill");
     public static string GridColumnHeaderNotes => Strings.Get("Grid.ColumnHeader.Notes");
-    public static string GridColumnHeaderVerify => Strings.Get("Grid.ColumnHeader.Verify");
     public static string GridColumnHeaderGroup => Strings.Get("Grid.ColumnHeader.Group");
     public static string GridContextMenuHide => Strings.Get("Grid.ContextMenu.Hide");
     public static string GridColumnTitleShortThreat => Strings.Get("Grid.ColumnTitle.Short.Threat");
@@ -59,7 +58,6 @@ public static class UiText
     public static string ColumnsLabelFactionWarfare => Strings.Get("Columns.Label.FactionWarfare");
     public static string ColumnsLabelLastKill => Strings.Get("Columns.Label.LastKill");
     public static string ColumnsLabelNotes => Strings.Get("Columns.Label.Notes");
-    public static string ColumnsLabelVerify => Strings.Get("Columns.Label.Verify");
 
     public static string WindowTitleMenu => Strings.Get("Window.Title.Menu");
     public static string MenuButtonOk => Strings.Get("Menu.Button.Ok");
@@ -205,7 +203,6 @@ public static class UiText
     public static string InfoSheetLabelWeapon => Strings.Get("InfoSheet.Label.Weapon");
     public static string InfoSheetLabelVictim => Strings.Get("InfoSheet.Label.Victim");
     public static string InfoSheetLabelAttackers => Strings.Get("InfoSheet.Label.Attackers");
-    public static string InfoSheetLabelVerify => Strings.Get("InfoSheet.Label.Verify");
     public static string InfoSheetLabelNotes => Strings.Get("InfoSheet.Label.Notes");
     public static string InfoSheetLoading => Strings.Get("InfoSheet.Loading");
     public static string InfoSheetSourceBirthday => Strings.Get("InfoSheet.Source.Birthday");
@@ -252,8 +249,6 @@ public static class UiText
     public static string PlaceholderUnkLower => Strings.Get("Placeholder.UnkLower");
     public static string PlaceholderUnknownGlyph => Strings.Get("Placeholder.UnknownGlyph");
 
-    public static string GridVerifyVerified => Strings.Get("Grid.Verify.Verified");
-    public static string GridVerifyPartial => Strings.Get("Grid.Verify.Partial");
     public static string GridLastKillOver => Strings.Get("Grid.LastKill.Over");
     public static string GridFilterIgnorePrefix => Strings.Get("Grid.Filter.IgnorePrefix");
     public static string GridFilterFilterPrefix => Strings.Get("Grid.Filter.FilterPrefix");

@@ -176,8 +176,6 @@ public sealed class PilotGridCellsAndSortingTests
     {
         Assert.Equal("unk", UiText.PlaceholderUnkLower);
         Assert.Equal("?", UiText.PlaceholderUnknownGlyph);
-        Assert.Equal("V", UiText.GridVerifyVerified);
-        Assert.Equal("P", UiText.GridVerifyPartial);
         Assert.Equal("(I) ", UiText.GridFilterIgnorePrefix);
         Assert.Equal("(F) ", UiText.GridFilterFilterPrefix);
         Assert.Equal(">30d", UiText.GridLastKillOver);

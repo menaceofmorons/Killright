@@ -64,11 +64,11 @@ public sealed class ShortColumnTitleTests
     }
 
     [Fact]
-    public void VerifyColumn_HasNoShortTitle()
+    public void UnknownColumn_HasNoShortTitle()
     {
-        Assert.False(ColumnTitles.HasShortTitle(ColumnIds.Verify));
-        Assert.Equal("Verify", ColumnTitles.Header(ColumnIds.Verify, true, string.Empty));
-        Assert.Null(ColumnTitles.Tooltip(ColumnIds.Verify, true));
+        Assert.False(ColumnTitles.HasShortTitle("RemovedColumn"));
+        Assert.Equal(string.Empty, ColumnTitles.Header("RemovedColumn", true, string.Empty));
+        Assert.Null(ColumnTitles.Tooltip("RemovedColumn", true));
     }
 
     [Fact]
