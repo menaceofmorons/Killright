@@ -12,7 +12,7 @@ public sealed class ApplicationSettingsLoaderTests
         var settings = ApplicationSettingsLoader.Load(ApplicationSettingsLoader.GetDefaultSettingsPath()).Settings!;
 
         Assert.Equal(14, settings.RecentWindowDays);
-        Assert.Equal(5, settings.BackupRotationCount);
+        Assert.Equal(3, settings.BackupRotationCount);
         Assert.Equal(5, settings.ThreatBands.Count);
         Assert.Equal(3, settings.RelationshipConfidenceBands.Count);
         Assert.Equal(0.2, settings.HighlightOpacity);
