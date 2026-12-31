@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using Killright.Integration.Esi;
 using Killright.Integration.Sde;
@@ -16,8 +17,8 @@ public sealed class ClientIdentityTests
     [Fact]
     public void UserAgent_HasExpectedFormat_WithAssemblyVersionAndProjectUrl()
     {
-        var version = typeof(ClientIdentity).Assembly.GetName().Version!;
-        var expected = $"KillRight/{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)} (+https://github.com/menaceofmorons/Killright)";
+        var version = typeof(ClientIdentity).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        var expected = $"KillRight/{version} (+https://github.com/menaceofmorons/Killright)";
 
         Assert.Equal(expected, ClientIdentity.UserAgent);
         Assert.DoesNotContain("@", ClientIdentity.UserAgent);
