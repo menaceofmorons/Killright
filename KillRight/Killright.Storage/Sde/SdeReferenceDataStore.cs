@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 using Killright.Shared.Data;
 using Killright.Shared.Sde;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
 namespace Killright.Storage.Sde;
 

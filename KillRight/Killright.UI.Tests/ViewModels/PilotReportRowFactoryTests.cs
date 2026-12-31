@@ -4,7 +4,7 @@ using Killright.Core.Style;
 using Killright.Integration.zKill;
 using Killright.Shared;
 using Killright.Shared.zKill;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Killright.UI.Resources;
 using Killright.UI.ViewModels;
 using Xunit;

@@ -1,4 +1,4 @@
-namespace Killright.Storage.Diagnostics;
+namespace Killright.Shared.Diagnostics;
 
 public static class ScanTimingLogPaths
 {

@@ -244,7 +244,7 @@ public sealed class PilotIdentityResolverTests
     public async Task ResolveAsync_RecordsNamesResolvedCounterWhenTimingOn()
     {
         var fixture = CreateFixture();
-        var timings = new Killright.Storage.Diagnostics.ScanTimings();
+        var timings = new Killright.Shared.Diagnostics.ScanTimings();
 
         await fixture.Resolver.ResolveAsync([Tral, Lukas], timings);
 

@@ -1,7 +1,7 @@
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Xunit;
 
-namespace Killright.UI.Tests.Analysis;
+namespace Killright.Core.Tests.Engine;
 
 public sealed class KillrightEngineRuntimeLifecycleTests
 {
@@ -10,7 +10,7 @@ public sealed class KillrightEngineRuntimeLifecycleTests
     [Fact]
     public async Task AnalyzePilotAsync_Call_RunsOffTheCallersThread()
     {
-        var native = new KillrightEngineRuntimeTests.FakeNativeLibrary();
+        var native = new FakeNativeLibrary();
         using var runtime = new KillrightEngineRuntime("x.dll", "s.json", native, _ => { });
 
         await runtime.AnalyzePilotAsync("{}");
@@ -24,7 +24,7 @@ public sealed class KillrightEngineRuntimeLifecycleTests
     {
         using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
-        var native = new KillrightEngineRuntimeTests.FakeNativeLibrary
+        var native = new FakeNativeLibrary
         {
             OnCall = () =>
             {
@@ -54,7 +54,7 @@ public sealed class KillrightEngineRuntimeLifecycleTests
     [Fact]
     public async Task Dispose_ConcurrentCalls_FreeLibraryOnce()
     {
-        var native = new KillrightEngineRuntimeTests.FakeNativeLibrary();
+        var native = new FakeNativeLibrary();
         var runtime = new KillrightEngineRuntime("x.dll", "s.json", native, _ => { });
 
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(runtime.Dispose)));
@@ -66,7 +66,7 @@ public sealed class KillrightEngineRuntimeLifecycleTests
     [Fact]
     public async Task AnalyzePilotAsync_AfterDispose_FailsSafelyWithoutReachingNative()
     {
-        var native = new KillrightEngineRuntimeTests.FakeNativeLibrary();
+        var native = new FakeNativeLibrary();
         var runtime = new KillrightEngineRuntime("x.dll", "s.json", native, _ => { });
         runtime.Dispose();
 

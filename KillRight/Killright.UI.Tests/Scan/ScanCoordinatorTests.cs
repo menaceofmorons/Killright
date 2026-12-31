@@ -262,8 +262,8 @@ public sealed class ScanCoordinatorTests
     public async Task Submit_PassesPilotListAndTimingsToScan()
     {
         IReadOnlyList<string>? receivedNames = null;
-        Killright.Storage.Diagnostics.ScanTimings? receivedTimings = null;
-        var timings = new Killright.Storage.Diagnostics.ScanTimings();
+        Killright.Shared.Diagnostics.ScanTimings? receivedTimings = null;
+        var timings = new Killright.Shared.Diagnostics.ScanTimings();
 
         var harness = new Harness((names, scanTimings, _) =>
         {
@@ -340,7 +340,7 @@ public sealed class ScanCoordinatorTests
         private int _started;
         private int _finished;
 
-        public Harness(Func<IReadOnlyList<string>, Killright.Storage.Diagnostics.ScanTimings?, ScanContext, Task> runScan)
+        public Harness(Func<IReadOnlyList<string>, Killright.Shared.Diagnostics.ScanTimings?, ScanContext, Task> runScan)
         {
             Coordinator = new ScanCoordinator(
                 runScan,

@@ -9,12 +9,12 @@ using Killright.Shared.Constants;
 using Killright.Shared.Time;
 using Killright.Shared.zKill;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.Storage.Killmails;
 using Killright.Storage.Scan;
 using Killright.Storage.Sde;
 using Killright.Storage.zKill;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Killright.UI.UiState;
 using Killright.UI.ViewModels;
 

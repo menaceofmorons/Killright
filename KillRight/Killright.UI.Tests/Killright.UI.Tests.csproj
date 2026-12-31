@@ -9,6 +9,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Compile Include="..\Killright.Core.Tests\Engine\FakeEngineInputReader.cs" Link="Analysis\FakeEngineInputReader.cs" />
+      <Compile Include="..\Killright.Core.Tests\Engine\FakeNativeLibrary.cs" Link="Analysis\FakeNativeLibrary.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\Killright.UI\Killright.UI.csproj" />
     </ItemGroup>
 

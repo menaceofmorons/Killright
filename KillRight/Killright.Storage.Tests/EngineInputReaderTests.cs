@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
+using Killright.Core.Engine;
 using Killright.Storage.Engine;
 using Killright.Storage.Sde;
 using Xunit;

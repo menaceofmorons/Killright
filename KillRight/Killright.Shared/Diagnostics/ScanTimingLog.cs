@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Killright.Storage.Diagnostics;
+namespace Killright.Shared.Diagnostics;
 
 public static class ScanTimingLog
 {

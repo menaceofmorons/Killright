@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Killright.Core.Engine;
 using Killright.Core.Style;
 using Killright.Shared.Killmails;
 using Killright.Storage.Database;
@@ -71,61 +72,6 @@ public sealed record F1WindowSettings
             Width = SettingsAdjustment.SizeOrDefault("window.f1.width", Width, MinimumSize, DefaultWidth, log),
             Height = SettingsAdjustment.SizeOrDefault("window.f1.height", Height, MinimumSize, DefaultHeight, log)
         };
-    }
-}
-
-public sealed class ThreatBandSetting
-{
-    public int MinimumScore { get; init; }
-
-    public int MaximumScore { get; init; }
-
-    public static IReadOnlyList<ThreatBandSetting> Defaults { get; } = new[]
-    {
-        new ThreatBandSetting { MinimumScore = 1, MaximumScore = 20 },
-        new ThreatBandSetting { MinimumScore = 21, MaximumScore = 40 },
-        new ThreatBandSetting { MinimumScore = 41, MaximumScore = 60 },
-        new ThreatBandSetting { MinimumScore = 61, MaximumScore = 80 },
-        new ThreatBandSetting { MinimumScore = 81, MaximumScore = 100 }
-    };
-
-    public static IReadOnlyList<ThreatBandSetting> ValidateOrDefault(IReadOnlyList<ThreatBandSetting>? bands, Action<string>? log = null)
-    {
-        var problem = FirstProblem(bands);
-
-        if (problem is not null)
-        {
-            SettingsAdjustment.LogBandsReplaced(
-                "threatBands",
-                bands?.Select(band => (band.MinimumScore, band.MaximumScore)),
-                problem,
-                log ?? (_ => { }));
-
-            return Defaults;
-        }
-
-        return bands!.OrderBy(band => band.MinimumScore).ToList();
-    }
-
-    private static string? FirstProblem(IReadOnlyList<ThreatBandSetting>? bands)
-    {
-        if (bands is null)
-            return "null";
-
-        if (bands.Count == 0)
-            return "empty";
-
-        var expectedMinimum = 1;
-
-        foreach (var band in bands.OrderBy(band => band.MinimumScore))
-        {
-            if (band.MinimumScore != expectedMinimum || band.MaximumScore < band.MinimumScore)
-                return "gapped, overlapping or not starting at 1";
-
-            expectedMinimum = band.MaximumScore + 1;
-        }
-
-        return expectedMinimum == 101 ? null : "not covering 1 to 100";
     }
 }
 

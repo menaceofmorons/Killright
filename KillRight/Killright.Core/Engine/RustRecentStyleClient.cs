@@ -3,14 +3,11 @@ using System.Linq;
 using System.Globalization;
 using System.Text.Json;
 using Killright.Core.Style;
-using Killright.Integration.zKill;
 using Killright.Shared.Time;
 using Killright.Shared.zKill;
-using Killright.Storage.Diagnostics;
-using Killright.Storage.Engine;
-using Killright.UI.Configuration;
+using Killright.Shared.Diagnostics;
 
-namespace Killright.UI.Analysis;
+namespace Killright.Core.Engine;
 
 public sealed class RustRecentStyleClient
 {

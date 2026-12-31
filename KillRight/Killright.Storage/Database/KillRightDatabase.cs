@@ -1,5 +1,5 @@
 using Killright.Shared.Data;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Microsoft.Data.Sqlite;
 
 namespace Killright.Storage.Database;

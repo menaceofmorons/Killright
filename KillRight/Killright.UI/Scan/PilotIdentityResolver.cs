@@ -4,7 +4,7 @@ using Killright.Shared;
 using Killright.Shared.Constants;
 using Killright.Shared.Time;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.Storage.Identity;
 using Killright.Storage.Scan;
 

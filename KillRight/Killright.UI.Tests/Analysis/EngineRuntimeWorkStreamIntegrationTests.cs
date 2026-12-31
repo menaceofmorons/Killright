@@ -1,14 +1,15 @@
 using System.Text.Json;
 using Killright.Core.Models;
 using Killright.Core.Style;
+using Killright.Core.Tests.Engine;
 using Killright.Shared;
 using Killright.Shared.Killmails;
 using Killright.Storage.Database;
+using Killright.Core.Engine;
 using Killright.Storage.Engine;
 using Killright.Storage.Identity;
 using Killright.Storage.Scan;
 using Killright.Storage.Sde;
-using Killright.UI.Analysis;
 using Killright.UI.Configuration;
 using Killright.UI.ViewModels;
 using Xunit;
@@ -134,7 +135,7 @@ public sealed class EngineRuntimeWorkStreamIntegrationTests
     [Fact]
     public async Task EngineRejectingTheContractVersion_LeavesTheApplicationRunningWithUnknownEngineValues()
     {
-        var native = new KillrightEngineRuntimeTests.FakeNativeLibrary { InitializeJson = "{\"success\":true,\"contract_version\":0}" };
+        var native = new FakeNativeLibrary { InitializeJson = "{\"success\":true,\"contract_version\":0}" };
         var logged = new List<string>();
 
         using var runtime = new KillrightEngineRuntime("stale.dll", "settings.json", native, logged.Add);

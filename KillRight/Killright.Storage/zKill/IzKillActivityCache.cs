@@ -1,4 +1,5 @@
 using Killright.Integration.zKill;
+using Killright.Shared.zKill;
 using Killright.Storage.Database;
 
 namespace Killright.Storage.zKill;

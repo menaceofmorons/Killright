@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Killright.Integration;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.UI.Configuration;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;

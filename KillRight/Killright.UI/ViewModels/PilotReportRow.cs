@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using Killright.Core.Style;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 
 namespace Killright.UI.ViewModels;
 

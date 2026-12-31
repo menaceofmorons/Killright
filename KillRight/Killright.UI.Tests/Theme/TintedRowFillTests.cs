@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Killright.UI.Configuration;
 using Killright.UI.Theme;
 using Killright.UI.UiState;

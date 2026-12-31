@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 using Killright.UI.Configuration;
 using Xunit;
 

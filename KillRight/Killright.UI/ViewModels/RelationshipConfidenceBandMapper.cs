@@ -1,4 +1,4 @@
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Killright.UI.Configuration;
 
 namespace Killright.UI.ViewModels;

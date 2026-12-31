@@ -1,5 +1,5 @@
 using Killright.Core.Style;
-using Killright.UI.Analysis;
+using Killright.Core.Engine;
 using Killright.UI.UiState;
 using Killright.UI.ViewModels;
 using Xunit;

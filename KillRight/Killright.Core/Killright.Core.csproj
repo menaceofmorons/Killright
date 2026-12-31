@@ -10,4 +10,9 @@
       <ProjectReference Include="..\Killright.Shared\Killright.Shared.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <InternalsVisibleTo Include="Killright.Core.Tests" />
+      <InternalsVisibleTo Include="Killright.UI.Tests" />
+    </ItemGroup>
+
 </Project>

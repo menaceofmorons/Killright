@@ -3,7 +3,7 @@ using Killright.Core.Models;
 using Killright.Shared;
 using Killright.Shared.Data;
 using Killright.Storage.Database;
-using Killright.Storage.Diagnostics;
+using Killright.Shared.Diagnostics;
 
 namespace Killright.Storage.Identity;
 

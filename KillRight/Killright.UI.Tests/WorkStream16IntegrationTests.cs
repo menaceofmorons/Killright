@@ -7,6 +7,7 @@ using Killright.Core.Models;
 using Killright.Core.Style;
 using Killright.Integration.Esi;
 using Killright.Integration.zKill;
+using Killright.Shared.zKill;
 using Killright.Shared;
 using Killright.Shared.Time;
 using Killright.Storage.Database;

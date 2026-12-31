@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using Killright.Core.Engine;
+using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Killright.Core.Style;
@@ -122,7 +123,7 @@ public static class ApplicationSettingsLoader
             RecentWindowDays = settings.RecentWindowDays,
             BackupFolder = settings.BackupFolder,
             BackupRotationCount = SettingsAdjustment.Limit("backupRotationCount", settings.BackupRotationCount, MinimumCount, null, log),
-            ThreatBands = ThreatBandSetting.ValidateOrDefault(settings.ThreatBands, log),
+            ThreatBands = ValidatedThreatBands(settings.ThreatBands, log),
             RelationshipConfidenceBands = RelationshipConfidenceBandSetting.ValidateOrDefault(settings.RelationshipConfidenceBands, log),
             HighlightOpacity = settings.HighlightOpacity,
             QualificationFleetThreshold = SettingsAdjustment.Limit("qualificationFleetThreshold", settings.QualificationFleetThreshold, MinimumQualificationFleetThreshold, null, log),
@@ -137,6 +138,14 @@ public static class ApplicationSettingsLoader
             Database = (settings.Database ?? new DatabaseSettings()).Normalized(log),
             Window = (settings.Window ?? new WindowSettings()).Normalized(log)
         };
+    }
+
+    private static IReadOnlyList<ThreatBandSetting> ValidatedThreatBands(IReadOnlyList<ThreatBandSetting>? bands, Action<string> log)
+    {
+        if (ThreatBandSetting.FirstProblem(bands) is { } problem)
+            SettingsAdjustment.LogBandsReplaced("threatBands", bands?.Select(band => (band.MinimumScore, band.MaximumScore)), problem, log);
+
+        return ThreatBandSetting.ValidateOrDefault(bands);
     }
 
     private static void LogMissingSettings(JsonElement root, Action<string> log)

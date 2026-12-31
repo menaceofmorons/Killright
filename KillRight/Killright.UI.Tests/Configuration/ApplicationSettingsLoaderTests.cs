@@ -1,3 +1,4 @@
+using Killright.Core.Engine;
 using Killright.Shared.Killmails;
 using Killright.UI.Configuration;
 using Xunit;
