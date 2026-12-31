@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Killright.Core.Esi;
 using Killright.Core.Models;
 using Killright.Shared;
 

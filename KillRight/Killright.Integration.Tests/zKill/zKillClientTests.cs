@@ -1,4 +1,5 @@
 using System.Net;
+using Killright.Core.RateLimiting;
 using Killright.Integration.Tests.Esi;
 using Killright.Integration.zKill;
 using Killright.Shared.zKill;
@@ -355,7 +356,7 @@ public sealed class zKillClientTests
         return "[" + string.Join(",", items) + "]";
     }
 
-    private sealed class CountingLimiter : Killright.Integration.RateLimiting.IRequestStartLimiter
+    private sealed class CountingLimiter : IRequestStartLimiter
     {
         public int Calls { get; private set; }
 

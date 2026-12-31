@@ -1,6 +1,7 @@
+using Killright.UI.Configuration;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Style;
-using Killright.Integration.zKill;
 using Killright.Shared;
 using Killright.Shared.Time;
 using Killright.Shared.zKill;
@@ -12,6 +13,32 @@ namespace Killright.UI.ViewModels;
 
 public static class PilotReportRowFactory
 {
+    public static List<PilotReportRow> FromScan(IReadOnlyList<ScanPilotResult> results, IReadOnlyList<ThreatBandSetting> threatBands)
+    {
+        var rows = results.Select(result =>
+        {
+            var row = FromPilot(
+                result.Pilot,
+                result.Activity,
+                result.Statistics,
+                result.RecentStyle,
+                result.RecentIsPodder,
+                ThreatBandMapper.MapScore(result.ThreatScore, threatBands),
+                result.StatisticsCallFailed,
+                result.RecentCallFailed,
+                result.EngineFailureReason,
+                result.DerivedActivity);
+
+            row.GroupRelationships = result.GroupRelationships;
+
+            return row;
+        }).ToList();
+
+        PilotGroupCountAnnotator.Annotate(rows, results.Select(result => result.SameGroupCounts).ToList());
+
+        return rows;
+    }
+
     public static PilotReportRow FromPilot(
         Pilot pilot,
         zKillActivity? activity,

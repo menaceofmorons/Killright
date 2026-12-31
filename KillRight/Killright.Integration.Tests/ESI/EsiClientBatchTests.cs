@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Killright.Core.Esi;
 using Killright.Integration.Esi;
 using Xunit;
 

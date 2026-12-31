@@ -81,7 +81,7 @@ public sealed class RustRecentStyleClientBatchTests
 
         Assert.Null(results[0].FailureReason);
         Assert.Equal("repository_read_error:killmails", results[1].FailureReason);
-        Assert.Equal("Unk", results[1].ThreatBand);
+        Assert.Null(results[1].ThreatScore);
         Assert.Equal("Unknown", results[1].RecentStyle.ToString());
     }
 
@@ -186,7 +186,7 @@ public sealed class RustRecentStyleClientBatchTests
 
         Assert.Null(results[0].FailureReason);
         Assert.Equal("repository_read_error:statistics", results[1].FailureReason);
-        Assert.Equal("Unk", results[1].ThreatBand);
+        Assert.Null(results[1].ThreatScore);
         Assert.Equal(1, runtime.BatchCalls);
 
         using var request = JsonDocument.Parse(runtime.LastRequest!);

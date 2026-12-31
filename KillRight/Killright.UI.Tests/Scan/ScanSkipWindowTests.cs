@@ -1,9 +1,10 @@
+using Killright.Core.zKill;
+using Killright.Core.Scan;
 using Killright.Integration.zKill;
 using Killright.Shared.Killmails;
 using Killright.Shared.zKill;
 using Killright.Storage.Scan;
 using Killright.UI.Configuration;
-using Killright.UI.Scan;
 using Xunit;
 
 namespace Killright.UI.Tests.Scan;

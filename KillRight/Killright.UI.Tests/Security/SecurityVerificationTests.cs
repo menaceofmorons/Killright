@@ -22,8 +22,10 @@ using Killright.Storage.Scan;
 using Killright.Storage.Sde;
 using Killright.UI.Tests.Analysis;
 using Killright.UI.Configuration;
-using Killright.UI.Scan;
 using Microsoft.Data.Sqlite;
+using Killright.Core.RateLimiting;
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Xunit;
 
 namespace Killright.UI.Tests.Security;
@@ -158,7 +160,7 @@ public sealed class SecurityVerificationTests
             using (var session = database.OpenScanSession())
                 ScanWriter.Commit(session, batch, 11, ApplicationClock.UtcNow);
 
-            var client = new RustRecentStyleClient(runtime, new EngineInputReader(database, new SdeReferenceDataStore(database)), loaded.Settings!.ThreatBands);
+            var client = new RustRecentStyleClient(runtime, new EngineInputReader(database, new SdeReferenceDataStore(database)));
             var results = await client.AnalyzePilotsAsync([Lukas]);
 
             Assert.Single(results);

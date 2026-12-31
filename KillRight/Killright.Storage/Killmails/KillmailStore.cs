@@ -1,3 +1,4 @@
+using Killright.Core.Scan;
 using Killright.Shared.Killmails;
 using Killright.Shared.Time;
 using Killright.Storage.Database;

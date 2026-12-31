@@ -1,3 +1,6 @@
+using Killright.Core.Identity;
+using Killright.Core.Esi;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Integration.Esi;
 using Killright.Shared;
@@ -5,7 +8,6 @@ using Killright.Shared.Time;
 using Killright.Storage.Database;
 using Killright.Storage.Identity;
 using Killright.Storage.Scan;
-using Killright.UI.Scan;
 using Xunit;
 
 namespace Killright.UI.Tests.Scan;
@@ -432,7 +434,7 @@ public sealed class PilotIdentityResolverTests
         fixture.Esi.EntityNames.Clear();
 
         var pilots = await fixture.Resolver.ResolveAsync([Tral]);
-        var ignoreList = new[] { new Killright.UI.UiState.IgnoreListEntry { Id = 98765, Type = IgnoreEntryType.Corporation, Name = "Test Corp" } };
+        var ignoreList = new[] { new IgnoreListEntry { Id = 98765, Type = IgnoreEntryType.Corporation, Name = "Test Corp" } };
 
         Assert.Null(pilots[0].Corporation);
         Assert.Empty(ScanPilotSelector.SelectForAnalysis(pilots, ignoreList));
@@ -541,7 +543,7 @@ public sealed class PilotIdentityResolverTests
 
         public Task<IReadOnlyDictionary<string, PilotIdentityCacheRecord>> GetRecordsAsync(
             IReadOnlyCollection<string> inputNames,
-            ScanDatabaseSession? session = null,
+            IScanSession? session = null,
             CancellationToken cancellationToken = default)
         {
             if (FailReads)

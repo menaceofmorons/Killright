@@ -1,4 +1,6 @@
 using Microsoft.Data.Sqlite;
+using Killright.Core.Identity;
+using Killright.Core.Scan;
 using Killright.Shared.Data;
 using Killright.Storage.Database;
 
@@ -17,12 +19,12 @@ public sealed class EsiEntityNameCache : IEsiEntityNameCache
         IReadOnlyCollection<long> entityIds,
         CancellationToken cancellationToken = default)
     {
-        return GetNamesAsync(entityIds, null, cancellationToken);
+        return GetNamesAsync(entityIds, (IScanSession?)null, cancellationToken);
     }
 
     public Task<IReadOnlyDictionary<long, string>> GetNamesAsync(
         IReadOnlyCollection<long> entityIds,
-        ScanDatabaseSession? session,
+        IScanSession? session,
         CancellationToken cancellationToken = default)
     {
         var names = new Dictionary<long, string>();
@@ -31,7 +33,7 @@ public sealed class EsiEntityNameCache : IEsiEntityNameCache
             return Task.FromResult<IReadOnlyDictionary<long, string>>(names);
 
         using var ownedConnection = session is null ? _database.OpenConnection() : null;
-        var connection = session?.Connection ?? ownedConnection!;
+        var connection = ((ScanDatabaseSession?)session)?.Connection ?? ownedConnection!;
 
         foreach (var chunk in entityIds.Distinct().Chunk(500))
         {

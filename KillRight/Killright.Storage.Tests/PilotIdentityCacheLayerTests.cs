@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using Killright.Core.Identity;
 using Killright.Core.Models;
 using Killright.Shared;
 using Killright.Storage.Database;

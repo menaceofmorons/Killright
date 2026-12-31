@@ -1,5 +1,8 @@
 using System.Net;
 using System.Text;
+using Killright.Core.RateLimiting;
+using Killright.Core.Esi;
+using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Integration.Esi;
 using Killright.Integration.zKill;
@@ -12,8 +15,6 @@ using Killright.Storage.Identity;
 using Killright.Storage.Scan;
 using Killright.Storage.Sde;
 using Killright.Storage.zKill;
-using Killright.UI.ClipboardMonitoring;
-using Killright.UI.Scan;
 using Killright.UI.UiState;
 using Xunit;
 
@@ -348,7 +349,7 @@ public sealed class ScanPipelineIntegrationTests
         }
     }
 
-    private sealed class CountingLimiter : Killright.Integration.RateLimiting.IRequestStartLimiter
+    private sealed class CountingLimiter : IRequestStartLimiter
     {
         public int Calls { get; private set; }
 

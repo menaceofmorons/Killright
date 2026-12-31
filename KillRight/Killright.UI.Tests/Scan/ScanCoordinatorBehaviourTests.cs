@@ -1,4 +1,3 @@
-using Killright.Core.Tests.Engine;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -17,11 +16,15 @@ using Killright.Storage.Killmails;
 using Killright.Storage.Sde;
 using Killright.Storage.zKill;
 using Killright.Core.Engine;
-using Killright.UI.Scan;
 using Killright.UI.Tests.Analysis;
 using Killright.UI.UiState;
-using Killright.UI.ViewModels;
 using Microsoft.Data.Sqlite;
+using Killright.Storage.Scan;
+using Killright.Core.RateLimiting;
+using Killright.Core.Identity;
+using Killright.Core.Esi;
+using Killright.Core.Scan;
+using Killright.Core.Tests.Engine;
 using Xunit;
 
 namespace Killright.UI.Tests.Scan;
@@ -322,7 +325,7 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
                 limiter),
             RequestLimiter = limiter,
             IdentityResolver = new PilotIdentityResolver(esi, new PilotIdentityCache(_database), new EsiEntityNameCache(_database), 8),
-            Database = _database,
+            Store = new ScanStore(_database),
             StatisticsCache = new zKillStatisticsCache(_database),
             ActivityCache = new zKillActivityCache(_database),
             EngineClient = new RustRecentStyleClient(new FakeRuntime(this), new FakeEngineInputReader()),
@@ -334,10 +337,10 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
         };
     }
 
-    private async Task ApplyRows(List<PilotReportRow> rows, ScanContext context, ScanTimings? timings)
+    private async Task ApplyRows(IReadOnlyList<ScanPilotResult> results, ScanContext context, ScanTimings? timings)
     {
         if (context.IsCurrent())
-            _gridUpdates.Add(rows.Select(row => row.CharacterId!.Value).ToList());
+            _gridUpdates.Add(results.Select(result => result.Pilot.CharacterId!.Value).ToList());
 
         await Reach("grid");
     }

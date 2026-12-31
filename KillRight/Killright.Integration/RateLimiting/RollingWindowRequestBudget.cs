@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Killright.Core.RateLimiting;
 
 namespace Killright.Integration.RateLimiting;
 
