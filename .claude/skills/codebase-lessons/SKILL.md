@@ -54,3 +54,4 @@ metadata:
 - NTFS updates a subfolder's write time in its parent's listing late, so a "folder unchanged" test compares file times only (WS-2.1)
 - The scan itself is `ScanPipeline`; `ScanCoordinator` only schedules and cancels, so its tests alone do not cover scan order (WS-2.2)
 - `ScanTimings`' clock delegate runs as each timing row is recorded, so a test can cancel a scan exactly on a stage boundary (WS-2.2)
+- `Killright.Storage` and `Killright.Integration` reference `Killright.Core`, never the reverse; a type Core needs from them moves to Core or Shared (WS-2.2)
