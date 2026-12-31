@@ -105,22 +105,22 @@ public sealed class GridFilterState
         if (!IsActive)
             return true;
 
+        var keptEvery = true;
+
         if (_pilotFilterPilot is { CharacterId: { } pilotId })
         {
             var newPilot = rows.FirstOrDefault(row => row.CharacterId == pilotId);
+            _pilotVisibleRows = null;
+            _pilotFilterPilot = null;
 
             if (newPilot is null)
-            {
-                Clear();
-                return false;
-            }
-
-            _pilotVisibleRows = null;
-            ApplyPilotFilter(newPilot, rows, isNpcCorporation);
+                keptEvery = false;
+            else
+                ApplyPilotFilter(newPilot, rows, isNpcCorporation);
         }
 
         if (rows.Any(IsVisible))
-            return true;
+            return keptEvery;
 
         Clear();
         return false;

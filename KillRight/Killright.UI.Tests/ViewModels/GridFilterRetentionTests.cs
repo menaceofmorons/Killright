@@ -77,11 +77,29 @@ public sealed class GridFilterRetentionTests
     }
 
     [Fact]
-    public void PilotFilter_WhosePilotIsAbsentClearsEveryFilter()
+    public void PilotFilter_WhosePilotIsAbsentClearsOnlyThePilotFilter()
     {
         var oldPilot = Row(1, corp: 10);
         var state = new GridFilterState();
         state.Add(oldPilot, GridFilterField.Corporation, GridFilterMode.Ignore);
+        state.ApplyPilotFilter(oldPilot, new[] { oldPilot }, _ => false);
+        var scan = new[] { Row(2, corp: 10), Row(3, corp: 30) };
+
+        Assert.False(state.RetainForNewScan(scan, _ => false));
+
+        Assert.False(state.IsPilotFilterActive);
+        Assert.Null(state.PilotFilterPilot);
+        Assert.Equal(new long[] { 3 }, Visible(state, scan));
+        Assert.Equal(string.Empty, state.HeaderPrefix(Killright.UI.UiState.ColumnIds.Pilot));
+        Assert.Equal("(I) ", state.HeaderPrefix(Killright.UI.UiState.ColumnIds.Corporation));
+    }
+
+    [Fact]
+    public void PilotFilter_WhosePilotIsAbsentClearsEveryFilterWhenTheKeptOnesLeaveNoRow()
+    {
+        var oldPilot = Row(1, corp: 10);
+        var state = new GridFilterState();
+        state.Add(oldPilot, GridFilterField.Corporation, GridFilterMode.FilterTo);
         state.ApplyPilotFilter(oldPilot, new[] { oldPilot }, _ => false);
         var scan = new[] { Row(2, corp: 20), Row(3, corp: 30) };
 
@@ -89,6 +107,7 @@ public sealed class GridFilterRetentionTests
 
         Assert.False(state.IsActive);
         Assert.Equal(new long[] { 2, 3 }, Visible(state, scan));
+        Assert.Equal(string.Empty, state.HeaderPrefix(Killright.UI.UiState.ColumnIds.Corporation));
     }
 
     [Fact]
