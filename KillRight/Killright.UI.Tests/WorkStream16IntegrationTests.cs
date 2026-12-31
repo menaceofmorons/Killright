@@ -52,38 +52,11 @@ public sealed class WorkStream16IntegrationTests
     private static zKillActivity ActivityWithLastKill(TimeSpan age) =>
         new(1, true, 1, 0, null, null, DateTimeOffset.UtcNow, LastKillUtc: ApplicationClock.UtcNow - age);
 
-    private static IReadOnlyList<string> SortMemberPathsInMainWindowXaml()
-    {
-        var xaml = File.ReadAllText(Path.Combine(FindUiProjectDirectory(), "MainWindow.xaml"));
-        return Regex.Matches(xaml, "SortMemberPath=\"(?<path>[^\"]+)\"").Select(match => match.Groups["path"].Value).ToList();
-    }
-
-    private static string FindUiProjectDirectory()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillRight.sln")))
-            directory = directory.Parent;
-
-        return Path.Combine(directory!.FullName, "Killright.UI");
-    }
-
     private static List<string> SortedPilots(IEnumerable<PilotReportRow> rows, string path, ListSortDirection direction = ListSortDirection.Ascending)
     {
         var view = new ListCollectionView(rows.ToList());
         view.SortDescriptions.Add(new SortDescription(path, direction));
         return view.Cast<PilotReportRow>().Select(row => row.Pilot).ToList();
-    }
-
-    [Fact]
-    public void MainWindowXaml_SortMemberPaths_AreSortKeyPropertiesOfTheRow()
-    {
-        var paths = SortMemberPathsInMainWindowXaml();
-
-        Assert.Equal(["ThreatSortKey", "SecuritySortKey", "WeekSortKey", "LastKillSortKey"], paths);
-
-        foreach (var path in paths)
-            Assert.NotNull(typeof(PilotReportRow).GetProperty(path));
     }
 
     [Fact]

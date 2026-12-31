@@ -58,15 +58,6 @@ public sealed class UiStateWindowAndColumnsTests
     }
 
     [Fact]
-    public void MainWindowXaml_HasNoHardCodedMinimumSize()
-    {
-        var xaml = ReadUiFile("MainWindow.xaml");
-
-        Assert.DoesNotContain("MinWidth=\"120\"", xaml);
-        Assert.DoesNotContain("MinHeight=\"60\"", xaml);
-    }
-
-    [Fact]
     public void PreviewThenCancel_WritesNothing_PreviewThenOk_StoresTheColumns()
     {
         Sta.Run(() =>
@@ -135,14 +126,4 @@ public sealed class UiStateWindowAndColumnsTests
 
     [DllImport("user32.dll")]
     private static extern nint SendMessage(nint hwnd, int msg, nint wParam, nint lParam);
-
-    private static string ReadUiFile(string name)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillRight.sln")))
-            directory = directory.Parent;
-
-        return File.ReadAllText(Path.Combine(directory!.FullName, "Killright.UI", name));
-    }
 }

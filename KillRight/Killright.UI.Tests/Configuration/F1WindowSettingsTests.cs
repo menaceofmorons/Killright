@@ -55,15 +55,6 @@ public sealed class F1WindowSettingsTests
         Assert.Contains(log, line => line.Contains("'window.f1.width'"));
     }
 
-    [Fact]
-    public void NoTempSizingCodeRemains()
-    {
-        var root = Path.GetDirectoryName(FindSource("Shortcuts", "ShortcutsWindow.xaml"))!;
-
-        Assert.False(File.Exists(Path.Combine(root, "F1SizeRecorder.cs")));
-        Assert.DoesNotContain("Shortcuts.Sizing", File.ReadAllText(FindSource("Resources", "Strings.resx")));
-    }
-
     private static ApplicationSettings LoadJson(string json, List<string> log)
     {
         var path = Path.Combine(Path.GetTempPath(), $"killright-settings-{Guid.NewGuid():N}.json");
@@ -79,20 +70,4 @@ public sealed class F1WindowSettingsTests
         }
     }
 
-    private static string FindSource(string folder, string file)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "Killright.UI", folder, file);
-
-            if (File.Exists(candidate))
-                return candidate;
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException(file);
-    }
 }

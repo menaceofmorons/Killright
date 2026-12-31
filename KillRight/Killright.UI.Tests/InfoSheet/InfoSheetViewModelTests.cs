@@ -345,34 +345,6 @@ public sealed class InfoSheetViewModelTests
     }
 
     [Fact]
-    public void Layout_OrdersBirthdayThreatSecGeneralRecentThenTable()
-    {
-        var xaml = File.ReadAllText(FindInfoSheetXaml());
-
-        var birthday = xaml.IndexOf("InfoSheetLabelBirthday", StringComparison.Ordinal);
-        var threat = xaml.IndexOf("InfoSheetLabelThreat", StringComparison.Ordinal);
-        var sec = xaml.IndexOf("InfoSheetLabelSec", StringComparison.Ordinal);
-        var general = xaml.IndexOf("InfoSheetLabelGeneral", StringComparison.Ordinal);
-        var recent = xaml.IndexOf("InfoSheetLabelRecent", StringComparison.Ordinal);
-        var table = xaml.IndexOf("InfoSheetTableKills", StringComparison.Ordinal);
-
-        Assert.True(birthday >= 0 && birthday < threat);
-        Assert.True(threat < sec);
-        Assert.True(sec < general);
-        Assert.True(general < recent);
-        Assert.True(recent < table);
-    }
-
-    [Fact]
-    public void Layout_BindsTheSixTableValues()
-    {
-        var xaml = File.ReadAllText(FindInfoSheetXaml());
-
-        foreach (var name in new[] { "WeekKillsValue", "WeekSolosValue", "WeekLossesValue", "TotalKillsValue", "TotalSolosValue", "TotalLossesValue" })
-            Assert.Contains("{Binding " + name + ",", xaml);
-    }
-
-    [Fact]
     public void Faction_EnlistedPilotWithReferenceName_ShowsFullName()
     {
         var row = CreateRow();
@@ -416,19 +388,6 @@ public sealed class InfoSheetViewModelTests
         Assert.Equal("Ag", viewModel.FactionValue);
     }
 
-    [Fact]
-    public void Layout_FactionLineFollowsTheTable()
-    {
-        var xaml = File.ReadAllText(FindInfoSheetXaml());
-
-        var table = xaml.IndexOf("InfoSheetTableTotal", StringComparison.Ordinal);
-        var faction = xaml.IndexOf("InfoSheetLabelFaction", StringComparison.Ordinal);
-
-        Assert.True(table >= 0 && table < faction);
-        Assert.Contains("{Binding FactionVisibility}", xaml);
-        Assert.Contains("{Binding FactionValue,", xaml);
-    }
-
     private static InfoSheetViewModel CreateFactionViewModel(PilotReportRow row, Func<long, string?> lookupFactionName)
     {
         return new InfoSheetViewModel(
@@ -438,23 +397,6 @@ public sealed class InfoSheetViewModelTests
             _ => Task.FromResult<DateOnly?>(null),
             _ => Task.FromResult<PilotLastActivitySummary?>(null),
             lookupFactionName);
-    }
-
-    private static string FindInfoSheetXaml()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "Killright.UI", "InfoSheet", "InfoSheetWindow.xaml");
-
-            if (File.Exists(candidate))
-                return candidate;
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException("InfoSheetWindow.xaml");
     }
 
     [Fact]

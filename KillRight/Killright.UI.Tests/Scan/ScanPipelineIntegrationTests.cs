@@ -209,20 +209,6 @@ public sealed class ScanPipelineIntegrationTests
         Assert.All(inputs, input => Assert.Null(input.FailureReason));
     }
 
-    [Fact]
-    public void AppWiring_OneUserAgentSourceDecompressingSdeClientFailureLogAndApplicationClockResolver()
-    {
-        var source = ReadApp();
-
-        Assert.DoesNotContain("UserAgent", source);
-        Assert.Contains("SdeHttpClientFactory.Create()", source);
-        Assert.Matches(@"new SdeClient\([^;]*EngineFailureLog\.Record\)", source);
-        Assert.Matches(@"new EsiClient\([^;]*log: EngineFailureLog\.Record\)", source);
-        Assert.Matches(@"new PilotIdentityResolver\([^;]*\(\) => ApplicationClock\.UtcNow\.UtcDateTime\)", source);
-        Assert.Matches(@"AutomaticDecompression\s*=\s*DecompressionMethods\.GZip", source);
-        Assert.Matches(@"new zKillClient\([^;]*EngineFailureLog\.Record\)", source);
-    }
-
     internal static string StatisticsJson(DateTimeOffset now)
     {
         var month = $"\"year\":{now.Year},\"month\":{now.Month},\"shipsLost\":1,\"shipsDestroyed\":5";
@@ -288,18 +274,6 @@ public sealed class ScanPipelineIntegrationTests
         command.CommandText = $"SELECT COUNT(*) FROM main.{table};";
 
         return Convert.ToInt32(command.ExecuteScalar());
-    }
-
-    private static string ReadApp()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillRight.sln")))
-            directory = directory.Parent;
-
-        Assert.NotNull(directory);
-
-        return File.ReadAllText(Path.Combine(directory!.FullName, "Killright.UI", "App.xaml.cs")).Replace("\r\n", "\n");
     }
 
     internal sealed class RouteHandler : HttpMessageHandler

@@ -136,23 +136,25 @@ public sealed class F1HelpContentTests
     }
 
     [Fact]
-    public void F1ContentSource_HoldsNoTextLiteralsOutsideTheResourceSet()
+    public void Content_EveryStringIsResourceSetText()
     {
-        var source = File.ReadAllText(FindUiFile("Shortcuts", "F1HelpContent.cs"));
-        var literals = Regex.Matches(source, "\"[^\"]*\"").Select(match => match.Value);
+        var content = Create(version: "1.2.3");
+        var values = new System.Resources.ResourceManager("Killright.UI.Resources.Strings", typeof(App).Assembly)
+            .GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: true)!
+            .Cast<System.Collections.DictionaryEntry>()
+            .Select(entry => (string)entry.Value!)
+            .ToArray();
+        var shown = typeof(F1HelpContent).GetProperties()
+            .Where(property => property.PropertyType == typeof(string))
+            .Select(property => (string)property.GetValue(content)!)
+            .Concat(content.ShortcutGroups.Select(group => group.Title))
+            .Concat(content.ShortcutGroups.SelectMany(group => group.Entries).SelectMany(entry => new[] { entry.Key, entry.Action }));
 
-        Assert.Empty(literals);
+        Assert.All(shown, text => Assert.Contains(values, value => IsFormattedFrom(text, value)));
     }
 
-    private static string FindUiFile(params string[] relativeParts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "KillRight.sln")))
-            directory = directory.Parent;
-
-        Assert.NotNull(directory);
-
-        return Path.Combine(new[] { directory!.FullName, "Killright.UI" }.Concat(relativeParts).ToArray());
-    }
+    private static bool IsFormattedFrom(string text, string resource) =>
+        text == resource
+        || (Regex.Replace(resource, @"\{[^}]*\}", string.Empty).Trim().Length > 0
+            && Regex.IsMatch(text, "^" + Regex.Replace(Regex.Escape(resource), @"\\\{\d[^}]*}", ".*") + "$", RegexOptions.Singleline));
 }

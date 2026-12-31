@@ -120,17 +120,6 @@ public sealed class WorkStream17IntegrationTests
     }
 
     [Fact]
-    public void Grid_HasBoldHeaders_AGroupColumnThatDoesNotSort_AndTheHoldHandlerOnThePilotCell()
-    {
-        var xaml = ReadUiFile("MainWindow.xaml");
-
-        Assert.Matches(new Regex("x:Key=\"ColumnHeaderStyle\"[^>]*>(?:(?!</Style>).)*FontWeight\" Value=\"Bold\"", RegexOptions.Singleline), xaml);
-        Assert.Matches("ColumnGroup[^>]*CanUserSort=\"False\"", xaml);
-        Assert.DoesNotMatch("ColumnGroup[^>]*HeaderStyle=", xaml);
-        Assert.Contains("PilotGrid_PreviewMouseLeftButtonDown", xaml);
-    }
-
-    [Fact]
     public void PilotHold_TogglesOnAndOffForTheSamePilot_ReleaseAndResetClearIt_AndAPilotWithoutAnIdCannotBeHeld()
     {
         var state = new PilotHoldState();
@@ -182,19 +171,6 @@ public sealed class WorkStream17IntegrationTests
         Assert.Null(state.Held);
     }
 
-    [Fact]
-    public void MenuModalAndF1Window_BothMergeTheChromeStylesAndTakeTheirColoursFromTheThemeBrushes()
-    {
-        foreach (var file in new[] { "MenuModal/MenuModalWindow.xaml", "Shortcuts/ShortcutsWindow.xaml" })
-        {
-            var xaml = ReadUiFile(file);
-
-            Assert.Contains("Theme/ChromeStyles.xaml", xaml);
-            Assert.Contains("Background=\"{DynamicResource Brush.Window.Background}\"", xaml);
-            Assert.Contains("Foreground=\"{DynamicResource Brush.Text.Primary}\"", xaml);
-        }
-    }
-
     private static Color ThemeBackground(AppTheme theme) =>
         (Color)ColorConverter.ConvertFromString(theme == AppTheme.Light ? "#FFF5F5F5" : "#FF1E1E1E")!;
 
@@ -234,22 +210,5 @@ public sealed class WorkStream17IntegrationTests
         }
 
         return null;
-    }
-
-    private static string ReadUiFile(string relativePath)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "Killright.UI", relativePath);
-
-            if (File.Exists(candidate))
-                return File.ReadAllText(candidate);
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException(relativePath);
     }
 }

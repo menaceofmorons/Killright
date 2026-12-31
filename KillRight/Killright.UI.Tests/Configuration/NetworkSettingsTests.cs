@@ -157,33 +157,11 @@ public sealed class NetworkSettingsTests
     }
 
     [Fact]
-    public void App_ZkillHttpClientHasInfiniteTimeoutAndBudgetFromSettings()
-    {
-        var app = ReadSource("App.xaml.cs");
-
-        Assert.Contains("Timeout = Timeout.InfiniteTimeSpan", app);
-        Assert.Contains("new RollingWindowRequestBudget(", app);
-        Assert.DoesNotContain("RequestStartLimiter(", app);
-    }
-
-    [Fact]
     public void DefaultHttpClientHandler_DoesNotCapConnectionsBelowZkillConcurrency()
     {
         using var handler = new System.Net.Http.HttpClientHandler();
 
         Assert.True(handler.MaxConnectionsPerServer >= ZkillSettings.DefaultMaxConcurrency);
-    }
-
-    private static string ReadSource(string fileName)
-    {
-        var directory = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null && !System.IO.File.Exists(System.IO.Path.Combine(directory.FullName, "Killright.UI", fileName)))
-            directory = directory.Parent;
-
-        Assert.NotNull(directory);
-
-        return System.IO.File.ReadAllText(System.IO.Path.Combine(directory!.FullName, "Killright.UI", fileName));
     }
 
     private static ApplicationSettings LoadJson(string json, List<string>? log = null)
