@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Killright.Core.Style;
 using Killright.Storage.Database;
 
 namespace Killright.UI.Configuration;
@@ -127,7 +128,9 @@ public static class ApplicationSettingsLoader
             Sde = settings.Sde,
             Threat = settings.Threat,
             GroupDetection = settings.GroupDetection,
-            Style = settings.Style,
+            Style = settings.Style.Normalized(log),
+            RecentRefresh = (settings.RecentRefresh ?? new RecentRefreshSettings()).Normalized(log),
+            Purge = (settings.Purge ?? new PurgeSettings()).Normalized(log),
             Timing = settings.Timing,
             Network = (settings.Network ?? new NetworkSettings()).Normalized(log),
             Database = (settings.Database ?? new DatabaseSettings()).Normalized(log),
@@ -166,6 +169,13 @@ public static class ApplicationSettingsLoader
     private static readonly (string Path, string DefaultText)[] DefaultedSettings =
     {
         ("qualificationFleetThreshold", DefaultQualificationFleetThreshold.ToString()),
+        ("style.generalVictimKillLossRatio", GeneralStyleDefaults.VictimKillLossRatio.ToString()),
+        ("style.generalVictimSoloLossRatio", GeneralStyleDefaults.VictimSoloLossRatio.ToString()),
+        ("style.generalSoloRatioPercent", GeneralStyleDefaults.SoloRatioPercent.ToString()),
+        ("style.soloBeginnerSoloKills", GeneralStyleDefaults.SoloBeginnerSoloKills.ToString()),
+        ("style.gangBeginnerShipKills", GeneralStyleDefaults.GangBeginnerShipKills.ToString()),
+        ("recentRefresh.skipWindowHours", RecentRefreshSettings.DefaultSkipWindowHours.ToString()),
+        ("purge.minimumIntervalHours", PurgeSettings.DefaultMinimumIntervalHours.ToString()),
         ("network.esiMaxConcurrency", NetworkSettings.DefaultEsiMaxConcurrency.ToString()),
         ("network.zkill.requestBudget", ZkillSettings.DefaultRequestBudget.ToString()),
         ("network.zkill.budgetWindowSeconds", ZkillSettings.DefaultBudgetWindowSeconds.ToString()),

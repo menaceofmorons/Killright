@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Killright.Core.Style;
 using Killright.Shared.Killmails;
 using Killright.Storage.Database;
 
@@ -26,6 +28,10 @@ public sealed class ApplicationSettings
     public GroupDetectionSettings GroupDetection { get; init; } = new();
 
     public StyleSettings Style { get; init; } = new();
+
+    public RecentRefreshSettings RecentRefresh { get; init; } = new();
+
+    public PurgeSettings Purge { get; init; } = new();
 
     public TimingSettings Timing { get; init; } = new();
 
@@ -278,6 +284,86 @@ public sealed class StyleSettings
     public double PodderMinimumSharePercent { get; init; } = 35;
 
     public int PodderMinimumKillCount { get; init; } = 5;
+
+    public double GeneralVictimKillLossRatio { get; init; } = GeneralStyleDefaults.VictimKillLossRatio;
+
+    public double GeneralVictimSoloLossRatio { get; init; } = GeneralStyleDefaults.VictimSoloLossRatio;
+
+    public double GeneralSoloRatioPercent { get; init; } = GeneralStyleDefaults.SoloRatioPercent;
+
+    public int SoloBeginnerSoloKills { get; init; } = GeneralStyleDefaults.SoloBeginnerSoloKills;
+
+    public int GangBeginnerShipKills { get; init; } = GeneralStyleDefaults.GangBeginnerShipKills;
+
+    public void ConfigureGeneralStyle()
+    {
+        GeneralStyleClassifier.Configure(
+            BlobMinimumAverageAttackers,
+            FleetMinimumAverageAttackers,
+            PodderMinimumSharePercent,
+            PodderMinimumKillCount,
+            GeneralVictimKillLossRatio,
+            GeneralVictimSoloLossRatio,
+            GeneralSoloRatioPercent,
+            SoloBeginnerSoloKills,
+            GangBeginnerShipKills);
+    }
+
+    internal StyleSettings Normalized(Action<string> log)
+    {
+        return new StyleSettings
+        {
+            BlobMinimumAverageAttackers = BlobMinimumAverageAttackers,
+            FleetMinimumAverageAttackers = FleetMinimumAverageAttackers,
+            PodderMinimumSharePercent = PodderMinimumSharePercent,
+            PodderMinimumKillCount = PodderMinimumKillCount,
+            GeneralVictimKillLossRatio = SettingsAdjustment.Limit("style.generalVictimKillLossRatio", GeneralVictimKillLossRatio, 0, null, log),
+            GeneralVictimSoloLossRatio = SettingsAdjustment.Limit("style.generalVictimSoloLossRatio", GeneralVictimSoloLossRatio, 0, null, log),
+            GeneralSoloRatioPercent = SettingsAdjustment.Limit("style.generalSoloRatioPercent", GeneralSoloRatioPercent, 0, 100, log),
+            SoloBeginnerSoloKills = SettingsAdjustment.Limit("style.soloBeginnerSoloKills", SoloBeginnerSoloKills, 1, null, log),
+            GangBeginnerShipKills = SettingsAdjustment.Limit("style.gangBeginnerShipKills", GangBeginnerShipKills, 1, null, log)
+        };
+    }
+}
+
+public sealed record RecentRefreshSettings
+{
+    public const int DefaultSkipWindowHours = 1;
+
+    public const int MaximumSkipWindowHours = 168;
+
+    public int SkipWindowHours { get; init; } = DefaultSkipWindowHours;
+
+    [JsonIgnore]
+    public TimeSpan SkipWindow => TimeSpan.FromHours(SkipWindowHours);
+
+    internal RecentRefreshSettings Normalized(Action<string> log)
+    {
+        return new RecentRefreshSettings
+        {
+            SkipWindowHours = SettingsAdjustment.Limit("recentRefresh.skipWindowHours", SkipWindowHours, 1, MaximumSkipWindowHours, log)
+        };
+    }
+}
+
+public sealed record PurgeSettings
+{
+    public const int DefaultMinimumIntervalHours = 4;
+
+    public const int MaximumMinimumIntervalHours = 168;
+
+    public int MinimumIntervalHours { get; init; } = DefaultMinimumIntervalHours;
+
+    [JsonIgnore]
+    public TimeSpan MinimumInterval => TimeSpan.FromHours(MinimumIntervalHours);
+
+    internal PurgeSettings Normalized(Action<string> log)
+    {
+        return new PurgeSettings
+        {
+            MinimumIntervalHours = SettingsAdjustment.Limit("purge.minimumIntervalHours", MinimumIntervalHours, 1, MaximumMinimumIntervalHours, log)
+        };
+    }
 }
 
 public sealed class ThreatSettings

@@ -50,7 +50,18 @@
     "fleetMinimumAverageAttackers": 11,
     "podderMinimumSharePercent": 35,
     "podderMinimumKillCount": 5,
-    "recentSoloSharePercent": 60
+    "recentSoloSharePercent": 60,
+    "generalVictimKillLossRatio": 0.2,
+    "generalVictimSoloLossRatio": 0.7,
+    "generalSoloRatioPercent": 60,
+    "soloBeginnerSoloKills": 25,
+    "gangBeginnerShipKills": 50
+  },
+  "recentRefresh": {
+    "skipWindowHours": 1
+  },
+  "purge": {
+    "minimumIntervalHours": 4
   },
   "threat": {
     "version": "2.0",

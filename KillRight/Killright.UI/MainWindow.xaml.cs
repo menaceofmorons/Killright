@@ -1386,6 +1386,7 @@ public partial class MainWindow : Window
                 statisticsFetchedThisScan,
                 writes,
                 ApplicationClock.UtcNow,
+                App.Settings.RecentRefresh.SkipWindow,
                 timings,
                 cancellationToken);
         }

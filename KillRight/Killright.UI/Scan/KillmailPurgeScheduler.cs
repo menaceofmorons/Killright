@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Killright.Storage.Killmails;
+using Killright.UI.Configuration;
 
 namespace Killright.UI.Scan;
 
@@ -7,7 +8,6 @@ public sealed class KillmailPurgeScheduler
 {
     public const string StartupTag = "startup";
     public const string PostScanTag = "post_scan";
-    public static readonly TimeSpan PostScanInterval = TimeSpan.FromHours(4);
 
     private readonly IRecentKillmailCache _cache;
     private readonly Func<DateTimeOffset> _utcNow;
@@ -15,6 +15,7 @@ public sealed class KillmailPurgeScheduler
     private readonly Action<string, double>? _recordPass;
     private readonly Action? _passStarted;
     private readonly Action? _passFinished;
+    private readonly TimeSpan _postScanInterval;
     private readonly object _gate = new();
     private int _runningScans;
     private bool _passRunning;
@@ -27,7 +28,8 @@ public sealed class KillmailPurgeScheduler
         Action<string>? logFailure = null,
         Action<string, double>? recordPass = null,
         Action? passStarted = null,
-        Action? passFinished = null)
+        Action? passFinished = null,
+        TimeSpan? postScanInterval = null)
     {
         _cache = cache;
         _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
@@ -35,6 +37,7 @@ public sealed class KillmailPurgeScheduler
         _recordPass = recordPass;
         _passStarted = passStarted;
         _passFinished = passFinished;
+        _postScanInterval = postScanInterval ?? new PurgeSettings().MinimumInterval;
     }
 
     public bool WaitForIdle(TimeSpan timeout)
@@ -75,7 +78,7 @@ public sealed class KillmailPurgeScheduler
             if (_runningScans > 0 || _passRunning)
                 return false;
 
-            if (requireInterval && _lastPassUtc is { } lastPassUtc && _utcNow() - lastPassUtc <= PostScanInterval)
+            if (requireInterval && _lastPassUtc is { } lastPassUtc && _utcNow() - lastPassUtc <= _postScanInterval)
                 return false;
 
             _passRunning = true;

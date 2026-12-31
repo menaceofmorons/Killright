@@ -54,7 +54,7 @@ public sealed class ScanPipelineIntegrationTests
         var requestsBefore = handler.Requests.Count;
         var second = new ScanWriteBatch();
         var outcome = await RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, cached[Lukas], false, second, now, null, CancellationToken.None);
+            client, Lukas, 0, null, cached[Lukas], false, second, now, TimeSpan.FromHours(1), null, CancellationToken.None);
 
         Assert.Equal(requestsBefore, handler.Requests.Count);
         Assert.False(outcome.Failed);
@@ -76,7 +76,7 @@ public sealed class ScanPipelineIntegrationTests
         var writes = new ScanWriteBatch();
 
         var outcome = await RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, cached[Lukas], false, writes, now, null, CancellationToken.None);
+            client, Lukas, 0, null, cached[Lukas], false, writes, now, TimeSpan.FromHours(1), null, CancellationToken.None);
 
         using (var session = database.OpenScanSession())
             ScanWriter.Commit(session, writes, 11, now);
@@ -104,7 +104,7 @@ public sealed class ScanPipelineIntegrationTests
         var writes = new ScanWriteBatch();
 
         var outcome = await RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, null, CancellationToken.None);
+            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, TimeSpan.FromHours(1), null, CancellationToken.None);
 
         using (var session = database.OpenScanSession())
             ScanWriter.Commit(session, writes, 11, now);
@@ -129,7 +129,7 @@ public sealed class ScanPipelineIntegrationTests
         var writes = new ScanWriteBatch();
 
         var outcome = await RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, null, CancellationToken.None);
+            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, TimeSpan.FromHours(1), null, CancellationToken.None);
 
         using (var session = database.OpenScanSession())
             ScanWriter.Commit(session, writes, 11, now);
@@ -151,7 +151,7 @@ public sealed class ScanPipelineIntegrationTests
         cancellation.CancelAfter(TimeSpan.FromMilliseconds(100));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, null, cancellation.Token));
+            client, Lukas, 0, null, StatisticsWithCurrentMonth(now), true, writes, now, TimeSpan.FromHours(1), null, cancellation.Token));
 
         Assert.True(cancellation.IsCancellationRequested);
         Assert.True(writes.IsEmpty);
@@ -190,7 +190,7 @@ public sealed class ScanPipelineIntegrationTests
             writes.AddStatistics(new PendingStatistics(characterId, statistics.Statistics!, "gang", false, now));
 
             var outcome = await RecentKillmailRefresher.RefreshAsync(
-                client, characterId, 0, null, statistics.Statistics, true, writes, now, null, CancellationToken.None);
+                client, characterId, 0, null, statistics.Statistics, true, writes, now, TimeSpan.FromHours(1), null, CancellationToken.None);
             Assert.False(outcome.Failed);
         }
 

@@ -79,7 +79,7 @@ public sealed class SecurityVerificationTests
             var statistics = await zkill.GetStatisticsAsync(Lukas);
             var writes = new ScanWriteBatch();
             writes.AddStatistics(new PendingStatistics(Lukas, statistics.Statistics!, "gang", false, now));
-            var recent = await RecentKillmailRefresher.RefreshAsync(zkill, Lukas, 0, null, statistics.Statistics, true, writes, now, null, CancellationToken.None);
+            var recent = await RecentKillmailRefresher.RefreshAsync(zkill, Lukas, 0, null, statistics.Statistics, true, writes, now, TimeSpan.FromHours(1), null, CancellationToken.None);
             var last = await zkill.GetLastKillmailAsync(Lukas);
 
             using (var session = database.OpenScanSession())

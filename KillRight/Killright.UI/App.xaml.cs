@@ -19,7 +19,6 @@ using Killright.Storage.Identity;
 using Killright.Storage.Killmails;
 using Killright.Storage.Sde;
 using Killright.Storage.zKill;
-using Killright.Core.Style;
 using Killright.UI.Analysis;
 using Killright.UI.Configuration;
 using Killright.UI.Diagnostics;
@@ -121,11 +120,7 @@ public partial class App : Application
 
         EngineRuntime = engineRuntime;
 
-        GeneralStyleClassifier.Configure(
-            Settings.Style.BlobMinimumAverageAttackers,
-            Settings.Style.FleetMinimumAverageAttackers,
-            Settings.Style.PodderMinimumSharePercent,
-            Settings.Style.PodderMinimumKillCount);
+        Settings.Style.ConfigureGeneralStyle();
 
         UiState = new UiStateStore();
 
@@ -341,7 +336,8 @@ public partial class App : Application
                 logFailure: EngineFailureLog.Record,
                 recordPass: RecordPurgePassTiming,
                 passStarted: IdleCheckpointScheduler.ActivityStarted,
-                passFinished: () => _ = IdleCheckpointScheduler.ActivityFinished());
+                passFinished: () => _ = IdleCheckpointScheduler.ActivityFinished(),
+                postScanInterval: Settings.Purge.MinimumInterval);
 
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;

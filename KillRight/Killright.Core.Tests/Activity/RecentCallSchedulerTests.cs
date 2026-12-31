@@ -60,7 +60,7 @@ public sealed class RecentCallSchedulerTests
     [Fact]
     public void ShouldSkipForInterval_NoLastCall_ReturnsFalse()
     {
-        Assert.False(RecentCallScheduler.ShouldSkipForInterval(null, Now));
+        Assert.False(RecentCallScheduler.ShouldSkipForInterval(null, Now, TimeSpan.FromHours(1)));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class RecentCallSchedulerTests
     {
         var lastCall = Now.AddMinutes(-30);
 
-        Assert.True(RecentCallScheduler.ShouldSkipForInterval(lastCall, Now));
+        Assert.True(RecentCallScheduler.ShouldSkipForInterval(lastCall, Now, TimeSpan.FromHours(1)));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class RecentCallSchedulerTests
     {
         var lastCall = Now.AddMinutes(-61);
 
-        Assert.False(RecentCallScheduler.ShouldSkipForInterval(lastCall, Now));
+        Assert.False(RecentCallScheduler.ShouldSkipForInterval(lastCall, Now, TimeSpan.FromHours(1)));
     }
 
     [Fact]
