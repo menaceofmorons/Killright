@@ -19,6 +19,7 @@ public static class RecentKillmailRefresher
         bool statisticsFetchedThisScan,
         ScanWriteBatch writes,
         DateTimeOffset now,
+        TimeSpan skipWindow,
         ScanTimings? timings,
         CancellationToken cancellationToken)
     {
@@ -26,7 +27,7 @@ public static class RecentKillmailRefresher
         {
             var lastSuccessfulCallUtc = storedActivity?.LastSuccessfulRecentCallUtc;
 
-            if (RecentCallScheduler.ShouldSkipForInterval(lastSuccessfulCallUtc, now))
+            if (RecentCallScheduler.ShouldSkipForInterval(lastSuccessfulCallUtc, now, skipWindow))
                 return new RecentRefreshOutcome(null, false, null);
 
             if (statistics?.NoHistory ?? false)

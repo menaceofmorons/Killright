@@ -88,7 +88,7 @@ public sealed class RecentKillmailRefresherTests
         using var source = new CancellationTokenSource();
 
         await RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, new zKillStatistics(), false, new ScanWriteBatch(), Now, null, source.Token);
+            client, Lukas, 0, null, new zKillStatistics(), false, new ScanWriteBatch(), Now, TimeSpan.FromHours(1), null, source.Token);
 
         Assert.Equal(source.Token, client.Token);
     }
@@ -101,13 +101,13 @@ public sealed class RecentKillmailRefresherTests
         await source.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, new zKillStatistics(), false, new ScanWriteBatch(), Now, null, source.Token));
+            client, Lukas, 0, null, new zKillStatistics(), false, new ScanWriteBatch(), Now, TimeSpan.FromHours(1), null, source.Token));
     }
 
     private static Task<RecentRefreshOutcome> Refresh(FakeClient client, zKillStatistics? statistics, ScanWriteBatch writes)
     {
         return RecentKillmailRefresher.RefreshAsync(
-            client, Lukas, 0, null, statistics, false, writes, Now, null, CancellationToken.None);
+            client, Lukas, 0, null, statistics, false, writes, Now, TimeSpan.FromHours(1), null, CancellationToken.None);
     }
 
     private sealed class FakeClient(zKillRecentKillmailOutcome outcome) : IzKillClient

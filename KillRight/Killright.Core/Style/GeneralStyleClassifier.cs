@@ -9,17 +9,32 @@ public static class GeneralStyleClassifier
     private static double _fleetMinimumAverageAttackers = 11;
     private static double _podderMinimumSharePercent = 35;
     private static int _podderMinimumKillCount = 5;
+    private static double _victimKillLossRatio = GeneralStyleDefaults.VictimKillLossRatio;
+    private static double _victimSoloLossRatio = GeneralStyleDefaults.VictimSoloLossRatio;
+    private static double _soloRatioPercent = GeneralStyleDefaults.SoloRatioPercent;
+    private static int _soloBeginnerSoloKills = GeneralStyleDefaults.SoloBeginnerSoloKills;
+    private static int _gangBeginnerShipKills = GeneralStyleDefaults.GangBeginnerShipKills;
 
     public static void Configure(
         double blobMinimumAverageAttackers,
         double fleetMinimumAverageAttackers,
         double podderMinimumSharePercent,
-        int podderMinimumKillCount)
+        int podderMinimumKillCount,
+        double victimKillLossRatio = GeneralStyleDefaults.VictimKillLossRatio,
+        double victimSoloLossRatio = GeneralStyleDefaults.VictimSoloLossRatio,
+        double soloRatioPercent = GeneralStyleDefaults.SoloRatioPercent,
+        int soloBeginnerSoloKills = GeneralStyleDefaults.SoloBeginnerSoloKills,
+        int gangBeginnerShipKills = GeneralStyleDefaults.GangBeginnerShipKills)
     {
         _blobMinimumAverageAttackers = blobMinimumAverageAttackers;
         _fleetMinimumAverageAttackers = fleetMinimumAverageAttackers;
         _podderMinimumSharePercent = podderMinimumSharePercent;
         _podderMinimumKillCount = podderMinimumKillCount;
+        _victimKillLossRatio = victimKillLossRatio;
+        _victimSoloLossRatio = victimSoloLossRatio;
+        _soloRatioPercent = soloRatioPercent;
+        _soloBeginnerSoloKills = soloBeginnerSoloKills;
+        _gangBeginnerShipKills = gangBeginnerShipKills;
     }
 
     public static GeneralStyleResult Classify(zKillStatistics? statistics)
@@ -41,21 +56,21 @@ public static class GeneralStyleClassifier
             var destroyedToLostRatio = shipsDestroyed / (double)shipsLost;
             var soloLossesToDestroyedRatio = statistics.soloLosses / (double)shipsDestroyed;
 
-            if (destroyedToLostRatio <= 0.2 && soloLossesToDestroyedRatio >= 0.7)
+            if (destroyedToLostRatio <= _victimKillLossRatio && soloLossesToDestroyedRatio >= _victimSoloLossRatio)
                 return new GeneralStyleResult(StyleClassification.Victim, false);
         }
 
         StyleClassification classification;
 
-        if (statistics.soloRatio >= 60)
+        if (statistics.soloRatio >= _soloRatioPercent)
         {
-            classification = statistics.soloKills < 25
+            classification = statistics.soloKills < _soloBeginnerSoloKills
                 ? StyleClassification.SoloBeginner
                 : StyleClassification.Solo;
         }
         else if (statistics.avgGangSize < _blobMinimumAverageAttackers)
         {
-            classification = shipsDestroyed < 50
+            classification = shipsDestroyed < _gangBeginnerShipKills
                 ? StyleClassification.GangBeginner
                 : StyleClassification.Gang;
         }

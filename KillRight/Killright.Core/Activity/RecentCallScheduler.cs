@@ -9,12 +9,12 @@ public static class RecentCallScheduler
     private const int OverlapSeconds = 300;
     private const int SevenDaysSeconds = 7 * 24 * 60 * 60;
 
-    public static bool ShouldSkipForInterval(DateTimeOffset? lastSuccessfulCallUtc, DateTimeOffset now)
+    public static bool ShouldSkipForInterval(DateTimeOffset? lastSuccessfulCallUtc, DateTimeOffset now, TimeSpan skipWindow)
     {
         if (lastSuccessfulCallUtc is null)
             return false;
 
-        return now - lastSuccessfulCallUtc.Value < TimeSpan.FromHours(1);
+        return now - lastSuccessfulCallUtc.Value < skipWindow;
     }
 
     public static int CalculatePastSeconds(DateTimeOffset? lastSuccessfulCallUtc, DateTimeOffset now)

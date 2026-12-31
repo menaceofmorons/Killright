@@ -21,6 +21,25 @@ internal static class SettingsAdjustment
         return value;
     }
 
+    public static double Limit(string name, double value, double minimum, double? maximum, Action<string> log)
+    {
+        if (value < minimum)
+        {
+            log($"Setting '{name}' read as {value}; using {minimum} (below the minimum of {minimum}).");
+
+            return minimum;
+        }
+
+        if (maximum is double upper && value > upper)
+        {
+            log($"Setting '{name}' read as {value}; using {upper} (above the maximum of {upper}).");
+
+            return upper;
+        }
+
+        return value;
+    }
+
     public static double SizeOrDefault(string name, double value, double minimum, double defaultValue, Action<string> log)
     {
         if (double.IsFinite(value) && value >= minimum)
