@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Killright.Core.Style;
+using Killright.Shared.Killmails;
 using Killright.Storage.Database;
 
 namespace Killright.UI.Configuration;
@@ -120,7 +121,7 @@ public static class ApplicationSettingsLoader
         {
             RecentWindowDays = settings.RecentWindowDays,
             BackupFolder = settings.BackupFolder,
-            BackupRotationCount = settings.BackupRotationCount,
+            BackupRotationCount = SettingsAdjustment.Limit("backupRotationCount", settings.BackupRotationCount, MinimumCount, null, log),
             ThreatBands = ThreatBandSetting.ValidateOrDefault(settings.ThreatBands, log),
             RelationshipConfidenceBands = RelationshipConfidenceBandSetting.ValidateOrDefault(settings.RelationshipConfidenceBands, log),
             HighlightOpacity = settings.HighlightOpacity,
@@ -168,6 +169,7 @@ public static class ApplicationSettingsLoader
 
     private static readonly (string Path, string DefaultText)[] DefaultedSettings =
     {
+        ("backupRotationCount", KillmailBackupDefaults.DefaultRotationCount.ToString()),
         ("qualificationFleetThreshold", DefaultQualificationFleetThreshold.ToString()),
         ("style.generalVictimKillLossRatio", GeneralStyleDefaults.VictimKillLossRatio.ToString()),
         ("style.generalVictimSoloLossRatio", GeneralStyleDefaults.VictimSoloLossRatio.ToString()),
