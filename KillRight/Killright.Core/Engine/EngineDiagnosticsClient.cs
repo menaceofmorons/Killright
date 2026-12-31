@@ -10,6 +10,8 @@ public sealed class EngineDiagnosticsClient
 
     public EngineDiagnosticsClient(IKillrightEngineRuntime runtime, IEngineInputReader inputReader)
     {
+        ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(inputReader);
         _runtime = runtime;
         _inputReader = inputReader;
     }
@@ -18,6 +20,8 @@ public sealed class EngineDiagnosticsClient
         IReadOnlyList<long> scannedCharacterIds,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(scannedCharacterIds);
+
         if (scannedCharacterIds.Count == 0)
             return null;
 

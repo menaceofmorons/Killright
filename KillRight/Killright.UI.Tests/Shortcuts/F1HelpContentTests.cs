@@ -1,9 +1,9 @@
 using System.IO;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using Killright.UI.Configuration;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
+using Killright.UI.Tests.Resources;
 using Xunit;
 
 namespace Killright.UI.Tests.Shortcuts;
@@ -139,22 +139,13 @@ public sealed class F1HelpContentTests
     public void Content_EveryStringIsResourceSetText()
     {
         var content = Create(version: "1.2.3");
-        var values = new System.Resources.ResourceManager("Killright.UI.Resources.Strings", typeof(App).Assembly)
-            .GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: true)!
-            .Cast<System.Collections.DictionaryEntry>()
-            .Select(entry => (string)entry.Value!)
-            .ToArray();
+        var isResourceText = ResourceTextMatcher.Create();
         var shown = typeof(F1HelpContent).GetProperties()
             .Where(property => property.PropertyType == typeof(string))
             .Select(property => (string)property.GetValue(content)!)
             .Concat(content.ShortcutGroups.Select(group => group.Title))
             .Concat(content.ShortcutGroups.SelectMany(group => group.Entries).SelectMany(entry => new[] { entry.Key, entry.Action }));
 
-        Assert.All(shown, text => Assert.Contains(values, value => IsFormattedFrom(text, value)));
+        Assert.All(shown, text => Assert.True(isResourceText(text), text));
     }
-
-    private static bool IsFormattedFrom(string text, string resource) =>
-        text == resource
-        || (Regex.Replace(resource, @"\{[^}]*\}", string.Empty).Trim().Length > 0
-            && Regex.IsMatch(text, "^" + Regex.Replace(Regex.Escape(resource), @"\\\{\d[^}]*}", ".*") + "$", RegexOptions.Singleline));
 }

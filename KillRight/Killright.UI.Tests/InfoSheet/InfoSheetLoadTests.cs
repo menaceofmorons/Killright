@@ -81,20 +81,29 @@ public sealed class InfoSheetLoadTests : IDisposable
     [Fact]
     public void ReferenceReads_StoreUnavailable_ReportNotLoadedAndNoShipList()
     {
-        var reader = Reader(new UnreadableReference());
+        var recorded = new List<string>();
+        var reader = Reader(new UnreadableReference(), recorded.Add);
 
         Assert.False(reader.IsShipClassificationLoaded());
         Assert.Null(reader.ReadShips());
+        Assert.Equal(
+            ["ship classification state could not be read: unreadable", "ship list could not be read: unreadable"],
+            recorded);
     }
 
-    private InfoSheetReader Reader(IReferenceDataReader reference) => new(
+    [Fact]
+    public void Constructor_NullReference_Throws() =>
+        Assert.Throws<ArgumentNullException>("reference", () => Reader(null!));
+
+    private InfoSheetReader Reader(IReferenceDataReader reference, Action<string>? log = null) => new(
         _identities,
         _statistics,
         reference,
         _client,
         _lastKillmails,
         new RecentKillmailCache(_database, 7),
-        () => Now);
+        () => Now,
+        log);
 
     private sealed class FakeClient : IzKillClient
     {

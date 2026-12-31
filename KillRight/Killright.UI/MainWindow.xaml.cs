@@ -617,7 +617,7 @@ public partial class MainWindow : Window
             {
                 var resolution = await App.InfoSheetReader.LoadLastActivityAsync(characterId);
                 lookupTag.Value = resolution.Source == PilotLastActivitySource.Live ? "live" : "cache";
-                return PilotLastActivitySummaryBuilder.Build(resolution.Killmail, App.InfoSheetReader);
+                return PilotLastActivitySummaryBuilder.Build(resolution.Killmail, App.InfoSheetReader, EngineFailureLog.Record);
             }
             catch
             {

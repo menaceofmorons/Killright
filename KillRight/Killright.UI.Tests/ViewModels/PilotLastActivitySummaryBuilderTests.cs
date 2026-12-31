@@ -4,6 +4,7 @@ using Killright.Shared.zKill;
 using Killright.Storage.Killmails;
 using Killright.Storage.Sde;
 using Killright.UI.ViewModels;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
 namespace Killright.UI.Tests.ViewModels;
@@ -62,12 +63,31 @@ public sealed class PilotLastActivitySummaryBuilderTests
         var lastActivity = new PilotRecentKillmail(
             DateTimeOffset.Parse("2026-01-02T03:04:00Z"), zKillActivityType.Kill, 30000142, 11567, 587, 3, 3074);
 
-        var summary = PilotLastActivitySummaryBuilder.Build(lastActivity, new FakeSdeStore(throwOnLookup: true));
+        var recorded = new List<string>();
+
+        var summary = PilotLastActivitySummaryBuilder.Build(
+            lastActivity, new FakeSdeStore(new SqliteException("unreadable", 1)), recorded.Add);
 
         Assert.Equal("—", summary!.System);
         Assert.Equal("—", summary.Ship);
         Assert.Equal("—", summary.Weapon);
         Assert.Equal("—", summary.Victim);
+        Assert.Equal(4, recorded.Count);
+        Assert.Contains("solar system name 30000142 could not be read: unreadable", recorded);
+        Assert.Contains("type name 11567 could not be read: unreadable", recorded);
+    }
+
+    [Fact]
+    public void Build_LookupFailsOutsideTheDatabase_IsNotSwallowed()
+    {
+        var lastActivity = new PilotRecentKillmail(
+            DateTimeOffset.Parse("2026-01-02T03:04:00Z"), zKillActivityType.Kill, 30000142, 11567, 587, 3, 3074);
+        var failure = new InvalidOperationException("broken");
+
+        var thrown = Assert.Throws<InvalidOperationException>(
+            () => PilotLastActivitySummaryBuilder.Build(lastActivity, new FakeSdeStore(failure)));
+
+        Assert.Same(failure, thrown);
     }
 
     [Fact]
@@ -111,17 +131,17 @@ public sealed class PilotLastActivitySummaryBuilderTests
 
     private sealed class FakeSdeStore : ISdeReferenceDataStore
     {
-        private readonly bool _throwOnLookup;
+        private readonly Exception? _failure;
 
-        public FakeSdeStore(bool throwOnLookup = false)
+        public FakeSdeStore(Exception? failure = null)
         {
-            _throwOnLookup = throwOnLookup;
+            _failure = failure;
         }
 
         public string? GetTypeName(long typeId)
         {
-            if (_throwOnLookup)
-                throw new InvalidOperationException("SDE table missing");
+            if (_failure is not null)
+                throw _failure;
 
             return typeId switch
             {
@@ -134,8 +154,8 @@ public sealed class PilotLastActivitySummaryBuilderTests
 
         public string? GetSolarSystemName(long systemId)
         {
-            if (_throwOnLookup)
-                throw new InvalidOperationException("SDE table missing");
+            if (_failure is not null)
+                throw _failure;
 
             return systemId == 30000142 ? "Jita" : null;
         }

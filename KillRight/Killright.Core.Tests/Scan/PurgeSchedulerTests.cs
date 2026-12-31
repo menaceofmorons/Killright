@@ -10,6 +10,10 @@ public sealed class PurgeSchedulerTests
     private static readonly TimeSpan Interval = TimeSpan.FromHours(4);
 
     [Fact]
+    public void Constructor_NullCache_Throws() =>
+        Assert.Throws<ArgumentNullException>("cache", () => new KillmailPurgeScheduler(null!, Interval));
+
+    [Fact]
     public async Task StartupPass_RunsOnce()
     {
         var cache = new FakeCache();

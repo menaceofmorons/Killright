@@ -329,7 +329,8 @@ public partial class App : Application
                 zKillClient,
                 PilotLastKillmailCache,
                 RecentKillmailCache,
-                () => ApplicationClock.UtcNow);
+                () => ApplicationClock.UtcNow,
+                EngineFailureLog.Record);
 
         IdleCheckpointScheduler =
             new IdleCheckpointScheduler(

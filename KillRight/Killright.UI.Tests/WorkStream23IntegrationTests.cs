@@ -8,6 +8,7 @@ using Killright.Core.Models;
 using Killright.Core.Scan;
 using Killright.Integration.Esi;
 using Killright.Shared;
+using Killright.Shared.Diagnostics;
 using Killright.UI.Diagnostics;
 using Killright.UI.InfoSheet;
 using Killright.UI.MenuModal;
@@ -201,6 +202,29 @@ public sealed class WorkStream23IntegrationTests
         Assert.Equal(string.Empty, entry.Text);
     });
 
+    [Fact]
+    public void IgnoreListAdd_UnexpectedLookupFailure_IsRecordedAndShownInline() =>
+        IsolatedProfile.Run<WorkStream23IntegrationTests>(() => UiTestHost.Run(host =>
+        {
+            var esi = new HttpClient(new BrokenEsi());
+            host.Replace(nameof(App.IgnoreEntryValidator), new IgnoreEntryValidator(new EsiClient(esi)));
+            var menu = ShowMenu(host, host.ShowMainWindow());
+            var entry = Element<TextBox>(menu, "IgnoreEntryTextBox");
+            var message = Element<TextBlock>(menu, "IgnoreListMessageTextBlock");
+            var add = UiTestHost.LogicalDescendants(menu)
+                .OfType<Button>()
+                .Single(button => Equals(button.Content, UiText.MenuIgnoreListAddButton));
+
+            entry.Text = "Some Pilot";
+            add.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            UiTestHost.WaitFor(() => message.Text.Length > 0);
+
+            Assert.Equal(UiText.FormatEsiUnresolved("Some Pilot", UiText.EntityTypeName(IgnoreEntryType.Pilot)), message.Text);
+            Assert.Empty(Element<DataGrid>(menu, "IgnoreListDataGrid").Items);
+            Assert.Equal("Some Pilot", entry.Text);
+            Assert.Contains("unexpected lookup fault", File.ReadAllText(EngineFailureLogPaths.GetDefaultLogPath()));
+        }));
+
     private static void LoadRevealedStateFromTheLastBuild(UiTestHost host)
     {
         var path = Path.Combine(host.Root, "last-build-ui-state.json");
@@ -290,6 +314,12 @@ public sealed class WorkStream23IntegrationTests
         Corporation = $"Corp {corporationId}",
         CorporationPlain = $"Corp {corporationId}"
     };
+
+    private sealed class BrokenEsi : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new ApplicationException("unexpected lookup fault");
+    }
 
     private sealed class StubEsi(string body) : HttpMessageHandler
     {

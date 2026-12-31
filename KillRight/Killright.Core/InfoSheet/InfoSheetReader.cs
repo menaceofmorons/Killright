@@ -3,7 +3,6 @@ using Killright.Core.Identity;
 using Killright.Core.Killmails;
 using Killright.Core.Sde;
 using Killright.Core.zKill;
-using Killright.Shared.Diagnostics;
 using Killright.Shared.Sde;
 
 namespace Killright.Core.InfoSheet;
@@ -15,6 +14,7 @@ public sealed class InfoSheetReader : IReferenceNameReader
     private readonly IReferenceDataReader _reference;
     private readonly IzKillClient _client;
     private readonly PilotLastActivityResolver _lastActivity;
+    private readonly Action<string>? _log;
 
     public InfoSheetReader(
         IPilotIdentityCache identities,
@@ -23,12 +23,20 @@ public sealed class InfoSheetReader : IReferenceNameReader
         IzKillClient client,
         IPilotLastKillmailCache lastKillmails,
         IRecentKillmailCache recentKillmails,
-        Func<DateTimeOffset>? utcNow = null)
+        Func<DateTimeOffset>? utcNow = null,
+        Action<string>? log = null)
     {
+        ArgumentNullException.ThrowIfNull(identities);
+        ArgumentNullException.ThrowIfNull(statistics);
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(lastKillmails);
+        ArgumentNullException.ThrowIfNull(recentKillmails);
         _identities = identities;
         _statistics = statistics;
         _reference = reference;
         _client = client;
+        _log = log;
         _lastActivity = new PilotLastActivityResolver(client, lastKillmails, recentKillmails, utcNow);
     }
 
@@ -67,7 +75,7 @@ public sealed class InfoSheetReader : IReferenceNameReader
         }
         catch (DbException exception)
         {
-            EngineFailureLog.Record($"ship classification state could not be read: {exception.Message}");
+            _log?.Invoke($"ship classification state could not be read: {exception.Message}");
             return false;
         }
     }
@@ -80,7 +88,7 @@ public sealed class InfoSheetReader : IReferenceNameReader
         }
         catch (DbException exception)
         {
-            EngineFailureLog.Record($"ship list could not be read: {exception.Message}");
+            _log?.Invoke($"ship list could not be read: {exception.Message}");
             return null;
         }
     }

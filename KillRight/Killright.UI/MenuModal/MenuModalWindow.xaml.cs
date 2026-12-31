@@ -3,8 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Killright.Core.Models;
 using Killright.Core.Scan;
 using Killright.Shared;
+using Killright.Shared.Diagnostics;
 using Killright.UI.Diagnostics;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
@@ -413,7 +415,17 @@ public partial class MenuModalWindow : Window
             ? Enum.Parse<IgnoreEntryType>((string)item.Tag)
             : IgnoreEntryType.Pilot;
 
-        var resolved = await App.IgnoreEntryValidator.ValidateAsync(name, type, _pendingKnownEntityId);
+        EsiResolvedIdentity? resolved;
+
+        try
+        {
+            resolved = await App.IgnoreEntryValidator.ValidateAsync(name, type, _pendingKnownEntityId);
+        }
+        catch (Exception exception)
+        {
+            EngineFailureLog.Record($"ignore entry lookup failed for {name}: {exception}");
+            resolved = null;
+        }
 
         if (resolved is null)
         {
