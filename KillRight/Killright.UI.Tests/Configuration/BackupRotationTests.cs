@@ -74,18 +74,39 @@ public sealed class BackupRotationTests : IDisposable
         Assert.Empty(Directory.GetFiles(_backupFolder, "*.tmp"));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-2)]
+    public async Task BackupAsync_CountBelowOne_KeepsTheNewestCopyAndLogsTheLimit(int copiesKept)
+    {
+        var settingsPath = Path.Combine(_root, "settings.json");
+        File.WriteAllText(settingsPath, $"{{ \"backupRotationCount\": {copiesKept} }}");
+        var log = new List<string>();
+        var service = CreateService(settingsPath, log.Add);
+
+        await BackupTimesAsync(service, 2);
+        var newest = $"KillRight-{_now - TimeSpan.FromSeconds(2):yyyyMMdd'T'HHmmss'Z'}.db";
+
+        Assert.Equal(newest, Path.GetFileName(Assert.Single(BackupFiles())));
+        Assert.Contains($"Setting 'backupRotationCount' read as {copiesKept}; using 1 (below the minimum of 1).", log);
+    }
+
     [Fact]
-    public void Load_CountAbsentFromTheSettingsFile_KeepsThree()
+    public void Load_CountAbsentFromTheSettingsFile_KeepsThreeAndLogsTheDefault()
     {
         var settingsPath = Path.Combine(_root, "settings.json");
         File.WriteAllText(settingsPath, "{ }");
+        var log = new List<string>();
 
-        Assert.Equal(3, ApplicationSettingsLoader.Load(settingsPath).Settings!.BackupRotationCount);
+        var settings = ApplicationSettingsLoader.Load(settingsPath, log.Add).Settings!;
+
+        Assert.Equal(3, settings.BackupRotationCount);
+        Assert.Contains("Setting 'backupRotationCount' read as missing; using the default 3.", log);
     }
 
-    private DatabaseBackupService CreateService(string settingsPath)
+    private DatabaseBackupService CreateService(string settingsPath, Action<string>? log = null)
     {
-        var settings = ApplicationSettingsLoader.Load(settingsPath).Settings!;
+        var settings = ApplicationSettingsLoader.Load(settingsPath, log).Settings!;
 
         return new DatabaseBackupService(_database, _backupFolder, settings.BackupRotationCount, () => _now);
     }
