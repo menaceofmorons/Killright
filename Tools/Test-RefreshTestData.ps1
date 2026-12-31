@@ -62,9 +62,9 @@ function Add-LiveData($Case) {
     (Get-Item -LiteralPath (Join-Path $Case.Live 'hidden.txt')).Attributes = 'Hidden'
 }
 
-function Invoke-Refresh($Case, [string]$Build = $Case.Build) {
+function Invoke-Refresh($Case, [string]$Build = $Case.Build, [string]$LocalAppData = $Case.Local) {
     $saved = $env:LOCALAPPDATA
-    $env:LOCALAPPDATA = $Case.Local
+    $env:LOCALAPPDATA = $LocalAppData
     try {
         $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $script $Build | Out-String
         return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = ($output -replace '\r?\n', '') }
@@ -170,6 +170,53 @@ try {
     Remove-Item -LiteralPath (Join-Path $case.Build 'Killright.UI.exe')
     $result = Invoke-Refresh $case
     Assert ($result.ExitCode -eq 2 -and -not (Test-Path -LiteralPath $case.TestProfile)) 'a folder without the app is refused'
+
+    $case = New-Case 'overlap'
+    Add-LiveData $case
+    $inside = Join-Path $case.Live 'app'
+    New-File (Join-Path $inside 'Killright.UI.exe') 'stub'
+    $before = Get-Manifest $case.Live -WithTimes
+    $result = Invoke-Refresh $case -Build $inside
+    Assert ($result.ExitCode -eq 2 -and $result.Output.Contains('overlap')) 'a build folder inside the live folder is refused'
+    Assert ((Get-Manifest $case.Live -WithTimes) -ceq $before) 'the live folder is unchanged by the overlap refusal'
+
+    $case = New-Case 'bad-settings'
+    Add-LiveData $case
+    New-File (Join-Path $case.Build 'config\settings.json') '{ not json'
+    $before = Get-Manifest $case.Live -WithTimes
+    $result = Invoke-Refresh $case
+    Assert ($result.ExitCode -eq 2 -and $result.Output.Contains('could not be read')) 'an unreadable settings.json is refused'
+    Assert ((Get-Manifest $case.Live -WithTimes) -ceq $before) 'the live folder is unchanged by the settings refusal'
+
+    $case = New-Case 'no-localappdata'
+    Add-LiveData $case
+    $before = Get-Manifest $case.Live -WithTimes
+    $result = Invoke-Refresh $case -LocalAppData ''
+    Assert ($result.ExitCode -eq 2 -and $result.Output.Contains('LOCALAPPDATA is not set')) 'an unset LOCALAPPDATA is refused'
+    Assert ((Get-Manifest $case.Live -WithTimes) -ceq $before) 'the live folder is unchanged without LOCALAPPDATA'
+
+    $case = New-Case 'locked-copy'
+    Add-LiveData $case
+    New-File (Join-Path $case.TestData 'KillRight.db') 'held by the test build'
+    $before = Get-Manifest $case.Live -WithTimes
+    $lock = [IO.File]::Open((Join-Path $case.TestData 'KillRight.db'), 'Open', 'Read', 'None')
+    try {
+        $result = Invoke-Refresh $case
+    }
+    finally {
+        $lock.Dispose()
+    }
+    Assert ($result.ExitCode -eq 1 -and $result.Output.Contains('could not be removed')) 'a locked old test copy fails with exit 1'
+    Assert ((Get-Manifest $case.Live -WithTimes) -ceq $before) 'the live folder is unchanged when the old copy is locked'
+
+    $case = New-Case 'missing-data'
+    Add-LiveData $case
+    $before = Get-Manifest $case.Live -WithTimes
+    Assert ((Invoke-Refresh $case).ExitCode -eq 0) 'the run before removing the test data exits 0'
+    Remove-Item -LiteralPath $case.TestData -Recurse -Force
+    $output = & $case.Launcher | Out-String
+    Assert ($LASTEXITCODE -eq 1 -and $output.Contains('The test data folder is missing')) 'the launcher refuses to start without the test data folder'
+    Assert ((Get-Manifest $case.Live -WithTimes) -ceq $before) 'the live folder is unchanged by the refused start'
 }
 finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
