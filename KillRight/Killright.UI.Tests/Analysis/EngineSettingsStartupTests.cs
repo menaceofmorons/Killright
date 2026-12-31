@@ -14,23 +14,15 @@ public sealed class EngineSettingsStartupTests
     [InlineData("recentVictimSoloLossRatio", 1.1)]
     public void BuiltApplication_WithABadEngineSetting_ShowsTheEngineSettingsDialogLogsTheKeyAndExits(string key, double? value)
     {
-        var profile = Path.Combine(Path.GetTempPath(), $"killrightProfile.{Guid.NewGuid():N}");
-        Directory.CreateDirectory(Path.Combine(profile, "AppData", "Local"));
+        using var profile = new TemporaryUserProfile();
 
-        try
-        {
-            var run = BuiltApplicationStartup.Run(
-                appFolder => ChangeStyleValue(Path.Combine(appFolder, "config", "settings.json"), key, value),
-                profile);
+        var run = BuiltApplicationStartup.Run(
+            appFolder => ChangeStyleValue(Path.Combine(appFolder, "config", "settings.json"), key, value),
+            profile.Path);
 
-            Assert.Equal(StartupFailureMessage.TextFor(StartupFailureReason.EngineSettingsRejected), run.DialogText);
-            Assert.Contains("settings_failure", run.Logged);
-            Assert.Contains(key, run.Logged);
-        }
-        finally
-        {
-            Directory.Delete(profile, recursive: true);
-        }
+        Assert.Equal(StartupFailureMessage.TextFor(StartupFailureReason.EngineSettingsRejected), run.DialogText);
+        Assert.Contains("settings_failure", run.Logged);
+        Assert.Contains(key, run.Logged);
     }
 
     private static void ChangeStyleValue(string settingsPath, string key, double? value)
