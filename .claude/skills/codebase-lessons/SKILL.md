@@ -59,3 +59,4 @@ metadata:
 - `KillrightEngineRuntime.IsAvailable` stays true after `Dispose`; a later call returns the `missing_runtime` fallback, so assert disposal on the result of a call (WS-2.2)
 - A collapsed `TabItem`'s XAML content is still constructed with its window, so hiding a tab does not stop its control's constructor work; create the content in code only when it is needed (WS-2.3)
 - `Packaging/Build-Package.ps1` wipes `Packaging/out` first; to exercise an output check, place the test file in a copied input such as `Docs/images`, then remove it (WS-2.3)
+- A call to an interface declared in the same assembly compiles to a method definition, not a member reference; a metadata-based "no calls" architecture test needs its positive control in another assembly (WS-2.3)
