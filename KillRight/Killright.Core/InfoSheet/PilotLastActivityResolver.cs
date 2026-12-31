@@ -1,14 +1,12 @@
 using System.Collections.Concurrent;
+using Killright.Core.Killmails;
 using Killright.Core.zKill;
-using Killright.Integration.zKill;
 using Killright.Shared.Constants;
 using Killright.Shared.Killmails;
 using Killright.Shared.zKill;
 using Killright.Shared.Diagnostics;
-using Killright.Storage.Killmails;
-using Killright.Storage.zKill;
 
-namespace Killright.UI.InfoSheet;
+namespace Killright.Core.InfoSheet;
 
 public enum PilotLastActivitySource
 {

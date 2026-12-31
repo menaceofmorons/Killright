@@ -1,6 +1,6 @@
-using Killright.Storage.Killmails;
+using Killright.Core.Killmails;
 
-namespace Killright.Storage.zKill;
+namespace Killright.Core.zKill;
 
 public interface IPilotLastKillmailCache
 {

@@ -1,4 +1,5 @@
 using System.Windows;
+using Killright.Core.InfoSheet;
 using Killright.UI.InfoSheet;
 using Killright.UI.Resources;
 using Killright.UI.ViewModels;

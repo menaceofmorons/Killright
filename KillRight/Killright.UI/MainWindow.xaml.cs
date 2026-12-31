@@ -9,13 +9,13 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Microsoft.Data.Sqlite;
 using Killright.Storage.Scan;
 using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Engine;
 using Killright.Core.Esi;
 using Killright.Core.Identity;
+using Killright.Core.InfoSheet;
 using Killright.Core.RateLimiting;
 using Killright.Core.zKill;
 using Killright.Shared;
@@ -527,8 +527,8 @@ public partial class MainWindow : Window
             LoadTotalsForInfoSheetAsync,
             LoadBirthdayForInfoSheetAsync,
             characterId => LoadLastActivityForInfoSheetAsync(characterId, lookupTag),
-            factionId => App.SdeReferenceDataStore.GetFactionName(factionId),
-            ReadShipClassificationLoaded());
+            factionId => App.InfoSheetReader.GetFactionName(factionId),
+            App.InfoSheetReader.IsShipClassificationLoaded());
 
         var infoSheet = new InfoSheetWindow(viewModel)
         {
@@ -568,35 +568,13 @@ public partial class MainWindow : Window
         _ = LoadInfoSheetAsync(viewModel, row, lookupTag);
     }
 
-    private static bool ReadShipClassificationLoaded()
-    {
-        try
-        {
-            return App.SdeReferenceDataStore.HasShipClassification();
-        }
-        catch (SqliteException exception)
-        {
-            EngineFailureLog.Record($"ship classification state could not be read: {exception.Message}");
-            return false;
-        }
-    }
-
     private void OpenShipPicker(long characterId)
     {
         if (_shipPickerOpen)
             return;
 
-        IReadOnlyList<Killright.Shared.Sde.SdeShip> ships;
-
-        try
-        {
-            ships = App.SdeReferenceDataStore.GetShips();
-        }
-        catch (SqliteException exception)
-        {
-            EngineFailureLog.Record($"ship list could not be read: {exception.Message}");
+        if (App.InfoSheetReader.ReadShips() is not { } ships)
             return;
-        }
 
         _shipPickerOpen = true;
         App.UpdateNotice.SetModalOpen(true);
@@ -623,19 +601,12 @@ public partial class MainWindow : Window
 
     private static Task<InfoSheetTotals?> LoadTotalsForInfoSheetAsync(long characterId)
     {
-        return Task.Run(async () =>
-        {
-            var statistics = await App.zKillStatisticsCache.GetAsync(characterId, TimeSpan.MaxValue);
-
-            return statistics is null
-                ? null
-                : new InfoSheetTotals(statistics.shipsDestroyed, statistics.soloKills, statistics.shipsLost);
-        });
+        return Task.Run(() => App.InfoSheetReader.LoadTotalsAsync(characterId));
     }
 
     private static Task<DateOnly?> LoadBirthdayForInfoSheetAsync(string inputName)
     {
-        return Task.Run(() => App.PilotIdentityCache.GetBirthdayAsync(inputName));
+        return Task.Run(() => App.InfoSheetReader.LoadBirthdayAsync(inputName));
     }
 
     private static Task<PilotLastActivitySummary?> LoadLastActivityForInfoSheetAsync(long characterId, LastActivityLookupTag lookupTag)
@@ -644,9 +615,9 @@ public partial class MainWindow : Window
         {
             try
             {
-                var resolution = await App.LastActivityResolver.ResolveAsync(characterId);
+                var resolution = await App.InfoSheetReader.LoadLastActivityAsync(characterId);
                 lookupTag.Value = resolution.Source == PilotLastActivitySource.Live ? "live" : "cache";
-                return PilotLastActivitySummaryBuilder.Build(resolution.Killmail, App.SdeReferenceDataStore);
+                return PilotLastActivitySummaryBuilder.Build(resolution.Killmail, App.InfoSheetReader);
             }
             catch
             {
@@ -672,7 +643,7 @@ public partial class MainWindow : Window
     private static async Task LoadInfoSheetCoreAsync(InfoSheetViewModel viewModel, PilotReportRow row, LastActivityLookupTag lookupTag)
     {
         var timings = App.ScanTiming.Start();
-        var zKillRequestsAtStart = App.zKillClient.RequestCount;
+        var zKillRequestsAtStart = App.InfoSheetReader.ZKillRequestCount;
 
         using (var scope = timings.Measure(ScanTimings.ScanLevel, "popup_load", row.CharacterId))
         {
@@ -680,7 +651,7 @@ public partial class MainWindow : Window
             scope.Tag = lookupTag.Value;
         }
 
-        timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_requests", App.zKillClient.RequestCount - zKillRequestsAtStart, row.CharacterId);
+        timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_requests", App.InfoSheetReader.ZKillRequestCount - zKillRequestsAtStart, row.CharacterId);
 
         try
         {

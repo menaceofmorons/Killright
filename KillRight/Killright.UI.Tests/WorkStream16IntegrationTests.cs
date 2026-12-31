@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Data;
 using Killright.Core.Esi;
+using Killright.Core.InfoSheet;
 using Killright.Core.Scan;
 using Killright.Core.Models;
 using Killright.Core.Style;

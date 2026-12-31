@@ -65,6 +65,58 @@ public sealed class ArchitectureTests
             .Intersect(scanTypes.Select(type => type.Name)));
     }
 
+    [Fact]
+    public void UiAssembly_MakesNoZKillCallOrStoreAccessForTheInfoSheet()
+    {
+        Assert.Empty(FindInfoSheetServiceAccess(typeof(App).Assembly));
+    }
+
+    [Fact]
+    public void InfoSheetServiceAccess_IsFoundInAnAssemblyThatMakesIt()
+    {
+        var access = FindInfoSheetServiceAccess(typeof(ArchitectureTests).Assembly);
+
+        Assert.Contains("PilotLastKillmailCache.GetAsync", access);
+        Assert.Contains("SdeReferenceDataStore.HasShipClassification", access);
+        Assert.Contains("SdeReferenceDataStore.GetShips", access);
+    }
+
+    private static IReadOnlyList<string> FindInfoSheetServiceAccess(Assembly assembly)
+    {
+        string[] anyOwner =
+        [
+            "GetLastKillmailAsync", "GetMostRecentKillmailAsync", "GetBirthdayAsync", "HasShipClassification", "GetShips"
+        ];
+        string[] cacheOwners =
+        [
+            "IzKillStatisticsCache", "zKillStatisticsCache", "IPilotLastKillmailCache", "PilotLastKillmailCache"
+        ];
+        string[] cacheMembers = ["GetAsync", "UpsertAsync"];
+
+        using var stream = File.OpenRead(assembly.Location);
+        using var portableExecutable = new PEReader(stream);
+        var metadata = portableExecutable.GetMetadataReader();
+        var access = new List<string>();
+
+        foreach (var handle in metadata.MemberReferences)
+        {
+            var member = metadata.GetMemberReference(handle);
+
+            if (member.Parent.Kind != HandleKind.TypeReference && member.Parent.Kind != HandleKind.TypeDefinition)
+                continue;
+
+            var owner = member.Parent.Kind == HandleKind.TypeReference
+                ? metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)member.Parent).Name)
+                : metadata.GetString(metadata.GetTypeDefinition((TypeDefinitionHandle)member.Parent).Name);
+            var name = metadata.GetString(member.Name);
+
+            if (anyOwner.Contains(name) || (cacheOwners.Contains(owner) && cacheMembers.Contains(name)))
+                access.Add($"{owner}.{name}");
+        }
+
+        return access;
+    }
+
     private static IReadOnlyList<string> FindNativeEngineCalls(Assembly assembly)
     {
         using var stream = File.OpenRead(assembly.Location);
