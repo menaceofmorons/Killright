@@ -41,6 +41,8 @@ namespace Killright.UI;
 public partial class App : Application
 {
     public static ApplicationSettings Settings { get; private set; } = null!;
+    public static DeveloperFlag DeveloperFlag { get; private set; } = null!;
+    public static ScanTimingGate ScanTiming { get; private set; } = null!;
     public static UiStateStore UiState { get; private set; } = null!;
     public static IEsiClient EsiClient { get; private set; } = null!;
     public static zKillClient zKillClient { get; private set; } = null!;
@@ -90,6 +92,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
         _unobservedFailureSubscription = BackgroundFailureRecorder.Attach(EngineFailureLog.Record);
+        DeveloperFlag = new DeveloperFlag(AppContext.BaseDirectory);
 
         var settingsPath = ApplicationSettingsLoader.GetDefaultSettingsPath();
         var settingsResult = ApplicationSettingsLoader.Load(settingsPath, EngineFailureLog.Record);
@@ -104,6 +107,7 @@ public partial class App : Application
         }
 
         Settings = settingsResult.Settings!;
+        ScanTiming = new ScanTimingGate(DeveloperFlag, Settings.Timing.Enabled);
 
         var dllPath = Path.Combine(
             AppContext.BaseDirectory,
@@ -407,34 +411,24 @@ public partial class App : Application
 
     private static void RecordPurgePassTiming(string tag, double milliseconds)
     {
-        if (!Settings.Timing.Enabled)
-            return;
-
-        var timings = new ScanTimings();
-        timings.Record(ScanTimings.ScanLevel, "purge_pass", milliseconds, null, tag);
-        timings.Flush();
+        ScanTiming.Record(timings =>
+            timings.Record(ScanTimings.ScanLevel, "purge_pass", milliseconds, null, tag));
     }
 
     private static void RecordPurgeStatsTiming(PurgePassStats stats)
     {
-        if (!Settings.Timing.Enabled)
-            return;
-
-        var timings = new ScanTimings();
-        timings.Record(ScanTimings.ScanLevel, "purge_candidates", stats.Candidates, null, "purge");
-        timings.Record(ScanTimings.ScanLevel, "purge_batches", stats.Batches, null, "purge");
-        timings.Record(ScanTimings.ScanLevel, "purge_vacuum", stats.VacuumMilliseconds, null, "purge");
-        timings.Flush();
+        ScanTiming.Record(timings =>
+        {
+            timings.Record(ScanTimings.ScanLevel, "purge_candidates", stats.Candidates, null, "purge");
+            timings.Record(ScanTimings.ScanLevel, "purge_batches", stats.Batches, null, "purge");
+            timings.Record(ScanTimings.ScanLevel, "purge_vacuum", stats.VacuumMilliseconds, null, "purge");
+        });
     }
 
     private static void RecordCheckpointTiming(string tag, double milliseconds)
     {
-        if (!Settings.Timing.Enabled)
-            return;
-
-        var timings = new ScanTimings();
-        timings.Record(ScanTimings.ScanLevel, "checkpoint", milliseconds, null, tag);
-        timings.Flush();
+        ScanTiming.Record(timings =>
+            timings.Record(ScanTimings.ScanLevel, "checkpoint", milliseconds, null, tag));
     }
 
     private static void RunShutdownStep(string step, Action action)
