@@ -56,3 +56,4 @@ metadata:
 - `ScanTimings`' clock delegate runs as each timing row is recorded, so a test can cancel a scan exactly on a stage boundary (WS-2.2)
 - `Killright.Storage` and `Killright.Integration` reference `Killright.Core`, never the reverse; a type Core needs from them moves to Core or Shared (WS-2.2)
 - `.cs` files are `eol=lf`; a scripted edit that inserts `\r\n` leaves mixed line endings in the working copy (WS-2.2)
+- `KillrightEngineRuntime.IsAvailable` stays true after `Dispose`; a later call returns the `missing_runtime` fallback, so assert disposal on the result of a call (WS-2.2)
