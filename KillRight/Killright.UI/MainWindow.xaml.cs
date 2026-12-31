@@ -10,18 +10,10 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Data.Sqlite;
-using Killright.Core.Activity;
 using Killright.Core.Models;
-using Killright.Core.Style;
-using Killright.Integration.zKill;
 using Killright.Shared;
-using Killright.Shared.Constants;
 using Killright.Shared.Time;
-using Killright.Shared.zKill;
-using Killright.Storage.Database;
 using Killright.Storage.Diagnostics;
-using Killright.Storage.Killmails;
-using Killright.Storage.Scan;
 using Killright.UI.Analysis;
 using Killright.UI.ClipboardMonitoring;
 using Killright.UI.Configuration;
@@ -47,6 +39,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, DataGridColumn> _columnsById;
     private readonly DispatcherTimer _hoverTimer;
     private readonly ScanCoordinator _scanCoordinator;
+    private readonly ScanPipeline _scanPipeline;
     private readonly IReadOnlyList<RelationshipConfidenceBandSetting> _relationshipConfidenceBands;
     private ClipboardMonitor? _clipboardMonitor;
     private bool _menuModalOpen;
@@ -82,6 +75,24 @@ public partial class MainWindow : Window
         _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(HoverDelayMilliseconds) };
         _hoverTimer.Tick += HoverTimer_Tick;
         AppearanceManager.DrawnBrushesRefreshed += RefreshRelationship;
+
+        _scanPipeline = new ScanPipeline
+        {
+            IgnoreList = () => App.UiState.Current.IgnoreListEntries,
+            EsiClient = App.EsiClient,
+            ZkillClient = App.zKillClient,
+            RequestLimiter = App.zKillRequestLimiter,
+            IdentityResolver = App.IdentityResolver,
+            Database = App.Database,
+            StatisticsCache = App.zKillStatisticsCache,
+            ActivityCache = App.zKillActivityCache,
+            EngineClient = App.RecentStyleClient,
+            ReferenceData = App.SdeReferenceDataStore,
+            ZkillMaxConcurrency = App.Settings.Network.Zkill.MaxConcurrency,
+            QualificationFleetThreshold = App.Settings.QualificationFleetThreshold,
+            RecentSkipWindow = App.Settings.RecentRefresh.SkipWindow,
+            ApplyRows = ApplyRowsAsync
+        };
 
         _scanCoordinator = new ScanCoordinator(
             ResolvePilotsTimedAsync,
@@ -923,7 +934,7 @@ public partial class MainWindow : Window
 
         if (timings is null)
         {
-            await ResolvePilotsCoreAsync(pilotNames, null, context);
+            await _scanPipeline.RunAsync(pilotNames, null, context);
             return;
         }
 
@@ -938,7 +949,7 @@ public partial class MainWindow : Window
 
         try
         {
-            await ResolvePilotsCoreAsync(pilotNames, timings, context);
+            await _scanPipeline.RunAsync(pilotNames, timings, context);
         }
         finally
         {
@@ -954,250 +965,6 @@ public partial class MainWindow : Window
             catch
             {
             }
-        }
-    }
-
-    private async Task ResolvePilotsCoreAsync(IReadOnlyList<string> pilotNames, ScanTimings? timings, ScanContext context)
-    {
-        var cancellationToken = context.Token;
-        var ignoreList = App.UiState.Current.IgnoreListEntries;
-        var esiRequestsAtStart = App.EsiClient.RequestCount;
-        var zKillRequestsAtStart = App.zKillClient.RequestCount;
-        var budgetWaitAtStart = App.zKillRequestLimiter.TotalWaitMilliseconds;
-        var zKillTimeoutsAtStart = App.zKillClient.TimeoutCount;
-        var zKillRetriesAtStart = App.zKillClient.RetryCount;
-        var zKillRateLimitedAtStart = App.zKillClient.RateLimitedCount;
-        var zKillPausedRejectsAtStart = App.zKillClient.PausedRejectCount;
-        var writes = new ScanWriteBatch();
-
-        IReadOnlyList<Pilot> pilots;
-        PilotNetworkResult[] networkResults;
-
-        ScanDatabaseSession? session;
-
-        using (timings.Measure(ScanTimings.ScanLevel, "db_session_open"))
-        {
-            session = TryOpenScanSession();
-        }
-
-        try
-        {
-            IReadOnlyList<Pilot> resolvedPilots;
-
-            using (timings.Measure(ScanTimings.ScanLevel, "identity_stage"))
-            {
-                resolvedPilots = await App.IdentityResolver.ResolveAsync(pilotNames, timings, cancellationToken, session, writes);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            pilots = ScanPilotSelector.SelectForAnalysis(resolvedPilots, ignoreList);
-
-            if (pilots.Count == 0)
-                return;
-
-            IReadOnlyDictionary<long, zKillStatistics> cachedStatistics;
-            IReadOnlyDictionary<long, zKillActivity> storedActivities;
-
-            using (timings.Measure(ScanTimings.ScanLevel, "cache_read"))
-            {
-                var characterIds = pilots
-                    .Where(pilot => pilot.CharacterId is not null)
-                    .Select(pilot => pilot.CharacterId!.Value)
-                    .Distinct()
-                    .ToList();
-
-                cachedStatistics = await ReadCachedStatisticsAsync(characterIds, session);
-                storedActivities = await ReadStoredActivitiesAsync(characterIds, session);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            using (timings.Measure(ScanTimings.ScanLevel, "zkill_stage"))
-            {
-                networkResults = await BoundedConcurrentRunner.RunAsync(
-                    pilots,
-                    App.Settings.Network.Zkill.MaxConcurrency,
-                    (pilot, position, token) => FetchPilotNetworkAsync(pilot, position, cachedStatistics, storedActivities, writes, timings, token),
-                    (_, _) => PilotNetworkResult.Failed,
-                    cancellationToken);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "esi_calls", App.EsiClient.RequestCount - esiRequestsAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_requests", App.zKillClient.RequestCount - zKillRequestsAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_timeouts", App.zKillClient.TimeoutCount - zKillTimeoutsAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_retries", App.zKillClient.RetryCount - zKillRetriesAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_429", App.zKillClient.RateLimitedCount - zKillRateLimitedAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "zkill_paused_rejects", App.zKillClient.PausedRejectCount - zKillPausedRejectsAtStart);
-            timings.Add(ScanTimings.ScanLevel, ScanTimings.CounterPrefix + "budget_wait_ms", App.zKillRequestLimiter.TotalWaitMilliseconds - budgetWaitAtStart);
-
-            for (var pilotIndex = 0; pilotIndex < pilots.Count; pilotIndex++)
-            {
-                if (pilots[pilotIndex].CharacterId is not { } characterId)
-                    continue;
-
-                var network = networkResults[pilotIndex];
-                var preEngine = ScanActivityResolver.Resolve(
-                    characterId,
-                    network.Statistics,
-                    network.StoredActivity,
-                    null,
-                    network.NewLastSuccessfulCallUtc,
-                    network.PastSecondsRequested,
-                    ApplicationClock.UtcNow);
-
-                if (preEngine.Persist && preEngine.Activity is not null)
-                    writes.AddActivity(preEngine.Activity);
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            using (timings.Measure(ScanTimings.ScanLevel, "write_tx", null, "scan"))
-            {
-                CommitWrites(session, writes, timings, "scan");
-            }
-        }
-        finally
-        {
-            using (timings.Measure(ScanTimings.ScanLevel, "db_session_close"))
-            {
-                session?.Dispose();
-            }
-        }
-
-        var engineCharacterIds = pilots
-            .Where(pilot => pilot.CharacterId is not null)
-            .Select(pilot => pilot.CharacterId!.Value)
-            .Distinct()
-            .ToList();
-
-        IReadOnlyList<PilotEngineAnalysisResult> engineResults;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        using (timings.Measure(ScanTimings.ScanLevel, "engine_batch"))
-        {
-            engineResults = await App.RecentStyleClient.AnalyzePilotsAsync(engineCharacterIds, timings: timings);
-        }
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var engineByCharacter = new Dictionary<long, PilotEngineAnalysisResult>();
-
-        for (var engineIndex = 0; engineIndex < engineCharacterIds.Count; engineIndex++)
-            engineByCharacter[engineCharacterIds[engineIndex]] = engineResults[engineIndex];
-
-        var rows = new List<PilotReportRow>();
-        var postEngineWrites = new ScanWriteBatch();
-
-        using (timings.Measure(ScanTimings.ScanLevel, "row_build"))
-        {
-            for (var pilotIndex = 0; pilotIndex < pilots.Count; pilotIndex++)
-            {
-                var pilot = pilots[pilotIndex];
-                var network = networkResults[pilotIndex];
-
-                zKillActivity? activity = null;
-                var recentStyle = StyleClassification.Unknown;
-                var recentIsPodder = false;
-                var threatBand = "Unk";
-                var statisticsCallFailed = false;
-                var recentCallFailed = false;
-                string? engineFailureReason = null;
-                PilotDerivedActivity? derivedActivity = null;
-
-                if (pilot.CharacterId is { } characterId)
-                {
-                    var analysisResult = engineByCharacter[characterId];
-
-                    statisticsCallFailed = network.StatisticsFetchedThisScan && network.Statistics is null;
-                    recentCallFailed = network.RecentCallFailed;
-
-                    var killmailDerivedActivity = analysisResult.DerivedActivity?.ToActivity(characterId, ApplicationClock.UtcNow);
-
-                    var resolution = ScanActivityResolver.Resolve(
-                        characterId,
-                        network.Statistics,
-                        network.StoredActivity,
-                        killmailDerivedActivity,
-                        network.NewLastSuccessfulCallUtc,
-                        network.PastSecondsRequested,
-                        ApplicationClock.UtcNow);
-
-                    activity = resolution.Activity;
-
-                    if (resolution.Persist && activity is not null)
-                        postEngineWrites.AddActivity(activity);
-
-                    recentStyle = analysisResult.RecentStyle;
-                    recentIsPodder = analysisResult.IsRecentPodder;
-                    threatBand = analysisResult.ThreatBand;
-                    engineFailureReason = analysisResult.FailureReason;
-                    derivedActivity = analysisResult.DerivedActivity;
-
-                    if (engineFailureReason is null)
-                    {
-                        if (recentCallFailed && killmailDerivedActivity?.HasPublicActivityData != true)
-                        {
-                            recentStyle = StyleClassification.Unknown;
-                            recentIsPodder = false;
-                        }
-
-                        if (statisticsCallFailed)
-                            threatBand = "Unk";
-                    }
-                }
-
-                rows.Add(PilotReportRowFactory.FromPilot(
-                    pilot,
-                    activity,
-                    network.Statistics,
-                    recentStyle,
-                    recentIsPodder,
-                    threatBand,
-                    statisticsCallFailed,
-                    recentCallFailed,
-                    engineFailureReason,
-                    derivedActivity));
-            }
-        }
-
-        if (timings is not null)
-            timings.PilotCount = rows.Count;
-
-        if (rows.Count == 0)
-            return;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        using (timings.Measure(ScanTimings.ScanLevel, "group_attach_total"))
-        {
-            await AttachGroupRelationshipsAsync(rows, timings);
-        }
-
-        IReadOnlySet<long> npcCorporationIds;
-
-        using (timings.Measure(ScanTimings.ScanLevel, "npc_ids"))
-        {
-            npcCorporationIds = App.SdeReferenceDataStore.GetNpcCorporationIds();
-        }
-
-        using (timings.Measure(ScanTimings.ScanLevel, "annotate"))
-        {
-            PilotGroupCountAnnotator.Annotate(rows, npcCorporationIds);
-        }
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        await ApplyRowsAsync(rows, context, timings);
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        using (timings.Measure(ScanTimings.ScanLevel, "write_tx", null, "post_engine"))
-        {
-            CommitWrites(null, postEngineWrites, timings, "post_engine");
         }
     }
 
@@ -1255,217 +1022,6 @@ public partial class MainWindow : Window
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
             }
         }
-    }
-
-    private sealed record PilotNetworkResult(
-        zKillStatistics? Statistics,
-        bool StatisticsFetchedThisScan,
-        zKillActivity? StoredActivity,
-        DateTimeOffset? NewLastSuccessfulCallUtc,
-        bool RecentCallFailed,
-        int? PastSecondsRequested)
-    {
-        public static PilotNetworkResult NoCharacter { get; } = new(null, false, null, null, false, null);
-
-        public static PilotNetworkResult Failed { get; } = new(null, true, null, null, true, null);
-    }
-
-    private static ScanDatabaseSession? TryOpenScanSession()
-    {
-        try
-        {
-            return App.Database.OpenScanSession();
-        }
-        catch (Exception exception)
-        {
-            EngineFailureLog.Record($"scan database session could not be opened: {exception.Message}");
-            return null;
-        }
-    }
-
-    private static void CommitWrites(ScanDatabaseSession? session, ScanWriteBatch batch, ScanTimings? timings, string tag)
-    {
-        if (batch.IsEmpty)
-            return;
-
-        ScanDatabaseSession? ownedSession = null;
-
-        try
-        {
-            if (session is null)
-            {
-                using (timings.Measure(ScanTimings.ScanLevel, "write_open", null, tag))
-                {
-                    ownedSession = App.Database.OpenScanSession();
-                }
-            }
-
-            using (timings.Measure(ScanTimings.ScanLevel, "write_commit", null, tag))
-            {
-                ScanWriter.Commit(
-                    session ?? ownedSession!,
-                    batch,
-                    App.Settings.QualificationFleetThreshold,
-                    ApplicationClock.UtcNow,
-                    timings,
-                    tag);
-            }
-        }
-        catch (Exception exception)
-        {
-            EngineFailureLog.Record($"scan write transaction failed and was rolled back: {exception.Message}");
-        }
-        finally
-        {
-            if (ownedSession is not null)
-            {
-                using (timings.Measure(ScanTimings.ScanLevel, "write_close", null, tag))
-                {
-                    ownedSession.Dispose();
-                }
-            }
-        }
-    }
-
-    private static async Task<IReadOnlyDictionary<long, zKillStatistics>> ReadCachedStatisticsAsync(
-        IReadOnlyCollection<long> characterIds,
-        ScanDatabaseSession? session)
-    {
-        try
-        {
-            return await App.zKillStatisticsCache.GetManyAsync(characterIds, CacheDurations.zKillStatistics, session);
-        }
-        catch
-        {
-            return new Dictionary<long, zKillStatistics>();
-        }
-    }
-
-    private static async Task<IReadOnlyDictionary<long, zKillActivity>> ReadStoredActivitiesAsync(
-        IReadOnlyCollection<long> characterIds,
-        ScanDatabaseSession? session)
-    {
-        try
-        {
-            return await App.zKillActivityCache.GetManyAsync(characterIds, session);
-        }
-        catch
-        {
-            return new Dictionary<long, zKillActivity>();
-        }
-    }
-
-    private static async Task<PilotNetworkResult> FetchPilotNetworkAsync(
-        Pilot pilot,
-        int position,
-        IReadOnlyDictionary<long, zKillStatistics> cachedStatistics,
-        IReadOnlyDictionary<long, zKillActivity> storedActivities,
-        ScanWriteBatch writes,
-        ScanTimings? timings,
-        CancellationToken cancellationToken)
-    {
-        if (pilot.CharacterId is not { } characterId)
-            return PilotNetworkResult.NoCharacter;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var (statistics, statisticsFetchedThisScan) = await LoadzKillStatisticsAsync(characterId, cachedStatistics, writes, timings, cancellationToken);
-
-        storedActivities.TryGetValue(characterId, out var storedActivity);
-
-        RecentRefreshOutcome recentRefresh;
-
-        using (timings.Measure(ScanTimings.PilotLevel, "recent_refresh", characterId))
-        {
-            recentRefresh = await RecentKillmailRefresher.RefreshAsync(
-                App.zKillClient,
-                characterId,
-                position,
-                storedActivity,
-                statistics,
-                statisticsFetchedThisScan,
-                writes,
-                ApplicationClock.UtcNow,
-                App.Settings.RecentRefresh.SkipWindow,
-                timings,
-                cancellationToken);
-        }
-
-        return new PilotNetworkResult(
-            statistics,
-            statisticsFetchedThisScan,
-            storedActivity,
-            recentRefresh.NewLastSuccessfulCallUtc,
-            recentRefresh.Failed,
-            recentRefresh.PastSecondsRequested);
-    }
-
-    private static async Task AttachGroupRelationshipsAsync(List<PilotReportRow> rows, ScanTimings? timings = null)
-    {
-        var scannedCharacterIds = rows
-            .Where(row => row.CharacterId is not null)
-            .Select(row => row.CharacterId!.Value)
-            .Distinct()
-            .ToList();
-
-        if (scannedCharacterIds.Count < 2)
-            return;
-
-        var groupResult = await App.RecentStyleClient.AnalyzeGroupAsync(scannedCharacterIds, timings: timings);
-
-        using (timings.Measure(ScanTimings.EngineLevel, "relationship_assign"))
-        {
-            foreach (var row in rows)
-            {
-                if (row.CharacterId is null)
-                    continue;
-
-                row.GroupRelationships = groupResult.ForCharacter(row.CharacterId.Value).ToList();
-            }
-        }
-    }
-
-    private static async Task<(zKillStatistics? Statistics, bool FetchedThisScan)> LoadzKillStatisticsAsync(
-        long characterId,
-        IReadOnlyDictionary<long, zKillStatistics> cachedStatistics,
-        ScanWriteBatch writes,
-        ScanTimings? timings,
-        CancellationToken cancellationToken)
-    {
-        using var statisticsScope = timings.Measure(ScanTimings.PilotLevel, "zkill_statistics", characterId, "cache_hit");
-
-        if (cachedStatistics.TryGetValue(characterId, out var cached))
-            return (cached, false);
-
-        statisticsScope.Tag = "live_fetch";
-        var result = await App.zKillClient.GetStatisticsAsync(characterId, cancellationToken);
-
-        var statistics = result.Outcome switch
-        {
-            zKillStatisticsOutcome.Success => result.Statistics,
-            zKillStatisticsOutcome.NoHistory => new zKillStatistics { NoHistory = true },
-            _ => null
-        };
-
-        if (statistics is null)
-            return (null, true);
-
-        try
-        {
-            var style = StyleCodes.ToCode(GeneralStyleClassifier.Classify(statistics).Classification);
-
-            writes.AddStatistics(new PendingStatistics(
-                characterId,
-                statistics,
-                style,
-                statistics.NoHistory,
-                ApplicationClock.UtcNow));
-        }
-        catch
-        {
-        }
-
-        return (statistics, true);
     }
 
 }

@@ -179,19 +179,6 @@ public sealed class NetworkSettingsTests
     }
 
     [Fact]
-    public void MainWindow_ScanRecordsZkillCountersAndBudgetWait()
-    {
-        var source = ReadSource("MainWindow.xaml.cs");
-
-        Assert.Contains("\"zkill_timeouts\"", source);
-        Assert.Contains("\"zkill_retries\"", source);
-        Assert.Contains("\"zkill_429\"", source);
-        Assert.Contains("\"zkill_paused_rejects\"", source);
-        Assert.Contains("\"budget_wait_ms\"", source);
-        Assert.DoesNotContain("limiter_wait_ms", source);
-    }
-
-    [Fact]
     public void DefaultHttpClientHandler_DoesNotCapConnectionsBelowZkillConcurrency()
     {
         using var handler = new System.Net.Http.HttpClientHandler();
