@@ -52,3 +52,5 @@ metadata:
 - The shown version, the update-check running version and the User-Agent all come from `ClientIdentity.ReadVersion`; only `Packaging/Build-Package.ps1` passes `-p:Version`, so any other build reports `1.0.0` (WS-2.1)
 - `Environment.GetFolderPath(LocalApplicationData)` ignores an overridden `LOCALAPPDATA`; to run the built app in a test without touching live data, set `USERPROFILE` on the child process and create `AppData/Local` under it first (WS-2.1)
 - NTFS updates a subfolder's write time in its parent's listing late, so a "folder unchanged" test compares file times only (WS-2.1)
+- The scan itself is `ScanPipeline`; `ScanCoordinator` only schedules and cancels, so its tests alone do not cover scan order (WS-2.2)
+- `ScanTimings`' clock delegate runs as each timing row is recorded, so a test can cancel a scan exactly on a stage boundary (WS-2.2)
