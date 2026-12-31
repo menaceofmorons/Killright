@@ -402,11 +402,13 @@ public partial class MainWindow : Window
 
     private void ApplyPilotFilter(PilotReportRow row)
     {
-        if (!_filter.ApplyPilotFilter(row, _viewModel.Pilots))
+        if (!_filter.CanApplyPilotFilter(row))
             return;
 
         _hoverTimer.Stop();
         _pendingHoverRow = null;
+
+        _filter.ApplyPilotFilter(row, _viewModel.Pilots);
         RefreshRelationship();
 
         RefreshFilterView();
@@ -980,7 +982,7 @@ public partial class MainWindow : Window
                     _viewModel.Pilots.ReplaceAll(rows);
                 }
 
-                if (_filter.IsPilotFilterActive)
+                if (_filter.HoldFilteredPilot())
                     RefreshRelationship();
 
                 if (filtersCleared)

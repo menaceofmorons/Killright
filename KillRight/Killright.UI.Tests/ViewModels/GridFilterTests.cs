@@ -249,6 +249,20 @@ public sealed class GridFilterTests
         Assert.Equal(new long[] { 1, 2 }, Visible(rows));
     }
 
+    [Fact]
+    public void NewFilter_StartsEmptyAfterAnotherWasFiltered()
+    {
+        var row = Row(1, corp: 10);
+        _filter.Add(row, GridFilterField.Corporation, GridFilterMode.Ignore);
+        _filter.ApplyPilotFilter(row, new[] { row });
+
+        var next = new GridFilter(new PilotHoldState(), _ => false);
+
+        Assert.True(next.IsVisible(row));
+        Assert.False(next.IsPilotFilterActive);
+        Assert.Equal(string.Empty, next.HeaderPrefix(ColumnIds.Corporation));
+    }
+
     [Theory]
     [InlineData(Key.R, ModifierKeys.Control, true)]
     [InlineData(Key.R, ModifierKeys.None, false)]
@@ -338,13 +352,16 @@ public sealed class GridFilterTests
         Assert.False(_filter.ApplyNewScan(scan));
 
         Assert.Equal(new long[] { 1, 3 }, Visible(scan));
-        Assert.Same(newPilot, _hold.Filtered);
+        Assert.Null(_hold.Filtered);
         Assert.Null(_hold.Held);
         Assert.Null(_hold.Hovered);
+
+        Assert.True(_filter.HoldFilteredPilot());
+        Assert.Same(newPilot, _hold.Filtered);
     }
 
     [Fact]
-    public void NewScanWithoutTheFilteredPilot_ClearsEveryFilter()
+    public void NewScanWithoutTheFilteredPilot_ClearsThePilotFilter()
     {
         var pilot = Row(1, corp: 10);
         _filter.ApplyPilotFilter(pilot, new[] { pilot });
@@ -353,6 +370,7 @@ public sealed class GridFilterTests
         Assert.True(_filter.ApplyNewScan(scan));
 
         Assert.False(_filter.IsPilotFilterActive);
+        Assert.False(_filter.HoldFilteredPilot());
         Assert.Null(_hold.Filtered);
         Assert.Equal(new long[] { 2, 3 }, Visible(scan));
     }

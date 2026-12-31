@@ -39,12 +39,15 @@ public sealed class GridFilter
 
     public bool Add(PilotReportRow row, GridFilterField field, GridFilterMode mode) => _state.Add(row, field, mode);
 
+    public bool CanApplyPilotFilter(PilotReportRow pilot) => !_state.IsPilotFilterActive && pilot.CharacterId is not null;
+
     public bool ApplyPilotFilter(PilotReportRow pilot, IEnumerable<PilotReportRow> rows)
     {
-        if (!_state.ApplyPilotFilter(pilot, rows, _isNpcCorporation))
+        if (!CanApplyPilotFilter(pilot))
             return false;
 
         _hold.Hover(null);
+        _state.ApplyPilotFilter(pilot, rows, _isNpcCorporation);
         _hold.SetFiltered(pilot);
         return true;
     }
@@ -71,11 +74,15 @@ public sealed class GridFilter
     {
         _hold.Reset();
 
-        var cleared = _state.IsActive && !_state.RetainForNewScan(rows, _isNpcCorporation);
+        return _state.IsActive && !_state.RetainForNewScan(rows, _isNpcCorporation);
+    }
 
-        if (_state.PilotFilterPilot is { } filterPilot)
-            _hold.SetFiltered(filterPilot);
+    public bool HoldFilteredPilot()
+    {
+        if (_state.PilotFilterPilot is not { } filterPilot)
+            return false;
 
-        return cleared;
+        _hold.SetFiltered(filterPilot);
+        return true;
     }
 }
