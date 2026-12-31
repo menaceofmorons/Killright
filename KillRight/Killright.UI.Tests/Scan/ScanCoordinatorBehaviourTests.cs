@@ -106,6 +106,17 @@ public sealed class ScanCoordinatorBehaviourTests : IDisposable
     }
 
     [Fact]
+    public async Task Scan_NeverCallsTheLastKillmailLookup()
+    {
+        await Scan(Tral, Lukas);
+
+        Assert.NotEmpty(_zkillRequests);
+        Assert.All(_zkillRequests, request => Assert.True(
+            request.Contains("api/stats/", StringComparison.Ordinal) || request.Contains("/pastSeconds/", StringComparison.Ordinal),
+            request));
+    }
+
+    [Fact]
     public async Task UnresolvedPilots_AreDroppedSilently()
     {
         await Scan(Unknown, Lukas, Unanswered);

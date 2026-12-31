@@ -14,12 +14,6 @@ public sealed class InfoSheetLastActivitySourceTests
     }
 
     [Fact]
-    public void MainWindow_ScanPathNeverCallsTheLastKillmailLookup()
-    {
-        Assert.DoesNotContain("GetLastKillmailAsync", Read("MainWindow.xaml.cs"));
-    }
-
-    [Fact]
     public void MainWindow_PopupLoadRowCarriesTheLookupTagAndRequestCounter()
     {
         var source = Read("MainWindow.xaml.cs");
