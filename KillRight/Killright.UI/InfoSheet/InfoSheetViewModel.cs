@@ -250,7 +250,7 @@ public sealed class InfoSheetViewModel : INotifyPropertyChanged
 
         sources.AddRange(failedSources);
 
-        ErrorLine = UiText.FormatErrorLoading(string.Join(", ", sources));
+        ErrorLine = UiText.FormatErrorLoading(string.Join(UiText.InfoSheetSourceSeparator, sources));
         ErrorLineVisibility = Visibility.Visible;
         TitleLines = BuildTitleLines();
         OnPropertyChanged(nameof(TitleLines));

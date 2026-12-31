@@ -49,7 +49,7 @@ public partial class DiagnosticsView : UserControl
 
     private static readonly Dictionary<string, string> DiagnosticQueries = new()
     {
-        ["Pilot Refresh Status"] = """
+        [UiText.DeveloperQueryPilotRefreshStatus] = """
             SELECT character_id,
                    datetime(MAX(kill_time_utc), 'unixepoch') AS latest_killmail_utc,
                    datetime(MAX(cached_at_utc), 'unixepoch') AS latest_cache_write_utc,
@@ -67,7 +67,7 @@ public partial class DiagnosticsView : UserControl
             ORDER BY latest_killmail_utc DESC;
             """,
 
-        ["Latest Killmail Per Pilot"] = """
+        [UiText.DeveloperQueryLatestKillmailPerPilot] = """
             SELECT character_id,
                    datetime(MAX(kill_time_utc), 'unixepoch') AS latest_killmail_utc
             FROM (
@@ -83,7 +83,7 @@ public partial class DiagnosticsView : UserControl
             ORDER BY latest_killmail_utc DESC;
             """,
 
-        ["Killmail Count Per Pilot"] = """
+        [UiText.DeveloperQueryKillmailCountPerPilot] = """
             SELECT character_id,
                    COUNT(*) AS cached_killmails
             FROM (
@@ -98,7 +98,7 @@ public partial class DiagnosticsView : UserControl
             ORDER BY character_id;
             """,
 
-        ["Duplicate Killmail Check"] = """
+        [UiText.DeveloperQueryDuplicateKillmailCheck] = """
             SELECT killmail_id,
                    COUNT(*) AS duplicate_count
             FROM main.zkill_killmails
@@ -106,7 +106,7 @@ public partial class DiagnosticsView : UserControl
             HAVING COUNT(*) > 1;
             """,
 
-        ["Expired Killmail Check"] = "SELECT " + KillmailColumns + """
+        [UiText.DeveloperQueryExpiredKillmailCheck] = "SELECT " + KillmailColumns + """
 
             FROM main.zkill_killmails
             WHERE is_qualifying = 0
@@ -114,14 +114,14 @@ public partial class DiagnosticsView : UserControl
             ORDER BY kill_time_utc DESC;
             """,
 
-        ["Recent Killmail Rows"] = "SELECT " + KillmailColumns + """
+        [UiText.DeveloperQueryRecentKillmailRows] = "SELECT " + KillmailColumns + """
 
             FROM main.zkill_killmails
             ORDER BY kill_time_utc DESC
             LIMIT 100;
             """,
 
-        ["Ship Usage Check"] = """
+        [UiText.DeveloperQueryShipUsageCheck] = """
             SELECT killmail_id,
                    victim_character_id,
                    is_qualifying,
@@ -135,7 +135,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 100;
             """,
 
-        ["Attacker Weapon Type Check"] = """
+        [UiText.DeveloperQueryAttackerWeaponTypeCheck] = """
             SELECT killmail_id,
                    character_id,
                    ship_type_id,
@@ -146,39 +146,39 @@ public partial class DiagnosticsView : UserControl
             LIMIT 100;
             """,
 
-        ["zKill Statistics Cache Rows"] = "SELECT " + StatisticsColumns + """
+        [UiText.DeveloperQueryZKillStatisticsCacheRows] = "SELECT " + StatisticsColumns + """
 
             FROM main.zkill_statistics_cache
             ORDER BY checked_at_utc DESC;
             """,
 
-        ["zKill Statistics Cache Count"] = """
+        [UiText.DeveloperQueryZKillStatisticsCacheCount] = """
             SELECT COUNT(*) AS statistics_cache_rows
             FROM main.zkill_statistics_cache;
             """,
 
-        ["Expired zKill Statistics Cache Rows"] = "SELECT " + StatisticsColumns + """
+        [UiText.DeveloperQueryExpiredZKillStatisticsCacheRows] = "SELECT " + StatisticsColumns + """
 
             FROM main.zkill_statistics_cache
             WHERE checked_at_utc < unixepoch('now', '-30 days')
             ORDER BY checked_at_utc DESC;
             """,
 
-        ["Activity Cache Rows"] = "SELECT " + ActivityColumns + """
+        [UiText.DeveloperQueryActivityCacheRows] = "SELECT " + ActivityColumns + """
 
             FROM main.zkill_activity_cache
             ORDER BY checked_at_utc DESC
             LIMIT 100;
             """,
 
-        ["Identity Cache Rows"] = "SELECT " + IdentityColumns + """
+        [UiText.DeveloperQueryIdentityCacheRows] = "SELECT " + IdentityColumns + """
 
             FROM main.pilot_identity_cache
             ORDER BY cached_at_utc DESC
             LIMIT 100;
             """,
 
-        ["Group Detection: Pairs By Shared Kill Count"] = """
+        [UiText.DeveloperQueryGroupDetectionPairsBySharedKillCount] = """
             SELECT min(a.character_id, b.character_id) AS pilot_a,
                    max(a.character_id, b.character_id) AS pilot_b,
                    COUNT(DISTINCT a.killmail_id) AS shared_kills,
@@ -192,7 +192,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 200;
             """,
 
-        ["Group Detection: After-Split Candidate Pairs"] = """
+        [UiText.DeveloperQueryGroupDetectionAfterSplitCandidatePairs] = """
             WITH shared AS (
                 SELECT min(a.character_id, b.character_id) AS pilot_a,
                        max(a.character_id, b.character_id) AS pilot_b,
@@ -217,7 +217,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 200;
             """,
 
-        ["Group Detection: Gated-Out Pairs (Current Same Corp/Alliance)"] = """
+        [UiText.DeveloperQueryGroupDetectionGatedOutPairsCurrentSameCorpAlliance] = """
             WITH shared AS (
                 SELECT min(a.character_id, b.character_id) AS pilot_a,
                        max(a.character_id, b.character_id) AS pilot_b,
@@ -243,7 +243,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 200;
             """,
 
-        ["Group Detection: Unscanned Hub Candidates"] = """
+        [UiText.DeveloperQueryGroupDetectionUnscannedHubCandidates] = """
             WITH neighbors AS (
                 SELECT a.character_id AS intermediary_character_id,
                        b.character_id AS neighbor_character_id
@@ -262,7 +262,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 200;
             """,
 
-        ["Group Detection: Pairs With Multiple Intermediary Candidates"] = """
+        [UiText.DeveloperQueryGroupDetectionPairsWithMultipleIntermediaryCandidates] = """
             WITH neighbors AS (
                 SELECT a.character_id AS intermediary_character_id,
                        b.character_id AS neighbor_character_id
@@ -296,7 +296,7 @@ public partial class DiagnosticsView : UserControl
             LIMIT 200;
             """,
 
-        ["Group Detection: Top Hub Candidates"] = """
+        [UiText.DeveloperQueryGroupDetectionTopHubCandidates] = """
             SELECT a.character_id AS intermediary_character_id,
                    COUNT(DISTINCT b.character_id) AS distinct_neighbors
             FROM main.zkill_killmail_attackers a
@@ -335,25 +335,29 @@ public partial class DiagnosticsView : UserControl
         _alphaReleaseSchemaLocked = summary.AlphaReleaseSchemaLocked;
         ClearKillmailButton.IsEnabled = !_alphaReleaseSchemaLocked;
 
-        ClockText.Text =
-            $"Current UTC:   {summary.CurrentUtc:yyyy-MM-dd HH:mm:ss} UTC\n" +
-            $"Effective UTC: {summary.EffectiveUtc:yyyy-MM-dd HH:mm:ss} UTC\n" +
-            $"Offset Days:   {summary.OffsetDays:+#;-#;0}";
+        ClockText.Text = string.Format(
+            CultureInfo.CurrentCulture,
+            UiText.DeveloperClockFormat,
+            summary.CurrentUtc,
+            summary.EffectiveUtc,
+            summary.OffsetDays);
 
-        SummaryText.Text =
-            $"Identity Cache Rows:      {summary.IdentityCacheRows}\n" +
-            $"Activity Cache Rows:      {summary.ActivityCacheRows}\n" +
-            $"Recent Killmail Rows:     {summary.RecentKillmailRows}\n" +
-            $"Duplicate Killmail Rows:  {summary.DuplicateKillmailRows}\n" +
-            $"Expired Killmail Rows:    {summary.ExpiredKillmailRows}\n" +
-            $"Schema Version:           {summary.SchemaVersion}\n" +
-            $"Alpha Release Locked:     {summary.AlphaReleaseSchemaLocked}\n" +
-            $"Qualification Threshold (Configured): {summary.QualificationFleetThresholdConfigured}\n" +
-            $"Qualification Threshold (Stored):     {summary.QualificationFleetThresholdStored?.ToString() ?? "(none)"}\n" +
-            $"SDE Build Number:         {summary.SdeBuildNumber?.ToString() ?? "(none)"}\n" +
-            $"SDE Last Checked UTC:     {summary.SdeLastCheckedUtc:yyyy-MM-dd HH:mm:ss} UTC\n" +
-            $"SDE Last Updated UTC:     {summary.SdeLastUpdatedUtc:yyyy-MM-dd HH:mm:ss} UTC\n" +
-            $"SDE Last Check Result:    {summary.SdeLastCheckResult ?? "(none)"}";
+        SummaryText.Text = string.Format(
+            CultureInfo.CurrentCulture,
+            UiText.DeveloperSummaryFormat,
+            summary.IdentityCacheRows,
+            summary.ActivityCacheRows,
+            summary.RecentKillmailRows,
+            summary.DuplicateKillmailRows,
+            summary.ExpiredKillmailRows,
+            summary.SchemaVersion,
+            summary.AlphaReleaseSchemaLocked,
+            summary.QualificationFleetThresholdConfigured,
+            summary.QualificationFleetThresholdStored?.ToString() ?? UiText.DeveloperValueNone,
+            summary.SdeBuildNumber?.ToString() ?? UiText.DeveloperValueNone,
+            summary.SdeLastCheckedUtc,
+            summary.SdeLastUpdatedUtc,
+            summary.SdeLastCheckResult ?? UiText.DeveloperValueNone);
 
         IdentityGrid.ItemsSource = _service.LoadRows("SELECT " + IdentityColumns + """
 
@@ -379,28 +383,25 @@ public partial class DiagnosticsView : UserControl
 
     private static string BuildDiagnosticsText(DiagnosticsSummary summary)
     {
-        return $"""
-               Diagnostic Summary
-               ------------------
-               Current UTC:              {summary.CurrentUtc:yyyy-MM-dd HH:mm:ss} UTC
-               Effective UTC:            {summary.EffectiveUtc:yyyy-MM-dd HH:mm:ss} UTC
-               Offset Days:              {summary.OffsetDays:+#;-#;0}
-
-               Identity Cache Rows:      {summary.IdentityCacheRows}
-               Activity Cache Rows:      {summary.ActivityCacheRows}
-               Recent Killmail Rows:     {summary.RecentKillmailRows}
-               Duplicate Killmail Rows:  {summary.DuplicateKillmailRows}
-               Expired Killmail Rows:    {summary.ExpiredKillmailRows}
-               Schema Version:           {summary.SchemaVersion}
-               Alpha Release Locked:     {summary.AlphaReleaseSchemaLocked}
-               Qualification Threshold (Configured): {summary.QualificationFleetThresholdConfigured}
-               Qualification Threshold (Stored):     {summary.QualificationFleetThresholdStored?.ToString() ?? "(none)"}
-
-               SDE Build Number:         {summary.SdeBuildNumber?.ToString() ?? "(none)"}
-               SDE Last Checked UTC:     {summary.SdeLastCheckedUtc:yyyy-MM-dd HH:mm:ss} UTC
-               SDE Last Updated UTC:     {summary.SdeLastUpdatedUtc:yyyy-MM-dd HH:mm:ss} UTC
-               SDE Last Check Result:    {summary.SdeLastCheckResult ?? "(none)"}
-               """;
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            UiText.DeveloperDiagnosticSummaryFormat,
+            summary.CurrentUtc,
+            summary.EffectiveUtc,
+            summary.OffsetDays,
+            summary.IdentityCacheRows,
+            summary.ActivityCacheRows,
+            summary.RecentKillmailRows,
+            summary.DuplicateKillmailRows,
+            summary.ExpiredKillmailRows,
+            summary.SchemaVersion,
+            summary.AlphaReleaseSchemaLocked,
+            summary.QualificationFleetThresholdConfigured,
+            summary.QualificationFleetThresholdStored?.ToString() ?? UiText.DeveloperValueNone,
+            summary.SdeBuildNumber?.ToString() ?? UiText.DeveloperValueNone,
+            summary.SdeLastCheckedUtc,
+            summary.SdeLastUpdatedUtc,
+            summary.SdeLastCheckResult ?? UiText.DeveloperValueNone);
     }
 
     private void RunSelectedQuery()
@@ -438,7 +439,7 @@ public partial class DiagnosticsView : UserControl
     private string BuildQueryResultText()
     {
         if (QuerySelector.SelectedItem is not string selected)
-            selected = "Diagnostics Query";
+            selected = UiText.DeveloperQueryResultTitle;
 
         var builder = new StringBuilder();
         builder.AppendLine(selected);
@@ -448,7 +449,7 @@ public partial class DiagnosticsView : UserControl
 
         if (_lastQueryRows.Rows.Count == 0)
         {
-            builder.AppendLine("0 rows");
+            builder.AppendLine(UiText.DeveloperQueryResultNoRows);
             return builder.ToString();
         }
 
@@ -489,8 +490,7 @@ public partial class DiagnosticsView : UserControl
                 HubsGrid.ItemsSource = result.Hubs.DefaultView;
 
                 GroupDetectionTimingText.Text =
-                    $"Direct Analysis:  {result.DirectAnalysisDurationMs} ms\n" +
-                    $"Chain Analysis:   {result.ChainAnalysisDurationMs} ms";
+                    UiText.FormatGroupDetectionTiming(result.DirectAnalysisDurationMs, result.ChainAnalysisDurationMs);
             },
             UiText.DeveloperMessageActionGroupDetection,
             EngineFailureLog.Record));

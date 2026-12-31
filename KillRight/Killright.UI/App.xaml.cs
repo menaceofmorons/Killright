@@ -137,7 +137,7 @@ public partial class App : Application
         {
             MessageBox.Show(
                 UiText.UiStateCorrupt,
-                "KillRight",
+                UiText.MessageAppTitle,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -183,8 +183,8 @@ public partial class App : Application
         if (startupResult.Outcome == StartupOutcome.DatabaseRefused)
         {
             MessageBox.Show(
-                "The KillRight database could not be opened. Close any other program or KillRight window using it and start KillRight again.",
-                "KillRight - Database",
+                UiText.MessageDatabaseRefused,
+                UiText.MessageDatabaseTitle,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
@@ -196,14 +196,14 @@ public partial class App : Application
         if (startupResult.Schema is { } schemaCheckResult)
         {
             var message = schemaCheckResult.Outcome == SchemaVersionCheckOutcome.RefusedDowngrade
-                ? $"This database's schema version ({schemaCheckResult.StoredVersion}) is newer than this build supports ({schemaCheckResult.CurrentVersion}). Install a newer version of KillRight to continue."
-                : $"This database's schema version ({schemaCheckResult.StoredVersion}) has no migration path to the version this build requires ({schemaCheckResult.CurrentVersion}).";
+                ? UiText.FormatSchemaNewer(schemaCheckResult.StoredVersion, schemaCheckResult.CurrentVersion)
+                : UiText.FormatSchemaNoMigrationPath(schemaCheckResult.StoredVersion, schemaCheckResult.CurrentVersion);
 
             EngineFailureLog.Record($"Startup refused: {message}");
 
             MessageBox.Show(
                 message,
-                "KillRight - Schema Version",
+                UiText.MessageSchemaTitle,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
@@ -514,7 +514,7 @@ public partial class App : Application
     private static void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
         EngineFailureLog.Record($"Unhandled UI-thread exception: {e.Exception}");
-        MessageBox.Show(e.Exception.ToString(), "KillRight - Unexpected Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show(e.Exception.ToString(), UiText.MessageUnexpectedErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 

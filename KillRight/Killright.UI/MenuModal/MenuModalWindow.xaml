@@ -183,7 +183,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0"
-                                               Text="⠿"
+                                               Text="{x:Static resources:UiText.MenuColumnsDragGlyph}"
                                                Width="20"
                                                VerticalAlignment="Center"
                                                Cursor="SizeAll"
@@ -275,7 +275,7 @@
                 </Grid>
             </TabItem>
             <TabItem x:Name="DeveloperTabItem"
-                     Header="Developer"
+                     Header="{x:Static resources:UiText.MenuTabDeveloper}"
                      Visibility="Collapsed" />
         </TabControl>
     </DockPanel>

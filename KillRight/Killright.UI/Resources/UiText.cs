@@ -1,4 +1,5 @@
 using System.Globalization;
+using Killright.Shared;
 
 namespace Killright.UI.Resources;
 
@@ -325,4 +326,149 @@ public static class UiText
     public static string DeveloperMessageActionClear => Strings.Get("Developer.Message.ActionClear");
     public static string DeveloperMessageActionCopy => Strings.Get("Developer.Message.ActionCopy");
     public static string DeveloperMessageActionQuery => Strings.Get("Developer.Message.ActionQuery");
+    public static string MessageAppTitle => Strings.Get("Message.AppTitle");
+    public static string MessageDatabaseRefused => Strings.Get("Message.DatabaseRefused");
+    public static string MessageDatabaseTitle => Strings.Get("Message.DatabaseRefused.Title");
+    public static string MessageSchemaNewer => Strings.Get("Message.Schema.Newer");
+    public static string MessageSchemaNoMigrationPath => Strings.Get("Message.Schema.NoMigrationPath");
+    public static string MessageSchemaTitle => Strings.Get("Message.Schema.Title");
+    public static string MessageUnexpectedErrorTitle => Strings.Get("Message.UnexpectedError.Title");
+    public static string MenuTabDeveloper => Strings.Get("Menu.Tab.Developer");
+    public static string MenuColumnsDragGlyph => Strings.Get("Menu.Columns.DragGlyph");
+    public static string MenuAppearancePercent => Strings.Get("Menu.Appearance.PercentFormat");
+    public static string MenuIgnoreListTypeCorporation => Strings.Get("Menu.IgnoreList.TypeCorporation");
+    public static string HighlightColourBlue => Strings.Get("Highlight.Colour.Blue");
+    public static string HighlightColourGreen => Strings.Get("Highlight.Colour.Green");
+    public static string HighlightColourPurple => Strings.Get("Highlight.Colour.Purple");
+    public static string HighlightColourOrange => Strings.Get("Highlight.Colour.Orange");
+    public static string HighlightColourPink => Strings.Get("Highlight.Colour.Pink");
+    public static string HighlightColourYellow => Strings.Get("Highlight.Colour.Yellow");
+    public static string HighlightColourTeal => Strings.Get("Highlight.Colour.Teal");
+    public static string HighlightColourGray => Strings.Get("Highlight.Colour.Gray");
+    public static string HighlightDefaultGlyph => Strings.Get("Highlight.DefaultGlyph");
+    public static string PlaceholderEmDash => Strings.Get("Placeholder.EmDash");
+    public static string LastActivityKill => Strings.Get("LastActivity.Kill");
+    public static string LastActivityLoss => Strings.Get("LastActivity.Loss");
+    public static string GridSlashPair => Strings.Get("Grid.Format.SlashPair");
+    public static string GridSpacedSlashPair => Strings.Get("Grid.Format.SpacedSlashPair");
+    public static string GridNameWithGroupCount => Strings.Get("Grid.Format.NameWithGroupCount");
+    public static string GridCodeWithCount => Strings.Get("Grid.Format.CodeWithCount");
+    public static string InfoSheetSourceSeparator => Strings.Get("InfoSheet.SourceSeparator");
+    public static string DeveloperQueryPilotRefreshStatus => Strings.Get("Developer.Query.PilotRefreshStatus");
+    public static string DeveloperQueryLatestKillmailPerPilot => Strings.Get("Developer.Query.LatestKillmailPerPilot");
+    public static string DeveloperQueryKillmailCountPerPilot => Strings.Get("Developer.Query.KillmailCountPerPilot");
+    public static string DeveloperQueryDuplicateKillmailCheck => Strings.Get("Developer.Query.DuplicateKillmailCheck");
+    public static string DeveloperQueryExpiredKillmailCheck => Strings.Get("Developer.Query.ExpiredKillmailCheck");
+    public static string DeveloperQueryRecentKillmailRows => Strings.Get("Developer.Query.RecentKillmailRows");
+    public static string DeveloperQueryShipUsageCheck => Strings.Get("Developer.Query.ShipUsageCheck");
+    public static string DeveloperQueryAttackerWeaponTypeCheck => Strings.Get("Developer.Query.AttackerWeaponTypeCheck");
+    public static string DeveloperQueryZKillStatisticsCacheRows => Strings.Get("Developer.Query.ZKillStatisticsCacheRows");
+    public static string DeveloperQueryZKillStatisticsCacheCount => Strings.Get("Developer.Query.ZKillStatisticsCacheCount");
+    public static string DeveloperQueryExpiredZKillStatisticsCacheRows => Strings.Get("Developer.Query.ExpiredZKillStatisticsCacheRows");
+    public static string DeveloperQueryActivityCacheRows => Strings.Get("Developer.Query.ActivityCacheRows");
+    public static string DeveloperQueryIdentityCacheRows => Strings.Get("Developer.Query.IdentityCacheRows");
+    public static string DeveloperQueryGroupDetectionPairsBySharedKillCount => Strings.Get("Developer.Query.GroupDetectionPairsBySharedKillCount");
+    public static string DeveloperQueryGroupDetectionAfterSplitCandidatePairs => Strings.Get("Developer.Query.GroupDetectionAfterSplitCandidatePairs");
+    public static string DeveloperQueryGroupDetectionGatedOutPairsCurrentSameCorpAlliance => Strings.Get("Developer.Query.GroupDetectionGatedOutPairsCurrentSameCorpAlliance");
+    public static string DeveloperQueryGroupDetectionUnscannedHubCandidates => Strings.Get("Developer.Query.GroupDetectionUnscannedHubCandidates");
+    public static string DeveloperQueryGroupDetectionPairsWithMultipleIntermediaryCandidates => Strings.Get("Developer.Query.GroupDetectionPairsWithMultipleIntermediaryCandidates");
+    public static string DeveloperQueryGroupDetectionTopHubCandidates => Strings.Get("Developer.Query.GroupDetectionTopHubCandidates");
+    public static string DeveloperValueNone => Strings.Get("Developer.Value.None");
+    public static string DeveloperClockFormat => Strings.Get("Developer.ClockFormat");
+    public static string DeveloperSummaryFormat => Strings.Get("Developer.SummaryFormat");
+    public static string DeveloperDiagnosticSummaryFormat => Strings.Get("Developer.DiagnosticSummaryFormat");
+    public static string DeveloperQueryResultTitle => Strings.Get("Developer.QueryResult.Title");
+    public static string DeveloperQueryResultNoRows => Strings.Get("Developer.QueryResult.NoRows");
+    public static string DeveloperGroupTimingFormat => Strings.Get("Developer.GroupTimingFormat");
+    public static string DeveloperDiagnosticComponent => Strings.Get("Developer.Diagnostic.Component");
+    public static string DeveloperDiagnosticValue => Strings.Get("Developer.Diagnostic.Value");
+    public static string DeveloperDiagnosticFailure => Strings.Get("Developer.Diagnostic.Failure");
+    public static string DeveloperDiagnosticHistoricalCapability => Strings.Get("Developer.Diagnostic.HistoricalCapability");
+    public static string DeveloperDiagnosticSurvivability => Strings.Get("Developer.Diagnostic.Survivability");
+    public static string DeveloperDiagnosticLossQuality => Strings.Get("Developer.Diagnostic.LossQuality");
+    public static string DeveloperDiagnosticRecentActivityModifier => Strings.Get("Developer.Diagnostic.RecentActivityModifier");
+    public static string DeveloperDiagnosticSecurityModifier => Strings.Get("Developer.Diagnostic.SecurityModifier");
+    public static string DeveloperDiagnosticScore => Strings.Get("Developer.Diagnostic.Score");
+    public static string DeveloperDiagnosticCoverageStartPresent => Strings.Get("Developer.Diagnostic.CoverageStartPresent");
+    public static string DeveloperDiagnosticObservedDays => Strings.Get("Developer.Diagnostic.ObservedDays");
+    public static string DeveloperDiagnosticCountedKills => Strings.Get("Developer.Diagnostic.CountedKills");
+    public static string DeveloperDiagnosticDailyRate => Strings.Get("Developer.Diagnostic.DailyRate");
+    public static string DeveloperDiagnosticGateRule => Strings.Get("Developer.Diagnostic.GateRule");
+    public static string DeveloperDiagnosticGateCap => Strings.Get("Developer.Diagnostic.GateCap");
+    public static string DeveloperDiagnosticFloorApplied => Strings.Get("Developer.Diagnostic.FloorApplied");
+    public static string DeveloperDiagnosticPilotA => Strings.Get("Developer.Diagnostic.PilotA");
+    public static string DeveloperDiagnosticPilotB => Strings.Get("Developer.Diagnostic.PilotB");
+    public static string DeveloperDiagnosticQualifies => Strings.Get("Developer.Diagnostic.Qualifies");
+    public static string DeveloperDiagnosticGatedByCurrentMembership => Strings.Get("Developer.Diagnostic.GatedByCurrentMembership");
+    public static string DeveloperDiagnosticAfterSplitBranch => Strings.Get("Developer.Diagnostic.AfterSplitBranch");
+    public static string DeveloperDiagnosticCountedSharedKills => Strings.Get("Developer.Diagnostic.CountedSharedKills");
+    public static string DeveloperDiagnosticSplitBonusApplied => Strings.Get("Developer.Diagnostic.SplitBonusApplied");
+    public static string DeveloperDiagnosticGangQuality => Strings.Get("Developer.Diagnostic.GangQuality");
+    public static string DeveloperDiagnosticSampleFactor => Strings.Get("Developer.Diagnostic.SampleFactor");
+    public static string DeveloperDiagnosticStrength => Strings.Get("Developer.Diagnostic.Strength");
+    public static string DeveloperDiagnosticConfidence => Strings.Get("Developer.Diagnostic.Confidence");
+    public static string DeveloperDiagnosticLastCountedKillTimeUtc => Strings.Get("Developer.Diagnostic.LastCountedKillTimeUtc");
+    public static string DeveloperDiagnosticContributingKillmails => Strings.Get("Developer.Diagnostic.ContributingKillmails");
+    public static string DeveloperDiagnosticPilotC => Strings.Get("Developer.Diagnostic.PilotC");
+    public static string DeveloperDiagnosticIntermediaryPilot => Strings.Get("Developer.Diagnostic.IntermediaryPilot");
+    public static string DeveloperDiagnosticIntermediaryInScan => Strings.Get("Developer.Diagnostic.IntermediaryInScan");
+    public static string DeveloperDiagnosticLinkAbCountedSharedKills => Strings.Get("Developer.Diagnostic.LinkAbCountedSharedKills");
+    public static string DeveloperDiagnosticLinkAbStrength => Strings.Get("Developer.Diagnostic.LinkAbStrength");
+    public static string DeveloperDiagnosticLinkAbConfidence => Strings.Get("Developer.Diagnostic.LinkAbConfidence");
+    public static string DeveloperDiagnosticLinkCbCountedSharedKills => Strings.Get("Developer.Diagnostic.LinkCbCountedSharedKills");
+    public static string DeveloperDiagnosticLinkCbStrength => Strings.Get("Developer.Diagnostic.LinkCbStrength");
+    public static string DeveloperDiagnosticLinkCbConfidence => Strings.Get("Developer.Diagnostic.LinkCbConfidence");
+    public static string DeveloperDiagnosticChainAgeDays => Strings.Get("Developer.Diagnostic.ChainAgeDays");
+    public static string DeveloperDiagnosticChainStrengthForThisIntermediary => Strings.Get("Developer.Diagnostic.ChainStrengthForThisIntermediary");
+    public static string DeveloperDiagnosticIsStrongestIntermediaryForPair => Strings.Get("Developer.Diagnostic.IsStrongestIntermediaryForPair");
+    public static string DeveloperDiagnosticPairDistinctIntermediaryCount => Strings.Get("Developer.Diagnostic.PairDistinctIntermediaryCount");
+    public static string DeveloperDiagnosticPairIntermediaryBonus => Strings.Get("Developer.Diagnostic.PairIntermediaryBonus");
+    public static string DeveloperDiagnosticPairChainConfidence => Strings.Get("Developer.Diagnostic.PairChainConfidence");
+    public static string DeveloperDiagnosticScannedPilotsLinkedCount => Strings.Get("Developer.Diagnostic.ScannedPilotsLinkedCount");
+    public static string DeveloperDiagnosticNoResponse => Strings.Get("Developer.Diagnostic.NoResponse");
+    public static string DeveloperDiagnosticSame => Strings.Get("Developer.Diagnostic.Same");
+    public static string DeveloperDiagnosticNotSame => Strings.Get("Developer.Diagnostic.NotSame");
+    public static string DeveloperDiagnosticKillmailFormat => Strings.Get("Developer.Diagnostic.KillmailFormat");
+    public static string DeveloperDiagnosticKillmailSeparator => Strings.Get("Developer.Diagnostic.KillmailSeparator");
+
+    public static string FormatSchemaNewer(int storedVersion, int currentVersion) =>
+        string.Format(CultureInfo.CurrentCulture, MessageSchemaNewer, storedVersion, currentVersion);
+
+    public static string FormatSchemaNoMigrationPath(int storedVersion, int currentVersion) =>
+        string.Format(CultureInfo.CurrentCulture, MessageSchemaNoMigrationPath, storedVersion, currentVersion);
+
+    public static string FormatPercent(int percent) =>
+        string.Format(CultureInfo.CurrentCulture, MenuAppearancePercent, percent);
+
+    public static string EntityTypeName(IgnoreEntryType type) => type switch
+    {
+        IgnoreEntryType.Pilot => MenuIgnoreListTypePilot,
+        IgnoreEntryType.Corporation => MenuIgnoreListTypeCorporation,
+        IgnoreEntryType.Alliance => MenuIgnoreListTypeAlliance,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+    };
+
+    public static string FormatSlashPair(string first, string second) =>
+        string.Format(CultureInfo.CurrentCulture, GridSlashPair, first, second);
+
+    public static string FormatSpacedSlashPair(string first, string second) =>
+        string.Format(CultureInfo.CurrentCulture, GridSpacedSlashPair, first, second);
+
+    public static string FormatNameWithGroupCount(string name, int count) =>
+        string.Format(CultureInfo.CurrentCulture, GridNameWithGroupCount, name, count);
+
+    public static string FormatCodeWithCount(string code, int count) =>
+        string.Format(CultureInfo.CurrentCulture, GridCodeWithCount, code, count);
+
+    public static string FormatGroupDetectionTiming(long directMilliseconds, long chainMilliseconds) =>
+        string.Format(CultureInfo.CurrentCulture, DeveloperGroupTimingFormat, directMilliseconds, chainMilliseconds);
+
+    public static string FormatDiagnosticKillmail(long killmailId, string killTimeUtc, bool isSame, long attackerCount) =>
+        string.Format(
+            CultureInfo.CurrentCulture,
+            DeveloperDiagnosticKillmailFormat,
+            killmailId,
+            killTimeUtc,
+            isSame ? DeveloperDiagnosticSame : DeveloperDiagnosticNotSame,
+            attackerCount);
 }

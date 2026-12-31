@@ -76,12 +76,12 @@ public static class PilotReportRowFactory
             AlliancePlain = GetAllianceDisplay(pilot),
             FactionId = pilot.FactionId,
             FactionWarfare = FormatFactionWarfare(pilot.FactionId, 1),
-            Style = $"{StyleLetterCodeFormatter.FormatGeneral(generalResult.Classification, generalResult.IsPodder)}/{StyleLetterCodeFormatter.FormatRecent(recentStyle, recentIsPodder)}",
+            Style = UiText.FormatSlashPair(StyleLetterCodeFormatter.FormatGeneral(generalResult.Classification, generalResult.IsPodder), StyleLetterCodeFormatter.FormatRecent(recentStyle, recentIsPodder)),
             GeneralStyle = StyleDisplayFormatter.Format(generalResult.Classification, generalResult.IsPodder),
             RecentStyle = StyleDisplayFormatter.Format(recentStyle, recentIsPodder),
             GeneralStyleClassification = generalResult.Classification,
             RecentStyleClassification = recentStyle,
-            Week = $"{FormatWeekSideValue(activity?.HasPublicActivityData, activity?.KillsWeek)}/{FormatWeekSideValue(activity?.HasPublicActivityData, activity?.SoloWeek)}",
+            Week = UiText.FormatSlashPair(FormatWeekSideValue(activity?.HasPublicActivityData, activity?.KillsWeek), FormatWeekSideValue(activity?.HasPublicActivityData, activity?.SoloWeek)),
             Kills = FormatActivityValue(activity?.HasPublicActivityData, activity?.KillsWeek),
             Solos = FormatActivityValue(activity?.HasPublicActivityData, activity?.SoloWeek),
             LastKill = lastKillAge is { } age ? FormatKillAge(age) : UiText.PlaceholderDash,
@@ -104,7 +104,7 @@ public static class PilotReportRowFactory
         if (code is null)
             return UiText.PlaceholderDash;
 
-        return sameFactionCount >= 2 ? $"{code} ({sameFactionCount})" : code;
+        return sameFactionCount >= 2 ? UiText.FormatCodeWithCount(code, sameFactionCount) : code;
     }
 
     private static string GetPilotName(Pilot pilot)

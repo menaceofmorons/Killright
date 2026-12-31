@@ -109,7 +109,7 @@ public partial class MenuModalWindow : Window
 
         var percent = _opacityPreview.Preview((int)Math.Round(e.NewValue));
         _workingState = _workingState with { BackgroundOpacityPercent = percent };
-        BackgroundOpacityValueText.Text = $"{percent} %";
+        BackgroundOpacityValueText.Text = UiText.FormatPercent(percent);
     }
 
     private void ShowBackgroundOpacity()
@@ -117,7 +117,7 @@ public partial class MenuModalWindow : Window
         var wasInitializing = _initializing;
         _initializing = true;
         BackgroundOpacitySlider.Value = _workingState.BackgroundOpacityPercent;
-        BackgroundOpacityValueText.Text = $"{_workingState.BackgroundOpacityPercent} %";
+        BackgroundOpacityValueText.Text = UiText.FormatPercent(_workingState.BackgroundOpacityPercent);
         _initializing = wasInitializing;
         _opacityPreview.Preview(_workingState.BackgroundOpacityPercent);
     }
@@ -333,7 +333,7 @@ public partial class MenuModalWindow : Window
                 Id = entry.Id,
                 Type = entry.Type,
                 Name = entry.Name,
-                TypeLabel = entry.Type == IgnoreEntryType.Corporation ? UiText.MenuIgnoreListTypeCorp : entry.Type.ToString()
+                TypeLabel = entry.Type == IgnoreEntryType.Corporation ? UiText.MenuIgnoreListTypeCorp : UiText.EntityTypeName(entry.Type)
             })
             .ToList();
     }
@@ -427,7 +427,7 @@ public partial class MenuModalWindow : Window
 
             if (resolved is null)
             {
-                ShowIgnoreListMessage(UiText.FormatEsiUnresolved(name, type.ToString()));
+                ShowIgnoreListMessage(UiText.FormatEsiUnresolved(name, UiText.EntityTypeName(type)));
                 return;
             }
 

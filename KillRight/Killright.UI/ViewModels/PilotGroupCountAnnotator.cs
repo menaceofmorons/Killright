@@ -17,10 +17,10 @@ public static class PilotGroupCountAnnotator
     private static void AnnotateSameGroups(PilotReportRow row, SameGroupCounts counts)
     {
         if (counts.Alliance >= 2)
-            row.Alliance = $"{row.Alliance} [{counts.Alliance}]";
+            row.Alliance = UiText.FormatNameWithGroupCount(row.Alliance, counts.Alliance);
 
         if (counts.Corporation >= 2)
-            row.Corporation = $"{row.Corporation} [{counts.Corporation}]";
+            row.Corporation = UiText.FormatNameWithGroupCount(row.Corporation, counts.Corporation);
 
         row.FactionWarfare = PilotReportRowFactory.FormatFactionWarfare(row.FactionId, counts.Faction);
     }
@@ -32,7 +32,7 @@ public static class PilotGroupCountAnnotator
             var directCount = row.GroupRelationships.Count(relationship => relationship.LinkType == RelationshipLinkType.Direct);
             var chainCount = row.GroupRelationships.Count(relationship => relationship.LinkType == RelationshipLinkType.Chain);
 
-            row.Group = $"{FormatGroupCount(directCount)}/{FormatGroupCount(chainCount)}";
+            row.Group = UiText.FormatSlashPair(FormatGroupCount(directCount), FormatGroupCount(chainCount));
         }
     }
 
