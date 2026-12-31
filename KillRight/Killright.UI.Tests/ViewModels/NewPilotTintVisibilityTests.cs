@@ -73,7 +73,7 @@ public sealed class NewPilotTintVisibilityTests
         var (hovered, _, newUnrelated, rows) = Build();
         Show(rows, hovered);
 
-        RelationshipHighlightCalculator.ApplyTints(rows, new PilotReportRow(), _ => false, PilotColor, RelatedColor, Opacity);
+        RelationshipHighlightCalculator.ClearTints(rows);
 
         Assert.Equal(RowBackgroundKind.NewPilot, newUnrelated.RowBackgroundKind);
     }
