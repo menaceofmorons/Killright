@@ -142,7 +142,7 @@ mod tests {
                 "chainStrengthMaximum": 75,
                 "intermediaryBonus": {"perAdditional": 10, "maximum": 30}
             },
-            "style": {"blobMinimumAverageAttackers": 5, "fleetMinimumAverageAttackers": 11, "podderMinimumSharePercent": 35, "podderMinimumKillCount": 5, "recentSoloSharePercent": 60}
+            "style": {"blobMinimumAverageAttackers": 5, "fleetMinimumAverageAttackers": 11, "podderMinimumSharePercent": 35, "podderMinimumKillCount": 5, "recentSoloSharePercent": 60, "recentVictimKillLossRatio": 0.2, "recentVictimSoloLossRatio": 0.7}
         }"#
     }
 
@@ -471,6 +471,65 @@ mod tests {
             "\"recentSoloSharePercent\": 101"
         )
         .is_err());
+    }
+
+    #[test]
+    fn load_engine_settings_from_path_reads_recent_victim_ratios() {
+        let settings = load_with_replacement(
+            "victim-ratios",
+            "\"recentVictimKillLossRatio\": 0.2, \"recentVictimSoloLossRatio\": 0.7",
+            "\"recentVictimKillLossRatio\": 1.5, \"recentVictimSoloLossRatio\": 0.4",
+        )
+        .unwrap();
+
+        assert_eq!(settings.style.recent_victim_kill_loss_ratio, 1.5);
+        assert_eq!(settings.style.recent_victim_solo_loss_ratio, 0.4);
+    }
+
+    #[test]
+    fn load_engine_settings_from_path_rejects_missing_or_invalid_recent_victim_ratios() {
+        for (label, from, to, key) in [
+            (
+                "no-victim-kill-loss",
+                ", \"recentVictimKillLossRatio\": 0.2",
+                "",
+                "recentVictimKillLossRatio",
+            ),
+            (
+                "negative-victim-kill-loss",
+                "\"recentVictimKillLossRatio\": 0.2",
+                "\"recentVictimKillLossRatio\": -0.1",
+                "recentVictimKillLossRatio",
+            ),
+            (
+                "text-victim-kill-loss",
+                "\"recentVictimKillLossRatio\": 0.2",
+                "\"recentVictimKillLossRatio\": \"low\"",
+                "invalid type",
+            ),
+            (
+                "no-victim-solo-loss",
+                ", \"recentVictimSoloLossRatio\": 0.7",
+                "",
+                "recentVictimSoloLossRatio",
+            ),
+            (
+                "negative-victim-solo-loss",
+                "\"recentVictimSoloLossRatio\": 0.7",
+                "\"recentVictimSoloLossRatio\": -0.1",
+                "recentVictimSoloLossRatio",
+            ),
+            (
+                "huge-victim-solo-loss",
+                "\"recentVictimSoloLossRatio\": 0.7",
+                "\"recentVictimSoloLossRatio\": 1.1",
+                "recentVictimSoloLossRatio",
+            ),
+        ] {
+            let error = load_with_replacement(label, from, to).err().unwrap();
+
+            assert!(error.contains(key), "{label}: {error}");
+        }
     }
 
     #[test]

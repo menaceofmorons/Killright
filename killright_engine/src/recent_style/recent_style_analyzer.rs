@@ -40,7 +40,7 @@ pub fn analyze_recent_style(
 
     let recent_style = if analyzed_killmails == 0 {
         STYLE_INACTIVE.to_string()
-    } else if is_recent_victim(kill_count, loss_count, solo_losses) {
+    } else if is_recent_victim(kill_count, loss_count, solo_losses, style_configuration) {
         STYLE_VICTIM.to_string()
     } else if kill_count > 0 {
         classify_kill_style(&kills, style_configuration)
@@ -84,7 +84,12 @@ fn is_recent_podder(
     share_percent >= style_configuration.podder_minimum_share_percent
 }
 
-fn is_recent_victim(kill_count: usize, loss_count: usize, solo_losses: usize) -> bool {
+fn is_recent_victim(
+    kill_count: usize,
+    loss_count: usize,
+    solo_losses: usize,
+    style_configuration: &StyleConfiguration,
+) -> bool {
     if loss_count == 0 {
         return false;
     }
@@ -92,7 +97,8 @@ fn is_recent_victim(kill_count: usize, loss_count: usize, solo_losses: usize) ->
     let kill_loss_ratio = kill_count as f64 / loss_count as f64;
     let solo_loss_ratio = solo_losses as f64 / loss_count as f64;
 
-    kill_loss_ratio <= 0.2 && solo_loss_ratio >= 0.7
+    kill_loss_ratio <= style_configuration.recent_victim_kill_loss_ratio
+        && solo_loss_ratio >= style_configuration.recent_victim_solo_loss_ratio
 }
 
 #[cfg(test)]
@@ -106,6 +112,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         }
     }
 
@@ -240,6 +248,49 @@ mod tests {
         );
 
         assert_ne!(result.recent_style, STYLE_VICTIM);
+    }
+
+    fn victim_boundary_window() -> Vec<RecentKillmailInput> {
+        let solo = (0..7).map(|id| loss(100 + id, 1, true, Some(999999)));
+        let grouped = (0..3).map(|id| loss(200 + id, 4, false, Some(999999)));
+
+        std::iter::once(kill(1, 4, false, Some(33468)))
+            .chain(std::iter::once(kill(2, 4, false, Some(33468))))
+            .chain(solo)
+            .chain(grouped)
+            .collect()
+    }
+
+    #[test]
+    fn victim_boundaries_are_inclusive_at_the_configured_ratios() {
+        let result =
+            analyze_recent_style(request(victim_boundary_window()), &style_configuration());
+
+        assert_eq!(result.recent_style, STYLE_VICTIM);
+    }
+
+    #[test]
+    fn victim_kill_loss_boundary_moves_with_the_setting() {
+        let lowered = StyleConfiguration {
+            recent_victim_kill_loss_ratio: 0.19,
+            ..style_configuration()
+        };
+
+        let result = analyze_recent_style(request(victim_boundary_window()), &lowered);
+
+        assert_eq!(result.recent_style, STYLE_GANG);
+    }
+
+    #[test]
+    fn victim_solo_loss_boundary_moves_with_the_setting() {
+        let raised = StyleConfiguration {
+            recent_victim_solo_loss_ratio: 0.71,
+            ..style_configuration()
+        };
+
+        let result = analyze_recent_style(request(victim_boundary_window()), &raised);
+
+        assert_eq!(result.recent_style, STYLE_GANG);
     }
 
     #[test]

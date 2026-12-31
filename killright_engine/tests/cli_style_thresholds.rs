@@ -47,7 +47,7 @@ const SETTINGS_TEMPLATE: &str = r#"{
         "chainStrengthMaximum": 75,
         "intermediaryBonus": {"perAdditional": 10, "maximum": 30}
     },
-    "style": {"blobMinimumAverageAttackers": BLOB, "fleetMinimumAverageAttackers": 11, "podderMinimumSharePercent": 35, "podderMinimumKillCount": 5, "recentSoloSharePercent": 60}
+    "style": {"blobMinimumAverageAttackers": BLOB, "fleetMinimumAverageAttackers": 11, "podderMinimumSharePercent": 35, "podderMinimumKillCount": 5, "recentSoloSharePercent": 60, "recentVictimKillLossRatio": 0.2, "recentVictimSoloLossRatio": 0.7}
 }"#;
 
 const REQUEST: &str = r#"{"character_id":42,"killmails":[

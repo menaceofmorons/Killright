@@ -12,6 +12,10 @@ pub struct StyleConfiguration {
     pub podder_minimum_kill_count: i64,
     #[serde(rename = "recentSoloSharePercent")]
     pub recent_solo_share_percent: f64,
+    #[serde(rename = "recentVictimKillLossRatio")]
+    pub recent_victim_kill_loss_ratio: f64,
+    #[serde(rename = "recentVictimSoloLossRatio")]
+    pub recent_victim_solo_loss_ratio: f64,
 }
 
 pub(crate) fn validate_style_configuration(
@@ -42,6 +46,22 @@ pub(crate) fn validate_style_configuration(
         ));
     }
 
+    if !(configuration.recent_victim_kill_loss_ratio.is_finite()
+        && configuration.recent_victim_kill_loss_ratio >= 0.0)
+    {
+        return Err(format!(
+            "recentVictimKillLossRatio must be at least 0; actual value was {}",
+            configuration.recent_victim_kill_loss_ratio
+        ));
+    }
+
+    if !(0.0..=1.0).contains(&configuration.recent_victim_solo_loss_ratio) {
+        return Err(format!(
+            "recentVictimSoloLossRatio must be from 0 to 1; actual value was {}",
+            configuration.recent_victim_solo_loss_ratio
+        ));
+    }
+
     Ok(())
 }
 
@@ -57,6 +77,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         };
 
         assert!(validate_style_configuration(&configuration).is_ok());
@@ -70,6 +92,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         };
 
         assert!(validate_style_configuration(&configuration).is_err());
@@ -84,6 +108,8 @@ mod tests {
                 podder_minimum_share_percent: 35.0,
                 podder_minimum_kill_count: 5,
                 recent_solo_share_percent: share,
+                recent_victim_kill_loss_ratio: 0.2,
+                recent_victim_solo_loss_ratio: 0.7,
             };
 
             assert!(
@@ -101,6 +127,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         };
 
         assert!(validate_style_configuration(&configuration).is_err());

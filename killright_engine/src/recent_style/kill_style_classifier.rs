@@ -47,6 +47,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         }
     }
 
@@ -148,6 +150,8 @@ mod tests {
             podder_minimum_share_percent: 35.0,
             podder_minimum_kill_count: 5,
             recent_solo_share_percent: 60.0,
+            recent_victim_kill_loss_ratio: 0.2,
+            recent_victim_solo_loss_ratio: 0.7,
         };
 
         let result = classify_kill_style(&[kill(4, false), kill(4, false)], &configured);

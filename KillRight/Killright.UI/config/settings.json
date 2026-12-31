@@ -51,6 +51,8 @@
     "podderMinimumSharePercent": 35,
     "podderMinimumKillCount": 5,
     "recentSoloSharePercent": 60,
+    "recentVictimKillLossRatio": 0.2,
+    "recentVictimSoloLossRatio": 0.7,
     "generalVictimKillLossRatio": 0.2,
     "generalVictimSoloLossRatio": 0.7,
     "generalSoloRatioPercent": 60,
