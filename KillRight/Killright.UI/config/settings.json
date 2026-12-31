@@ -1,6 +1,6 @@
 {
   "recentWindowDays": 14,
-  "backupRotationCount": 5,
+  "backupRotationCount": 3,
   "qualificationFleetThreshold": 11,
   "threatBands": [
     { "minimumScore": 1, "maximumScore": 20 },
