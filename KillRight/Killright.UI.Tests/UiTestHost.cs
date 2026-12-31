@@ -57,6 +57,8 @@ internal sealed class UiTestHost : IDisposable
 
     public FakeZkillClient Zkill { get; } = new();
 
+    public string Root => _root;
+
     public static void Run(Action<UiTestHost> test, bool developer = false, bool timing = false) => Sta.Run(() =>
     {
         using var host = new UiTestHost(developer, timing);
@@ -112,18 +114,31 @@ internal sealed class UiTestHost : IDisposable
         return arguments;
     }
 
-    public static void WithControlKeyDown(Action action)
+    public static void Press(Window window, Key key)
+    {
+        var source = PresentationSource.FromVisual(window);
+        Assert.NotNull(source);
+        window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+    }
+
+    public static void WithControlKeyDown(Action action) => WithKeysDown(ModifierKeys.Control, action, 0x11, 0xA2);
+
+    public static void WithControlShiftKeysDown(Action action) =>
+        WithKeysDown(ModifierKeys.Control | ModifierKeys.Shift, action, 0x11, 0xA2, 0x10, 0xA0);
+
+    private static void WithKeysDown(ModifierKeys expected, Action action, params int[] virtualKeys)
     {
         var previous = new byte[256];
         Assert.True(GetKeyboardState(previous));
         var pressed = (byte[])previous.Clone();
-        pressed[0x11] = 0x80;
-        pressed[0xA2] = 0x80;
+
+        foreach (var virtualKey in virtualKeys)
+            pressed[virtualKey] = 0x80;
 
         try
         {
             Assert.True(SetKeyboardState(pressed));
-            Assert.Equal(ModifierKeys.Control, Keyboard.Modifiers);
+            Assert.Equal(expected, Keyboard.Modifiers);
             action();
         }
         finally
@@ -214,32 +229,32 @@ internal sealed class UiTestHost : IDisposable
             new FakeNativeLibrary(),
             _ => { });
 
-        Set(nameof(App.Settings), settings);
-        Set(nameof(App.DeveloperFlag), flag);
-        Set(nameof(App.ScanTiming), new ScanTimingGate(flag, timing, Path.Combine(_root, "timing.csv")));
-        Set(nameof(App.UiState), new UiStateStore(Path.Combine(_root, "ui-state.json")));
-        Set(nameof(App.Database), database);
-        Set(nameof(App.SdeReferenceDataStore), reference);
-        Set(nameof(App.RecentKillmailCache), recentKillmails);
-        Set(nameof(App.zKillStatisticsCache), statistics);
-        Set(nameof(App.PilotIdentityCache), identities);
-        Set(nameof(App.EngineRuntime), engine);
-        Set(nameof(App.EngineInputReader), new EngineInputReader(database, reference));
-        Set(nameof(App.InfoSheetReader), new InfoSheetReader(
+        Replace(nameof(App.Settings), settings);
+        Replace(nameof(App.DeveloperFlag), flag);
+        Replace(nameof(App.ScanTiming), new ScanTimingGate(flag, timing, Path.Combine(_root, "timing.csv")));
+        Replace(nameof(App.UiState), new UiStateStore(Path.Combine(_root, "ui-state.json")));
+        Replace(nameof(App.Database), database);
+        Replace(nameof(App.SdeReferenceDataStore), reference);
+        Replace(nameof(App.RecentKillmailCache), recentKillmails);
+        Replace(nameof(App.zKillStatisticsCache), statistics);
+        Replace(nameof(App.PilotIdentityCache), identities);
+        Replace(nameof(App.EngineRuntime), engine);
+        Replace(nameof(App.EngineInputReader), new EngineInputReader(database, reference));
+        Replace(nameof(App.InfoSheetReader), new InfoSheetReader(
             identities,
             statistics,
             reference,
             Zkill,
             new PilotLastKillmailCache(database),
             recentKillmails));
-        Set(nameof(App.PurgeScheduler), new KillmailPurgeScheduler(recentKillmails, settings.Purge.MinimumInterval));
-        Set(nameof(App.IdleCheckpointScheduler), new IdleCheckpointScheduler(
+        Replace(nameof(App.PurgeScheduler), new KillmailPurgeScheduler(recentKillmails, settings.Purge.MinimumInterval));
+        Replace(nameof(App.IdleCheckpointScheduler), new IdleCheckpointScheduler(
             TimeSpan.FromHours(1),
             database.HasPendingWal,
             database.Checkpoint));
     }
 
-    private void Set(string name, object value)
+    public void Replace(string name, object value)
     {
         var property = typeof(App).GetProperty(name, BindingFlags.Public | BindingFlags.Static)!;
         _previousStatics.TryAdd(property, property.GetValue(null));
