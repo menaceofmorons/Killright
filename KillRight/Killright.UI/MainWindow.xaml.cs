@@ -97,34 +97,20 @@ public partial class MainWindow : Window
             exception => EngineFailureLog.Record($"scan failed: {exception}"));
         App.ScanCoordinator = _scanIntake.Coordinator;
 
-        var initial = App.UiState.Current;
-        Topmost = initial.AlwaysOnTop;
-        Width = initial.WindowWidth;
-        Height = initial.WindowHeight;
-
-        if (App.UiState.IsUsingDefaults)
-        {
-            var workArea = SystemParameters.WorkArea;
-            (Left, Top) = WindowBoundsCalculator.CenterOn(
-                workArea.Left,
-                workArea.Top,
-                workArea.Width,
-                workArea.Height,
-                initial.WindowWidth,
-                initial.WindowHeight);
-        }
-        else
-        {
-            (Left, Top) = WindowBoundsCalculator.ClampToVirtualScreen(
-                initial.WindowLeft,
-                initial.WindowTop,
-                initial.WindowWidth,
-                initial.WindowHeight,
+        var initial = UiStateDefaults.WithStartupBounds(
+            App.UiState.Current,
+            App.UiState.IsUsingDefaults,
+            SystemParameters.WorkArea,
+            new Rect(
                 SystemParameters.VirtualScreenLeft,
                 SystemParameters.VirtualScreenTop,
                 SystemParameters.VirtualScreenWidth,
-                SystemParameters.VirtualScreenHeight);
-        }
+                SystemParameters.VirtualScreenHeight));
+        Topmost = initial.AlwaysOnTop;
+        Width = initial.WindowWidth;
+        Height = initial.WindowHeight;
+        Left = initial.WindowLeft;
+        Top = initial.WindowTop;
 
         _columnsById = new Dictionary<string, DataGridColumn>
         {
