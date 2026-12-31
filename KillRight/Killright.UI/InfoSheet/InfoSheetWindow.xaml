@@ -109,9 +109,6 @@
             </Grid>
 
             <StackPanel Visibility="{Binding DeveloperFieldsVisibility}" Margin="0,6,0,0">
-                <TextBlock Foreground="{DynamicResource Brush.Text.Primary}">
-                    <Run Text="{x:Static resources:UiText.InfoSheetLabelVerify}" FontWeight="Bold" /><Run Text="{Binding VerifyValue, Mode=OneWay}" />
-                </TextBlock>
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Primary}">
                     <Run Text="{x:Static resources:UiText.InfoSheetLabelNotes}" FontWeight="Bold" /><Run Text="{Binding NotesValue, Mode=OneWay}" />
                 </TextBlock>

@@ -24,7 +24,6 @@ public static class ColumnIds
 {
     public const string Pilot = "Pilot";
     public const string Relationship = "Relationship";
-    public const string Verify = "Verify";
     public const string Threat = "Threat";
     public const string SecurityStatus = "SecurityStatus";
     public const string Group = "Group";
@@ -150,8 +149,7 @@ public static class UiStateDefaults
         (ColumnIds.Alliance, 210d, UiText.ColumnsLabelAlliance, false, true),
         (ColumnIds.FactionWarfare, 60d, UiText.ColumnsLabelFactionWarfare, false, true),
         (ColumnIds.LastActive, 90d, UiText.ColumnsLabelLastKill, false, true),
-        (ColumnIds.Notes, 260d, UiText.ColumnsLabelNotes, true, false),
-        (ColumnIds.Verify, 70d, UiText.ColumnsLabelVerify, true, false)
+        (ColumnIds.Notes, 260d, UiText.ColumnsLabelNotes, true, false)
     };
 
     private static readonly IReadOnlyList<(string FirstRetiredId, string SecondRetiredId, string MergedId)> RetiredColumnMigrations = new[]

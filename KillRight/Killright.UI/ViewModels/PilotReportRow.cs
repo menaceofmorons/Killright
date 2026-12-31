@@ -23,7 +23,6 @@ public class PilotReportRow : INotifyPropertyChanged
     public string Pilot { get; set; } = string.Empty;
     public bool EngineAnalysisFailed { get; set; }
     public bool DataRetrievalFailed { get; set; }
-    public string Verify { get; set; } = string.Empty;
     public string Threat { get; set; } = string.Empty;
     public string SecurityStatus { get; set; } = string.Empty;
     public string Group { get; set; } = string.Empty;

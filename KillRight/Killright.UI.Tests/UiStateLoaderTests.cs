@@ -200,7 +200,7 @@ public class UiStateLoaderTests
             {
                 Columns = new[]
                 {
-                    new ColumnState { Id = ColumnIds.Verify, DisplayIndex = 0, Width = 80, Visible = false },
+                    new ColumnState { Id = ColumnIds.Notes, DisplayIndex = 0, Width = 80, Visible = false },
                     new ColumnState { Id = ColumnIds.Pilot, DisplayIndex = 1, Width = 190, Visible = true }
                 }
             };
@@ -210,10 +210,10 @@ public class UiStateLoaderTests
 
             Assert.False(result.WasCorrupt);
             Assert.Equal(2, result.State.Columns.Count);
-            var verify = result.State.Columns.Single(column => column.Id == ColumnIds.Verify);
-            Assert.Equal(0, verify.DisplayIndex);
-            Assert.Equal(80, verify.Width);
-            Assert.False(verify.Visible);
+            var notes = result.State.Columns.Single(column => column.Id == ColumnIds.Notes);
+            Assert.Equal(0, notes.DisplayIndex);
+            Assert.Equal(80, notes.Width);
+            Assert.False(notes.Visible);
         }
         finally
         {

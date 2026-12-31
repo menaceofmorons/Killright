@@ -44,7 +44,6 @@
   <data name="Grid.ColumnHeader.Alliance" xml:space="preserve"><value>Alliance</value></data>
   <data name="Grid.ColumnHeader.LastKill" xml:space="preserve"><value>Last Kill</value></data>
   <data name="Grid.ColumnHeader.Notes" xml:space="preserve"><value>Notes</value></data>
-  <data name="Grid.ColumnHeader.Verify" xml:space="preserve"><value>Verify</value></data>
   <data name="Grid.ColumnHeader.Group" xml:space="preserve"><value>Group</value></data>
   <data name="Grid.ContextMenu.Hide" xml:space="preserve"><value>Hide</value></data>
   <data name="Grid.ColumnTitle.Short.Threat" xml:space="preserve"><value>T</value></data>
@@ -78,7 +77,6 @@
   <data name="Columns.Label.FactionWarfare" xml:space="preserve"><value>FW</value></data>
   <data name="Columns.Label.LastKill" xml:space="preserve"><value>Last Kill</value></data>
   <data name="Columns.Label.Notes" xml:space="preserve"><value>Notes</value></data>
-  <data name="Columns.Label.Verify" xml:space="preserve"><value>Verify</value></data>
 
   <data name="Window.Title.Menu" xml:space="preserve"><value>KillRight — Menu</value></data>
   <data name="Menu.Button.Ok" xml:space="preserve"><value>OK</value></data>
@@ -256,14 +254,11 @@
   <data name="Sde.Failure.Download" xml:space="preserve"><value>The reference-data download failed.</value></data>
   <data name="Sde.Failure.Unexpected" xml:space="preserve"><value>An unexpected error occurred.</value></data>
 
-  <data name="InfoSheet.Label.Verify" xml:space="preserve"><value>Verify: </value></data>
   <data name="InfoSheet.Label.Notes" xml:space="preserve"><value>Notes: </value></data>
   <data name="Placeholder.Dash" xml:space="preserve"><value>-</value></data>
   <data name="Placeholder.Unk" xml:space="preserve"><value>Unk</value></data>
   <data name="Placeholder.UnkLower" xml:space="preserve"><value>unk</value></data>
   <data name="Placeholder.UnknownGlyph" xml:space="preserve"><value>?</value></data>
-  <data name="Grid.Verify.Verified" xml:space="preserve"><value>V</value></data>
-  <data name="Grid.Verify.Partial" xml:space="preserve"><value>P</value></data>
   <data name="Grid.LastKill.HoursFormat" xml:space="preserve"><value>{0}h</value></data>
   <data name="Grid.LastKill.DaysFormat" xml:space="preserve"><value>{0}d</value></data>
   <data name="Grid.LastKill.Over" xml:space="preserve"><value>&gt;30d</value></data>

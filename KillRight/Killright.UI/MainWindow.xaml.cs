@@ -138,7 +138,6 @@ public partial class MainWindow : Window
         {
             [ColumnIds.Pilot] = ColumnPilot,
             [ColumnIds.Relationship] = ColumnRelationship,
-            [ColumnIds.Verify] = ColumnVerify,
             [ColumnIds.Threat] = ColumnThreat,
             [ColumnIds.SecurityStatus] = ColumnSecurityStatus,
             [ColumnIds.Group] = ColumnGroup,

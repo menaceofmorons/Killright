@@ -20,11 +20,15 @@ public sealed class ShortTitleColumnsTabTests
     }
 
     [Fact]
-    public void SetOne_IgnoresTheVerifyColumn()
+    public void SetOne_IgnoresAColumnWithoutAShortTitle()
     {
-        var result = ColumnShortTitleEditor.SetOne(UiStateDefaults.DefaultColumns, ColumnIds.Verify, true);
+        var source = UiStateDefaults.DefaultColumns
+            .Append(new ColumnState { Id = "RemovedColumn", DisplayIndex = 99 })
+            .ToList();
 
-        Assert.False(ShortOf(result, ColumnIds.Verify));
+        var result = ColumnShortTitleEditor.SetOne(source, "RemovedColumn", true);
+
+        Assert.False(ShortOf(result, "RemovedColumn"));
     }
 
     [Fact]
@@ -32,8 +36,7 @@ public sealed class ShortTitleColumnsTabTests
     {
         var allShort = ColumnShortTitleEditor.SetAll(UiStateDefaults.DefaultColumns, true);
 
-        Assert.All(allShort.Where(column => column.Id != ColumnIds.Verify), column => Assert.True(column.ShortTitle));
-        Assert.False(ShortOf(allShort, ColumnIds.Verify));
+        Assert.All(allShort, column => Assert.True(column.ShortTitle));
 
         var allFull = ColumnShortTitleEditor.SetAll(allShort, false);
 

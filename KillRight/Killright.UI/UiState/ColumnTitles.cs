@@ -20,7 +20,6 @@ public static class ColumnTitles
         ColumnIds.FactionWarfare => UiText.ColumnsLabelFactionWarfare,
         ColumnIds.LastActive => UiText.ColumnsLabelLastKill,
         ColumnIds.Notes => UiText.ColumnsLabelNotes,
-        ColumnIds.Verify => UiText.ColumnsLabelVerify,
         _ => string.Empty
     };
 
