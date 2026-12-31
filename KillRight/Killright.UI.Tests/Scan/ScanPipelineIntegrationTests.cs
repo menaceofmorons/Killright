@@ -223,7 +223,7 @@ public sealed class ScanPipelineIntegrationTests
         Assert.Matches(@"new zKillClient\([^;]*EngineFailureLog\.Record\)", source);
     }
 
-    private static string StatisticsJson(DateTimeOffset now)
+    internal static string StatisticsJson(DateTimeOffset now)
     {
         var month = $"\"year\":{now.Year},\"month\":{now.Month},\"shipsLost\":1,\"shipsDestroyed\":5";
 
@@ -302,7 +302,7 @@ public sealed class ScanPipelineIntegrationTests
         return File.ReadAllText(Path.Combine(directory!.FullName, "Killright.UI", "App.xaml.cs")).Replace("\r\n", "\n");
     }
 
-    private sealed class RouteHandler : HttpMessageHandler
+    internal sealed class RouteHandler : HttpMessageHandler
     {
         private readonly List<(string Fragment, string Body, HttpStatusCode Status)> _routes = [];
         private readonly object _gate = new();
@@ -368,7 +368,7 @@ public sealed class ScanPipelineIntegrationTests
         }
     }
 
-    private sealed class SeededEsiClient : IEsiClient
+    internal sealed class SeededEsiClient : IEsiClient
     {
         private readonly Dictionary<string, (long Id, string Name)> _characters = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<long, long> _corporations = new();
