@@ -150,6 +150,58 @@ public sealed class ScanWiringIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("recentVictimKillLossRatio", 0.1, 5, StyleClassification.Victim, StyleClassification.Gang)]
+    [InlineData("recentVictimSoloLossRatio", 0.5, 3, StyleClassification.Gang, StyleClassification.Victim)]
+    public async Task RecentVictimRatioInTheSettingsFile_DecidesRecentStyleInTheRealEngine(
+        string key,
+        double edited,
+        int soloLosses,
+        StyleClassification shippedStyle,
+        StyleClassification editedStyle)
+    {
+        var path = WriteSettings(root => root["style"]![key] = edited);
+
+        try
+        {
+            Assert.Equal(shippedStyle, await RecentStyleWithLossesFor(IntegrationPaths.ShippedSettingsPath(), soloLosses));
+            Assert.Equal(editedStyle, await RecentStyleWithLossesFor(path, soloLosses));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void ApplicationLimitsOutOfRangeOrAbsent_AreCorrectedByTheApplicationAndDoNotStopTheRealEngine()
+    {
+        var path = WriteSettings(root =>
+        {
+            root["style"]!["generalSoloRatioPercent"] = 500;
+            root["style"]!.AsObject().Remove("soloBeginnerSoloKills");
+            root["recentRefresh"]!["skipWindowHours"] = 0;
+            root.AsObject().Remove("purge");
+        });
+
+        try
+        {
+            var settings = ApplicationSettingsLoader.Load(path).Settings!;
+            using var runtime = new KillrightEngineRuntime(IntegrationPaths.EngineDllPath(), path);
+
+            Assert.Equal(100, settings.Style.GeneralSoloRatioPercent);
+            Assert.Equal(25, settings.Style.SoloBeginnerSoloKills);
+            Assert.Equal(TimeSpan.FromHours(1), settings.RecentRefresh.SkipWindow);
+            Assert.Equal(TimeSpan.FromHours(4), settings.Purge.MinimumInterval);
+            Assert.True(runtime.IsAvailable);
+            Assert.Null(runtime.InitializeFailureReason);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public async Task ScannedGroup_ShowsStyleThreatAndRelationshipsAndNoPilotIsUnknownWithoutAFailure()
     {
@@ -203,6 +255,24 @@ public sealed class ScanWiringIntegrationTests
 
         for (var index = 0; index < 5; index++)
             database.SeedKill(PilotA, 930000 + index, attackerCount: index < 2 ? 1 : 3, shipTypeId: 11567);
+
+        using var runtime = new KillrightEngineRuntime(IntegrationPaths.EngineDllPath(), settingsPath);
+
+        var result = (await database.Client(runtime).AnalyzePilotsAsync([PilotA])).Single();
+
+        Assert.Null(result.FailureReason);
+
+        return result.RecentStyle;
+    }
+
+    private static async Task<StyleClassification> RecentStyleWithLossesFor(string settingsPath, int soloLosses)
+    {
+        using var database = new ScanDatabase();
+        database.SeedPilot(PilotA, Statistics(shipsDestroyed: 100, soloKills: 10, shipsLost: 20, soloLosses: 5), "gang");
+        database.SeedKill(PilotA, 950000, attackerCount: 3, shipTypeId: 11567);
+
+        for (var index = 0; index < 5; index++)
+            database.SeedLoss(PilotA, 950001 + index, attackerCount: index < soloLosses ? 1 : 2);
 
         using var runtime = new KillrightEngineRuntime(IntegrationPaths.EngineDllPath(), settingsPath);
 
@@ -317,6 +387,18 @@ public sealed class ScanWiringIntegrationTests
 
             var batch = new ScanWriteBatch();
             batch.AddKillmails(0, characterId, [Killmail(killmailId, shipTypeId, attackers)]);
+            Commit(batch);
+        }
+
+        public void SeedLoss(long characterId, long killmailId, int attackerCount)
+        {
+            var attackers = new List<KillmailAttacker>();
+
+            for (var index = 0; index < attackerCount; index++)
+                attackers.Add(new KillmailAttacker(990000000 + killmailId * 10 + index, 98000009, null, 11567));
+
+            var batch = new ScanWriteBatch();
+            batch.AddKillmails(0, characterId, [Killmail(killmailId, 587, attackers) with { VictimCharacterId = characterId }]);
             Commit(batch);
         }
 
