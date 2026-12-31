@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using Killright.Core.Engine;
 using Killright.Shared.Time;
 using Killright.Shared.Diagnostics;
 using Killright.UI.Resources;
@@ -483,7 +484,8 @@ public partial class DiagnosticsView : UserControl
         ShowStatus(await DeveloperToolGuard.RunAsync(
             async () =>
             {
-                var result = await _engineDiagnosticsClient.DiagnoseGroupDetectionAsync(scannedCharacterIds);
+                var result = EngineDiagnosticsTables.Group(
+                    await _engineDiagnosticsClient.DiagnoseGroupDetectionAsync(scannedCharacterIds));
 
                 DirectRelationshipsGrid.ItemsSource = result.DirectRelationships.DefaultView;
                 ChainsGrid.ItemsSource = result.Chains.DefaultView;
@@ -507,7 +509,8 @@ public partial class DiagnosticsView : UserControl
         ShowStatus(await DeveloperToolGuard.RunAsync(
             async () =>
             {
-                var table = await _engineDiagnosticsClient.DiagnoseThreatAsync(characterId);
+                var table = EngineDiagnosticsTables.Threat(
+                    await _engineDiagnosticsClient.DiagnoseThreatAsync(characterId));
                 ThreatBreakdownGrid.ItemsSource = table.DefaultView;
             },
             UiText.DeveloperMessageActionThreat,

@@ -1,9 +1,9 @@
 using Killright.Core.Killmails;
+using Killright.Core.Scan;
 using Killright.Integration.zKill;
 using Killright.Shared.zKill;
 using Killright.Storage.Killmails;
 using Killright.UI.Configuration;
-using Killright.UI.Scan;
 using Xunit;
 
 namespace Killright.UI.Tests.Scan;
@@ -22,8 +22,8 @@ public sealed class PurgeIntervalTests
         var now = Start;
         var scheduler = new KillmailPurgeScheduler(
             new EmptyCache(),
-            () => now,
-            postScanInterval: new PurgeSettings { MinimumIntervalHours = intervalHours }.MinimumInterval);
+            new PurgeSettings { MinimumIntervalHours = intervalHours }.MinimumInterval,
+            () => now);
         await scheduler.RunStartupPassAsync();
         now = Start.AddMinutes(minutesSinceLastPass);
 

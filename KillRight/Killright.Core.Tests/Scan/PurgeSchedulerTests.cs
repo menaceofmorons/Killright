@@ -1,21 +1,19 @@
 using Killright.Core.Killmails;
-using Killright.Integration.zKill;
-using Killright.Shared.zKill;
-using Killright.Storage.Killmails;
-using Killright.UI.Scan;
+using Killright.Core.Scan;
 using Xunit;
 
-namespace Killright.UI.Tests.Scan;
+namespace Killright.Core.Tests.Scan;
 
-public sealed class KillmailPurgeSchedulerTests
+public sealed class PurgeSchedulerTests
 {
     private static readonly DateTimeOffset Start = new(2026, 9, 29, 12, 0, 0, TimeSpan.Zero);
+    private static readonly TimeSpan Interval = TimeSpan.FromHours(4);
 
     [Fact]
     public async Task StartupPass_RunsOnce()
     {
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         var ran = await scheduler.RunStartupPassAsync();
 
@@ -28,7 +26,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var clock = new FakeClock(Start);
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache, clock.UtcNow);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval, clock.UtcNow);
 
         await scheduler.RunStartupPassAsync();
         clock.Now = Start.AddHours(4);
@@ -44,7 +42,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var clock = new FakeClock(Start);
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache, clock.UtcNow);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval, clock.UtcNow);
 
         await scheduler.RunStartupPassAsync();
         clock.Now = Start.AddHours(4).AddMinutes(1);
@@ -59,7 +57,7 @@ public sealed class KillmailPurgeSchedulerTests
     public async Task PostScanPass_NoPriorPass_Runs()
     {
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         var ran = await scheduler.RunPostScanPassAsync();
 
@@ -72,7 +70,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var clock = new FakeClock(Start);
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache, clock.UtcNow);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval, clock.UtcNow);
 
         await scheduler.RunStartupPassAsync();
         clock.Now = Start.AddHours(5);
@@ -89,7 +87,7 @@ public sealed class KillmailPurgeSchedulerTests
     public async Task Passes_WhileScanRunning_DoNotRun()
     {
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         scheduler.ScanStarted();
 
@@ -107,7 +105,7 @@ public sealed class KillmailPurgeSchedulerTests
     public async Task Passes_WithOverlappingScans_WaitForAllScansToFinish()
     {
         var cache = new FakeCache();
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         scheduler.ScanStarted();
         scheduler.ScanStarted();
@@ -125,7 +123,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var release = new TaskCompletionSource();
         var cache = new FakeCache(release.Task);
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         var first = scheduler.RunStartupPassAsync();
         await cache.Entered.Task;
@@ -146,7 +144,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var cache = new FakeCache { FailNext = true };
         var logged = new List<string>();
-        var scheduler = new KillmailPurgeScheduler(cache, logFailure: logged.Add);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval, logFailure: logged.Add);
 
         var first = await scheduler.RunStartupPassAsync();
         var second = await scheduler.RunPostScanPassAsync();
@@ -161,7 +159,7 @@ public sealed class KillmailPurgeSchedulerTests
     public async Task SuccessfulPass_RecordsTagAndDuration()
     {
         var recorded = new List<(string Tag, double Milliseconds)>();
-        var scheduler = new KillmailPurgeScheduler(new FakeCache(), recordPass: (tag, ms) => recorded.Add((tag, ms)));
+        var scheduler = new KillmailPurgeScheduler(new FakeCache(), Interval, recordPass: (tag, ms) => recorded.Add((tag, ms)));
 
         await scheduler.RunStartupPassAsync();
 
@@ -175,6 +173,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var scheduler = new KillmailPurgeScheduler(
             new FakeCache(),
+            Interval,
             recordPass: (_, _) => throw new InvalidOperationException("timing file locked"));
 
         Assert.True(await scheduler.RunStartupPassAsync());
@@ -186,6 +185,7 @@ public sealed class KillmailPurgeSchedulerTests
         var events = new List<string>();
         var scheduler = new KillmailPurgeScheduler(
             new FakeCache(),
+            Interval,
             passStarted: () => events.Add("started"),
             passFinished: () => events.Add("finished"));
 
@@ -200,6 +200,7 @@ public sealed class KillmailPurgeSchedulerTests
         var events = new List<string>();
         var scheduler = new KillmailPurgeScheduler(
             new FakeCache(),
+            Interval,
             passStarted: () => events.Add("started"),
             passFinished: () => events.Add("finished"));
 
@@ -215,6 +216,7 @@ public sealed class KillmailPurgeSchedulerTests
         var events = new List<string>();
         var scheduler = new KillmailPurgeScheduler(
             new FakeCache { FailNext = true },
+            Interval,
             passStarted: () => events.Add("started"),
             passFinished: () => events.Add("finished"));
 
@@ -228,6 +230,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var scheduler = new KillmailPurgeScheduler(
             new FakeCache(),
+            Interval,
             passStarted: () => throw new InvalidOperationException("hook failed"),
             passFinished: () => throw new InvalidOperationException("hook failed"));
 
@@ -239,7 +242,7 @@ public sealed class KillmailPurgeSchedulerTests
     {
         var release = new TaskCompletionSource();
         var cache = new FakeCache(release.Task);
-        var scheduler = new KillmailPurgeScheduler(cache);
+        var scheduler = new KillmailPurgeScheduler(cache, Interval);
 
         Assert.True(scheduler.WaitForIdle(TimeSpan.Zero));
 
@@ -298,9 +301,6 @@ public sealed class KillmailPurgeSchedulerTests
                 Interlocked.Decrement(ref _concurrent);
             }
         }
-
-        public Task<zKillActivity> GetDerivedActivityAsync(long characterId, CancellationToken cancellationToken = default)
-            => throw new NotSupportedException();
 
         public Task<PilotRecentKillmail?> GetMostRecentKillmailAsync(long characterId, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();

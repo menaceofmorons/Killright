@@ -46,6 +46,7 @@ public partial class App : Application
     public static ScanTimingGate ScanTiming { get; private set; } = null!;
     public static UiStateStore UiState { get; private set; } = null!;
     public static IEsiClient EsiClient { get; private set; } = null!;
+    public static IgnoreEntryValidator IgnoreEntryValidator { get; private set; } = null!;
     public static zKillClient zKillClient { get; private set; } = null!;
     public static IPilotIdentityCache PilotIdentityCache { get; private set; } = null!;
     public static IEsiEntityNameCache EsiEntityNameCache { get; private set; } = null!;
@@ -282,6 +283,8 @@ public partial class App : Application
             new EsiClient(
                 esiHttpClient,
                 log: EngineFailureLog.Record);
+        IgnoreEntryValidator = new IgnoreEntryValidator(EsiClient);
+
         IdentityResolver = CreateIdentityResolver(Settings, EsiClient, PilotIdentityCache, EsiEntityNameCache);
 
         var zKillHandler =
@@ -339,11 +342,11 @@ public partial class App : Application
         PurgeScheduler =
             new KillmailPurgeScheduler(
                 RecentKillmailCache,
+                Settings.Purge.MinimumInterval,
                 logFailure: EngineFailureLog.Record,
                 recordPass: RecordPurgePassTiming,
                 passStarted: IdleCheckpointScheduler.ActivityStarted,
-                passFinished: () => _ = IdleCheckpointScheduler.ActivityFinished(),
-                postScanInterval: Settings.Purge.MinimumInterval);
+                passFinished: () => _ = IdleCheckpointScheduler.ActivityFinished());
 
         var mainWindow = new MainWindow();
         MainWindow = mainWindow;

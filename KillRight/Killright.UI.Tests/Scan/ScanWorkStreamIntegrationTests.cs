@@ -77,7 +77,9 @@ public sealed class ScanWorkStreamIntegrationTests : IDisposable
         };
 
         var checkpoint = new IdleCheckpointScheduler(TimeSpan.Zero, _database.HasPendingWal, _database.Checkpoint);
-        _purge = new KillmailPurgeScheduler(new RecentKillmailCache(_database, settings.RecentWindowDays));
+        _purge = new KillmailPurgeScheduler(
+            new RecentKillmailCache(_database, settings.RecentWindowDays),
+            TimeSpan.FromHours(4));
         _intake = new ScanIntake(pipeline.RunAsync, _purge, checkpoint, _faults.Add);
     }
 
