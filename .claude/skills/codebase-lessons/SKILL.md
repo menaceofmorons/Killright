@@ -48,5 +48,7 @@ metadata:
 - `AppearanceManager.ApplyNewPilotColor` composes the tint over `GridRowColor`, which is null until `ApplyTheme` runs; a test that checks the composed colour must apply a theme first (WS-BU01.3)
 - `SdeDatasetParser.ParseZip` throws `InvalidDataException` on a dataset with no published ships, so SDE fixtures need ship rows (category 6); to seed an unclassified table, insert with raw SQL into `main.sde_types (type_id, name)` (WS-BU02.1)
 - `Strings.Get` returns the key itself when an entry is missing, so a mistyped key shows on screen and raises no error (WS-BU02.1)
-- The app's data folder is fixed at `%LOCALAPPDATA%\KillRight`, so a manual run of any build touches it; run card tests of an installed build in a second Windows user account (WS-BU02.1)
+- The app's data folder is fixed at `%LOCALAPPDATA%\KillRight`, so a plain run of any build touches it; start a Developer build through `Start-TestBuild.cmd` (`scripts/refresh-test-data.ps1`), and run card tests of an installed build in a second Windows user account (WS-BU02.1, WS-2.1)
 - The shown version, the update-check running version and the User-Agent all come from `ClientIdentity.ReadVersion`; only `Packaging/Build-Package.ps1` passes `-p:Version`, so any other build reports `1.0.0` (WS-2.1)
+- `Environment.GetFolderPath(LocalApplicationData)` ignores an overridden `LOCALAPPDATA`; to run the built app in a test without touching live data, set `USERPROFILE` on the child process and create `AppData/Local` under it first (WS-2.1)
+- NTFS updates a subfolder's write time in its parent's listing late, so a "folder unchanged" test compares file times only (WS-2.1)
