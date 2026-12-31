@@ -216,7 +216,7 @@ public partial class MainWindow : Window
 
             column.DisplayIndex = Math.Min(columnState.DisplayIndex, PilotGrid.Columns.Count - 1);
             column.Width = new DataGridLength(columnState.Width);
-            column.Visibility = UiStateDefaults.IsEffectivelyVisible(columnState, state.DeveloperTabRevealed)
+            column.Visibility = UiStateDefaults.IsEffectivelyVisible(columnState, App.DeveloperFlag.IsRevealed(state))
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
@@ -573,7 +573,7 @@ public partial class MainWindow : Window
         var lookupTag = new LastActivityLookupTag();
         var viewModel = new InfoSheetViewModel(
             row,
-            App.UiState.Current.DeveloperTabRevealed,
+            App.DeveloperFlag.IsRevealed(App.UiState.Current),
             LoadTotalsForInfoSheetAsync,
             LoadBirthdayForInfoSheetAsync,
             characterId => LoadLastActivityForInfoSheetAsync(characterId, lookupTag),
@@ -721,7 +721,7 @@ public partial class MainWindow : Window
 
     private static async Task LoadInfoSheetCoreAsync(InfoSheetViewModel viewModel, PilotReportRow row, LastActivityLookupTag lookupTag)
     {
-        var timings = App.Settings.Timing.Enabled ? new ScanTimings() : null;
+        var timings = App.ScanTiming.Start();
         var zKillRequestsAtStart = App.zKillClient.RequestCount;
 
         using (var scope = timings.Measure(ScanTimings.ScanLevel, "popup_load", row.CharacterId))
@@ -919,7 +919,7 @@ public partial class MainWindow : Window
 
     private void ClipboardChanged(object? sender, EventArgs e)
     {
-        var timings = App.Settings.Timing.Enabled ? new ScanTimings() : null;
+        var timings = App.ScanTiming.Start();
         string text;
 
         try
@@ -948,7 +948,7 @@ public partial class MainWindow : Window
 
     private async Task ResolvePilotsTimedAsync(IReadOnlyList<string> pilotNames, ScanTimings? timings, ScanContext context)
     {
-        timings ??= App.Settings.Timing.Enabled ? new ScanTimings() : null;
+        timings ??= App.ScanTiming.Start();
 
         if (timings is null)
         {

@@ -43,6 +43,8 @@ foreach ($image in [regex]::Matches((Get-Content $guideSource -Raw), '\]\((image
     if (-not (Test-Path (Join-Path $docsDir $image))) { throw "Guide image missing from package: $image" }
 }
 
+if (Get-ChildItem $appDir -Recurse -Force -File -Filter 'developer.flag') { throw "developer.flag must not be packaged: found under $appDir" }
+
 $makensis =Join-Path $env:LOCALAPPDATA 'tauri\NSIS\makensis.exe'
 if (-not (Test-Path $makensis)) { throw "makensis.exe not found at $makensis" }
 $numericVersion = (($version -replace '-.*$', '') + '.0')

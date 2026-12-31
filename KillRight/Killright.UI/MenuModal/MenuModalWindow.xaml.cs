@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Killright.Core.Scan;
 using Killright.Shared;
+using Killright.UI.Diagnostics;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
 using Killright.UI.Theme;
@@ -53,7 +54,8 @@ public partial class MenuModalWindow : Window
         SelectComboBoxItem(IgnoreTypeComboBox, IgnoreEntryType.Pilot.ToString());
         RefreshIgnoreList();
         PilotsFromGridDataGrid.ItemsSource = _owner.Pilots;
-        DeveloperTabItem.Visibility = _workingState.DeveloperTabRevealed ? Visibility.Visible : Visibility.Collapsed;
+        DeveloperTabItem.Content = App.DeveloperFlag.CreateIfPresent(() => new DiagnosticsView());
+        DeveloperTabItem.Visibility = App.DeveloperFlag.IsRevealed(_workingState) ? Visibility.Visible : Visibility.Collapsed;
         MenuTabControl.SelectedIndex = 0;
         _initializing = false;
 
@@ -275,10 +277,8 @@ public partial class MenuModalWindow : Window
     {
         var catalogById = UiStateDefaults.ColumnCatalog.ToDictionary(catalogEntry => catalogEntry.Id);
 
-        ColumnsListBox.ItemsSource = _workingState.Columns
-            .Where(column => catalogById.TryGetValue(column.Id, out var catalogEntry)
-                && (!catalogEntry.RequiresDeveloperMode || _workingState.DeveloperTabRevealed))
-            .OrderBy(column => column.DisplayIndex)
+        ColumnsListBox.ItemsSource = UiStateDefaults
+            .ListedColumns(_workingState.Columns, App.DeveloperFlag.IsRevealed(_workingState))
             .Select(column => new ColumnRow
             {
                 Id = column.Id,
@@ -677,7 +677,7 @@ public partial class MenuModalWindow : Window
             Close();
             _owner.Close();
         }
-        else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.D)
+        else if (App.DeveloperFlag.IsRevealShortcut(Keyboard.Modifiers, e.Key))
         {
             e.Handled = true;
             ToggleDeveloperTab();

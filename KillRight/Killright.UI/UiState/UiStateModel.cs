@@ -180,6 +180,17 @@ public static class UiStateDefaults
         return column.Visible;
     }
 
+    public static IReadOnlyList<ColumnState> ListedColumns(IReadOnlyList<ColumnState> columns, bool developerTabRevealed)
+    {
+        var developerModeById = ColumnCatalog.ToDictionary(entry => entry.Id, entry => entry.RequiresDeveloperMode);
+
+        return columns
+            .Where(column => developerModeById.TryGetValue(column.Id, out var requiresDeveloperMode)
+                && (!requiresDeveloperMode || developerTabRevealed))
+            .OrderBy(column => column.DisplayIndex)
+            .ToList();
+    }
+
     public static IReadOnlyList<ColumnState> ReconcileColumns(IReadOnlyList<ColumnState> saved)
     {
         var migrated = MigrateRetiredColumns(saved);

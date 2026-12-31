@@ -1,7 +1,6 @@
 <Window x:Class="Killright.UI.MenuModal.MenuModalWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:diagnostics="clr-namespace:Killright.UI.Diagnostics"
         xmlns:resources="clr-namespace:Killright.UI.Resources"
         Title="{x:Static resources:UiText.WindowTitleMenu}"
         Width="420"
@@ -277,9 +276,7 @@
             </TabItem>
             <TabItem x:Name="DeveloperTabItem"
                      Header="Developer"
-                     Visibility="Collapsed">
-                <diagnostics:DiagnosticsView />
-            </TabItem>
+                     Visibility="Collapsed" />
         </TabControl>
     </DockPanel>
 </Window>
