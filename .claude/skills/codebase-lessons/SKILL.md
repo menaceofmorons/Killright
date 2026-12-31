@@ -59,5 +59,5 @@ metadata:
 - A collapsed `TabItem`'s XAML content is still constructed with its window, so hiding a tab does not stop its control's constructor work; create the content in code only when it is needed (WS-2.3)
 - `Packaging/Build-Package.ps1` wipes `Packaging/out` first; to exercise an output check, place the test file in a copied input such as `Docs/images`, then remove it (WS-2.3)
 - A call to an interface declared in the same assembly compiles to a method definition, not a member reference; a metadata-based "no calls" architecture test needs its positive control in another assembly (WS-2.3)
-- A UI test that needs a constructed `MainWindow`, menu modal or Info Sheet uses `UiTestHost.Run` in the `SharedApplicationResources` collection (WS-2.3)
+- A UI test that needs a constructed `MainWindow`, menu modal or Info Sheet uses `UiTestHost.Run` in the `SharedApplicationResources` collection; send shortcuts with `UiTestHost.Press`, and simulate a scan with `_scanPipeline.ApplyRows` and a `ScanContext` (WS-2.3)
 - WPF `PreviewMouseRightButtonUp` and `PreviewMouseLeftButtonDown` are direct events; a test raises `PreviewMouseUpEvent` or `PreviewMouseDownEvent` instead (WS-2.3)
