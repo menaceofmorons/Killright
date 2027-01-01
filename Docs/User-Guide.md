@@ -47,7 +47,7 @@ Good to know when you scan:
 
 - To scan a different list, copy it. If a scan is still running, the new one replaces it.
 - A name that is in the list twice is scanned once.
-- Lines that are not pilot names, and names EVE does not recognise, are left out without a message. If no name is recognised, the grid does not change.
+- Lines that are not pilot names, and names EVE does not recognise, are left out without a message. A name is also left out if EVE's servers do not respond; copy the list again to retry. If no name is recognised, the grid does not change.
 - Anyone on your Ignore List is left out (see [Menu](#menu)).
 
 ## The grid
@@ -232,7 +232,7 @@ Use the buttons under **Default** to save your setup and go back to it later:
 - **Reset Mine:** go back to the default you saved. It is unavailable until you have saved one.
 - **Reset System:** go back to KillRight's original settings.
 
-These buttons cover everything on the **Config** and **Columns** tabs except Skip Backup on Close, and the size and position of the window. They do not change your Ignore List. Select **OK** afterwards to keep the result.
+These buttons cover everything on the **Config** and **Columns** tabs, and the size and position of the window. They do not change Skip Backup on Close or your Ignore List. Select **OK** afterwards to keep the result.
 
 #### Update notice
 
