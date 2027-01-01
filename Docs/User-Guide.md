@@ -283,7 +283,7 @@ Select **OK** to keep your changes. They apply from your next scan.
 
 To hold a pilot, click the Pilot cell; the rest of the row does not respond.
 
-Press *F1* to open the Help window. Its tabs are **Shortcuts**, **Style**, **Threat**, **Relationship**, **Group** and **About**. The **About** tab shows your KillRight version.
+Press *F1* to open the Help window. Its tabs are **Shortcuts**, **Style**, **Threat**, **Relationship**, **Group** and **About**. The **About** tab shows your KillRight version and has a link to the latest version of this guide on GitHub.
 
 ## Good to know
 
