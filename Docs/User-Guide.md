@@ -17,106 +17,133 @@
 
 ## What KillRight is
 
-KillRight is a Windows desktop tool that runs beside EVE Online. Copy a list of pilot names and KillRight looks each pilot up and shows a grid of what their recent kill history says about them, so you can judge a pilot before you act on them.
+KillRight helps you judge the pilots around you in EVE Online. Copy a list of pilot names and KillRight shows you, for each one, how dangerous they are likely to be, how they fight and who they fly with.
 
 ![The main window after a scan](images/05-main-after-scan.png)
 
 ## Requirements
 
-- Windows.
-- The .NET 10 Desktop Runtime. Get it from the .NET download page at https://dotnet.microsoft.com/download/dotnet/10.0 (choose the Desktop Runtime for Windows).
-- If the runtime is missing, the installer tells you and offers to open the download page. Install the runtime, then run the installer again.
-- KillRight keeps your data, such as the pilot history it has gathered and its backups, in your own Windows user profile, in the local application data area. Each Windows user has a separate copy.
+- 64-bit Windows.
+- The .NET 10 Desktop Runtime. If it is missing, the KillRight installer tells you and offers to open the download page. You can also get it from https://dotnet.microsoft.com/download/dotnet/10.0 (choose the Desktop Runtime for Windows x64). Install it, then start KillRight.
+- An internet connection.
+
+KillRight keeps its data in your Windows user profile, so each Windows user has their own.
 
 ## First run
 
-The first time KillRight starts it has no reference data, so it opens a window named "KillRight — Loading Reference Data". The window names each stage as it works (checking the manifest, downloading reference data, importing reference data) and shows the download progress. It has no cancel button, and no scan starts until it closes.
+The first time you start KillRight, the "KillRight — Loading Reference Data" window opens and downloads the EVE data it needs. Wait for it to close. You can then scan.
 
-If loading fails, the window shows "Reference data load failed." with the reason and a Retry button. Select Retry to try again. When loading finishes the window closes and the main window is ready.
+If you see "Reference data load failed.", read the reason shown, check your internet connection and select **Retry**.
 
-After that, KillRight refreshes the reference data in the background only when a new game build needs it, and it never blocks you from scanning.
+You only wait for this once. KillRight installs later updates to this data in the background, and you can keep scanning while it does.
 
 ## Scanning
 
-Every scan starts from the clipboard. There is nothing to paste into KillRight.
+1. In EVE Online, select the pilots you want in Local, in an intel channel or in a fleet window.
+2. Copy them (*Ctrl+C*). The scan starts on its own; you do not paste anything into KillRight.
+3. Wait for the grid to fill. All the pilots appear together when the scan finishes.
 
-1. In EVE Online, select the names you want in Local, in an intel channel or in a fleet window, and copy them (*Ctrl+C*).
-2. KillRight notices the clipboard change and starts the scan on its own.
-3. When the scan finishes, the grid fills with the pilots, in the order of your list.
+Good to know when you scan:
 
-What to expect:
-
-- Each line of the copied text is checked on its own. Lines that are not shaped like a pilot name are dropped without notice.
-- Names that appear more than once are scanned once.
-- Names that EVE does not recognise are dropped without notice. If no name is recognised, the grid stays as it was.
-- Only one scan runs at a time. Copying a new list cancels the running scan and starts a scan of the new list.
-- The grid is updated once, when the scan finishes, not row by row.
+- To scan a different list, copy it. If a scan is still running, the new one replaces it.
+- A name that is in the list twice is scanned once.
+- Lines that are not pilot names, and names EVE does not recognise, are left out without a message. If no name is recognised, the grid does not change.
+- Anyone on your Ignore List is left out (see [Menu](#menu)).
 
 ## The grid
 
 ![The grid columns](images/06-grid-columns.png)
 
-Columns can be sorted (*Left-Click*), sized, moved (*Click-Drag*), hidden (*Right-Click*). To Unhide see ***Menu-Columns***.
+Each row is one pilot. To arrange the grid:
 
-| Column | What it shows |
-| --- | --- |
-| T - Threat | How dangerous the pilot is likely to be, as a glyph. |
-| Pilot | The pilot's name. An italic name means KillRight could not retrieve some of the pilot's data. |
-| R - Relationship | How strongly each row is connected to the pilot you hover, hold or filter to, with a confidence square. |
-| Style | The pilot's General and Recent Style, separated by a slash, for example `S/F`. |
-| Sec | Security status, shown to one decimal place and cut off, not rounded. A value that cuts to zero shows `0.0`. `Unk` means it could not be retrieved. |
-| Week | Kills this week, then solo kills this week, for example `4/2`. A dash stands for zero on either side, for example `5/-`. |
-| Group | How many other scanned pilots this pilot is linked to, as Direct/Chain, for example `3/-` or `-/2`. |
-| Corporation | The corporation name, followed by the same-group count. |
-| Alliance | The alliance name, followed by the same-group count. Blank when the pilot has no alliance or the lookup failed. |
-| FW | The pilot's faction warfare militia code, followed by `(n)` when two or more scanned pilots are in the same militia. A dash means not enlisted. |
-| Last Kill | How long ago the pilot's last kill was: in hours first (at least `1h`), then in days, then a fixed over-limit text. A dash means no last kill, or the lookup failed. |
+- **Sort:** *left-click* a column title. R (Relationship) and Group cannot be sorted.
+- **Move:** drag a column title.
+- **Resize:** drag the edge of a column title.
+- **Hide:** *right-click* a column title and choose **Hide**. Pilot cannot be hidden. To show a column again, use the **Columns** tab in the [Menu](#menu).
+- **Shorten a title:** *right-click* a column title and choose **Short title**. Choose **Full title** to change it back. Hover a short title to see the full one.
 
-A dash means zero in every column, and it also shows where a value could not be retrieved. The failure itself is shown by the italic Pilot name.
+| Column | Short title | What it shows |
+| --- | --- | --- |
+| Threat | T | How dangerous the pilot is likely to be. See Threat below. |
+| Pilot | P | The pilot's name. A name in italics means some of the pilot's data could not be retrieved. |
+| Relationship | R | How strongly this pilot is linked to the pilot you point at, hold or filter to. See Relationship below. |
+| Style | St | How the pilot fights, overall and recently, for example `S/F`. Hover the cell to see it in words. |
+| Sec | Sc | Security status, to one decimal place. `Unk` means it could not be retrieved. |
+| Week | W | Kills in the last 7 days, then how many of them were solo. `4/2` is four kills, two of them solo. `5/-` is five kills, none solo. Pods are not counted. |
+| Group | G | How many other pilots in the scan this pilot is linked to. See Group below. |
+| Corporation | C | The pilot's corporation. `unk` means it could not be retrieved. |
+| Alliance | A | The pilot's alliance. Blank means the pilot has none, or it could not be retrieved. |
+| FW | F | The pilot's faction warfare militia. Hover the cell to see its name. A number, for example `(2)`, is how many scanned pilots are in that militia. A dash means the pilot is not enlisted. |
+| Last Kill | L | How long ago the pilot last killed a ship, in hours (`11h`) or days (`3d`). `>30d` means 30 days or more. Pods are not counted. A dash means there is no known kill. |
+
+A dash means zero or none. It can also mean the value could not be retrieved; if so, the pilot's name is in italics.
 
 ### Threat
+
+Look here first. Threat rates each pilot from their kills, losses, recent activity and security status. From lowest to highest, the ratings are None, Low, Medium, High, Very High and Extreme. A question mark means KillRight could not rate the pilot.
+
+To see what each symbol means, press *F1* and select the **Threat** tab.
 
 ![The F1 help, Threat tab](images/16-help-threat.png)
 
 ### Style
 
-Style has two codes, General then Recent, for example `S/F`, and may be followed by an additional suffix identifying Beginners and Podders.
+Style tells you what kind of fight to expect. The first code is the pilot's General style, from their whole history. The second is their Recent style, from about the last two weeks. For example, `S/F` is a pilot who usually flies solo but has lately been in fleets.
+
+A small `b` after a code marks a beginner. A small `x` marks a pilot who often kills pods. `U` means KillRight could not work out the style.
+
+To see what each code means, press *F1* and select the **Style** tab.
 
 ![The F1 help, Style tab](images/15-help-style.png)
 
 ### Relationship
 
-The Relationship column activates when you hover a Pilot cell, hold a pilot (see Pilot hold) or filter to a pilot (see Filters). Then if a relationship (outside of Corp/Alliance) has been identified, each row shows a number and a Band Graph indicating the strength and confidence in that relationship.
+Use Relationship to see who a pilot flies with outside their own corporation and alliance. Point at a Pilot cell, hold a pilot (see Pilot hold below) or filter to a pilot (see [Filters](#filters)).
+
+Each linked row then shows a number and a square. A larger number means more shared kills. The fuller the square, the more likely it is that the pilots really fly together. Pilots in the same corporation or alliance show a dash.
+
+To see what each square means, press *F1* and select the **Relationship** tab.
 
 ![The F1 help, Relationship tab](images/17-help-relationship.png)
 
 ### Group
 
-The Group column counts every pilot (outside of Corp/Alliance) in the scan this pilot is linked to, shown as Direct/Chain. Direct counts pilots who appear on the same kills. Chain counts pilots linked through exactly one other pilot.
+Group counts the pilots in the scan that this pilot is linked to outside their own corporation and alliance. It shows two numbers, Direct/Chain:
+
+- **Direct:** pilots who appear on the same kills as this pilot.
+- **Chain:** pilots linked to this one through one other pilot, who may not be in the scan.
+
+For example, `3/-` is three Direct links and no Chain links. To see who they are, point at the Pilot cell.
 
 ### Same-group counts
 
-A number in square brackets after a Corporation or Alliance name, for example `[3]`, is how many scanned pilots share it.
+A number after a corporation or alliance name, for example `[3]`, is how many pilots in the scan belong to it. NPC corporations are not counted.
 
 ### Visualising Relationships
 
-Hover a Pilot cell for a moment and the rows related to that pilot are tinted.
+Point at a Pilot cell for a moment to colour the rows connected to that pilot:
 
-- Hovered row takes the pilot colour.
-- Rows in the same corporation or alliance take a lighter shade of it (darker on the light theme).
-- Rows with a Direct or Chain relationship take the related colour.
+- The pilot's own row takes the **Pilot** colour.
+- Rows in the same corporation or alliance take a shade of the **Pilot** colour: darker in the Light theme, lighter in the Dark theme.
+- Rows with a Direct or Chain link take the **Related** colour.
 
-The tint clears when the mouse leaves the cell, and it is off while a Pilot Filter is on.
+The colours clear when you move the mouse away. They do not show while a Pilot Filter is on.
+
+To change the colours, use **Highlight Colours** on the **Config** tab in the [Menu](#menu).
 
 ![Related rows tinted under the mouse](images/07-hover-highlight.png)
 
 ### Pilot hold
 
-*Ctrl+left-click* a Pilot cell to hold that pilot. While a pilot is held, the Relationship column and the highlight show the held pilot, whatever you hover. *Ctrl+left-click* the held pilot again, press *Ctrl+R*, or start a new scan to release it.
+Hold a pilot to keep their relationships on screen while you move the mouse. *Ctrl+left-click* the Pilot cell.
+
+To release the pilot, *Ctrl+left-click* the same cell again or press *Ctrl+R*. *Ctrl+R* also clears your filters. A new scan releases the pilot too.
 
 ### New Pilots in Scan
 
-After a scan, rows whose pilot was not in the previous scan are tinted in the new-pilot colour until the next scan. While a Pilot or Relationship highlight is showing (hover or hold), the new-pilot tint is hidden. It returns when the highlight clears.
+Scan the same place again to see who has arrived. Pilots who were not in the previous scan are shown in the **New pilot** colour until the next scan.
+
+No row is coloured after your first scan, or when the new list has no pilot in common with the previous one. The colour is hidden while you point at or hold a pilot, and comes back afterwards.
 
 ## Pilot Details
 
