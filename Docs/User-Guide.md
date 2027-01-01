@@ -96,6 +96,15 @@ To see what each code means, press *F1* and select the **Style** tab.
 
 ![The F1 help, Style tab](images/15-help-style.png)
 
+### Group
+
+Group counts the pilots in the scan that this pilot is linked to outside their own corporation and alliance. It shows two numbers, Direct/Chain:
+
+- **Direct:** pilots who appear on the same kills as this pilot.
+- **Chain:** pilots linked to this one through one other pilot, who may not be in the scan.
+
+For example, `3/-` is three Direct links and no Chain links. To see who they are, point at the Pilot cell.
+
 ### Relationship
 
 Use Relationship to see who a pilot flies with outside their own corporation and alliance. Point at a Pilot cell, hold a pilot (see Pilot hold below) or filter to a pilot (see [Filters](#filters)).
@@ -105,15 +114,6 @@ Each linked row then shows a number and a square. A larger number means more sha
 To see what each square means, press *F1* and select the **Relationship** tab.
 
 ![The F1 help, Relationship tab](images/17-help-relationship.png)
-
-### Group
-
-Group counts the pilots in the scan that this pilot is linked to outside their own corporation and alliance. It shows two numbers, Direct/Chain:
-
-- **Direct:** pilots who appear on the same kills as this pilot.
-- **Chain:** pilots linked to this one through one other pilot, who may not be in the scan.
-
-For example, `3/-` is three Direct links and no Chain links. To see who they are, point at the Pilot cell.
 
 ### Same-group counts
 
