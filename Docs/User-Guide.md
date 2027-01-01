@@ -103,7 +103,7 @@ Group counts the pilots in the scan that this pilot is linked to outside their o
 - **Direct:** pilots who appear on the same kills as this pilot.
 - **Chain:** pilots linked to this one through one other pilot, who may not be in the scan.
 
-For example, `3/-` is three Direct links and no Chain links. To see who they are, point at the Pilot cell.
+For example, `3/-` is three Direct links and no Chain links. A number here means you will see links in the Relationship column when you point at the Pilot cell.
 
 ### Relationship
 
@@ -147,69 +147,127 @@ No row is coloured after your first scan, or when the new list has no pilot in c
 
 ## Pilot Details
 
+*Right-click* a Pilot cell to open the Info Sheet for that pilot. Click anywhere else to close it.
+
 ![The Info Sheet for one pilot](images/10-info-sheet.png)
 
-Right clicking on a Pilot will bring up a detailed information sheet.
+Some values show "Loading…" until they arrive.
 
-The Top half provides detailed statistics for the Pilot whilst the bottom describes their most recent zKill entry.
+The top half shows the pilot's stats:
 
-- A Kill will show what they killed, with what ship/weapon, and how many attackers involved.
-- A Loss will show what ship they lost.
+- **Birthday:** when the pilot was created.
+- **Threat** and **Sec:** as in the grid, with Threat in words.
+- **General** and **Recent:** the pilot's two styles in words. `(podder)` marks a pilot who often kills pods.
+- **Kills**, **Solos** and **Losses:** for the last 7 days (**Week**) and for the pilot's whole history (**Total**). Pods are not counted.
+- **Faction:** the pilot's faction warfare militia. It shows only if the pilot is enlisted.
 
-Select **Ship losses** at the foot of the sheet to see the pilot's losses in one type of ship. Choose a ship from the list, then select **Open**. The pilot's zKillboard losses page for that ship opens in your default browser.
+The bottom half, **Last Activity**, shows the pilot's most recent kill or loss, however long ago it was. Pods are not counted.
 
-Double-click a Pilot cell to open the pilot's zKillboard page in your browser.
+- For a kill, **Ship** and **Weapon** are what the pilot used, **Victim** is the ship they killed and **Attackers** is how many pilots were on the kill.
+- For a loss, **Ship** is the ship they lost.
+- If it is empty, there is no known kill or loss.
+
+If the sheet shows "Error loading" at the top, some of the data could not be retrieved. Close the sheet and open it again to retry. If the message stays, scan the pilot again.
+
+### Ship losses
+
+See how a pilot fits a ship by looking at the ones they have lost:
+
+1. Select **Ship losses** at the foot of the Info Sheet.
+2. Type part of the ship's name to shorten the list.
+3. Select the ship, then select **Open**. You can also *double-click* the ship or press *Enter*.
+
+The pilot's zKillboard losses for that ship open in your browser. To close the list without choosing a ship, press *Esc*.
+
+**Ship losses** is unavailable if KillRight could not identify the pilot, or if it has not finished loading its ship data. If it is the ship data, wait a little, then open the Info Sheet again.
+
+### The pilot's zKillboard page
+
+*Double-click* a Pilot cell to open the pilot's zKillboard page in your browser.
 
 ## Filters
 
+Use filters to cut a long list down to the pilots you care about. They change only what you see; to leave someone out of every scan, use the Ignore List in the [Menu](#menu).
+
 ![A grid with an Ignore and a Filter applied](images/09-filtered-grid.png)
 
-You can activate grid filters to limit what you see:
+- **Ignore:** *right-click* a Corporation, Alliance, FW or Style cell and choose **Ignore** to hide every row with that value.
+- **Filter to:** *right-click* the same cells and choose **Filter to** to show only the rows with that value.
+- **Pilot Filter:** *Ctrl+right-click* a Pilot cell to show only that pilot, pilots in the same corporation or alliance, and pilots with a Direct or Chain link to them. Sharing an NPC corporation does not count. The Relationship column then shows links to that pilot.
 
-- **Ignore:** right-click a Corporation, Alliance, FW or Style cell and choose Ignore to hide every row with that value.
-- **Filter to:** the same menu. Choose Filter to to show only rows with that value.
-- **Pilot Filter:** *Ctrl+right-click* a Pilot cell to show only that pilot and the rows that share its corporation or alliance or have a Direct or Chain relationship to it. While it is on, the Relationship column shows relationships to that pilot, the hover highlight is off, and *Ctrl+right-click* does nothing.
+For a Style cell, first choose **General** or **Recent**. The small `b` and `x` are ignored, so filtering to `S` also shows `Sb` and `Sx`. Cells with no value have no filter menu.
 
-Filters stack: each new filter applies to the rows still visible. A column that carries an Ignore shows `(I)` before its title and one that carries a Filter to shows `(F)`. While a Pilot Filter is on, `(F)` shows before Pilot.
+You can use several filters together. Each one applies to the rows still showing. Only one Pilot Filter can be on at a time; to choose a different pilot, press *Ctrl+R* first.
 
-Filters clear when you press *Ctrl+R* or hide a filtered column. A new scan keeps them, unless that would leave the scan empty. Then the filter is removed.
+A column title shows `(I)` when the column has an Ignore and `(F)` when it has a Filter to. If it has both, it shows `(F)`. Pilot shows `(F)` while a Pilot Filter is on.
+
+### Clearing filters
+
+Press *Ctrl+R* to clear every filter. Hiding a column that has a filter also clears every filter.
+
+A new scan keeps your filters, with two exceptions:
+
+- If the pilot in your Pilot Filter is not in the new scan, the Pilot Filter is cleared. Your other filters stay.
+- If your filters would leave nothing to show, they are all cleared.
 
 ## Menu
 
-*Ctrl+M* open the menu. Changes preview live. Selecting OK will keep the changes and Cancel will undo.
+Press *Ctrl+M* to open the menu. Most changes show in the main window straight away, so you can try them out. Select **OK** to keep your changes or **Cancel** to undo them.
 
 ### Config
 
 ![The Menu, Config tab](images/11-menu-config.png)
 
-- **Always on top** Keep KillRight above other windows.
-- **Theme** Select the colour scheme of KillRight
-- **Highlight Colours** How Pilot, Related and New pilot are highlighted on the grid.
-- **Grid Font Size** Set to Large, Medium, Small or Tiny.
-- **Background opacity** Make the window more or less see-through. It applies to the window background, the title bar and the highlighted cells.
-- **Check for updates** When KillRight starts, check whether a new version is out. If there is, an Update Available window shows what changed and a download link.
-- **Skip Backup on Close** Skip the backup once, for this session only.
-- **Default**
-  - ***Save:*** Creates a snapshot of current settings as your default
-  - ***Reset Mine:*** Resets to the last saved snapshot
-  - ***Reset System:*** Resets to the system defaults
+- **Always on top:** keep KillRight above other windows.
+- **Check for updates:** look for a new version each time KillRight starts. See Update notice below.
+- **Skip Backup on Close:** close KillRight without making a backup, this time only. See Backups and restore in [Troubleshooting](#troubleshooting).
+- **Theme:** choose **Light**, **Dark** or **Follow Windows**. Follow Windows uses your Windows theme; if you change that while KillRight is open, restart KillRight to match it.
+- **Grid Font Size:** choose **Large**, **Medium**, **Small** or **Tiny**.
+- **Background opacity:** drag the slider left to see through the window to the game behind it. Text and symbols stay solid.
+- **Highlight Colours:** choose the **Pilot**, **Related** and **New pilot** colours used in the grid. For New pilot, you can also choose **Default**.
+
+Use the buttons under **Default** to save your setup and go back to it later:
+
+- **Save:** save the current settings as your own default.
+- **Reset Mine:** go back to the default you saved. It is unavailable until you have saved one.
+- **Reset System:** go back to KillRight's original settings.
+
+These buttons cover everything on the **Config** and **Columns** tabs except Skip Backup on Close, and the size and position of the window. They do not change your Ignore List. Select **OK** afterwards to keep the result.
+
+#### Update notice
+
+If **Check for updates** is on and there is a new version, the "KillRight — Update Available" window opens shortly after KillRight starts. It shows the new version and its release notes.
+
+- To get the new version, select **Open the release page**.
+- To be reminded the next time you start KillRight, select **Close**.
+- To stop being told about this version, select **Skip this version**. You are still told about later ones.
 
 ### Columns
 
 ![The Menu, Columns tab](images/12-menu-columns.png)
 
-Choose which columns show and in what order. Pilot cannot be hidden but can be moved.
+- **Show or hide a column:** tick or clear its box. Pilot cannot be hidden.
+- **Move a column:** drag the `⠿` handle beside it.
+- **Shorten a title:** tick **Short** beside the column. To change every column at once, select **All short** or **All full**.
 
-Each column can show a short title (a single letter) instead of its full title. Use **Short** on a column to switch it, or **All short** and **All full** to switch every column. You can also choose **Short title** from a column's menu in the grid.
+You can also *right-click* a column title in the grid and choose **Hide**, **Short title** or **Full title**. Those changes are kept straight away.
 
 ### Ignore List
 
 ![The Menu, Ignore List tab](images/13-menu-ignore-list.png)
 
-The Ignore List identifies pilots, corporations and alliances that are left out of every scan. It is distinct from the temporary Ignore filter in the grid.
+Use the Ignore List to leave pilots, corporations or alliances out of every scan, such as your own corporation.
 
-- To Add to the list you can either select from the provided Grid list, or type your own entry, selecting the type (Pilot, Corp, Alliance).
-- To Remove an entry from the list, simply click the `x` at the end of the row.
+To add an entry:
+
+1. Under **List from Grid**, click a pilot, corporation or alliance. You can also type the full name and choose **Pilot**, **Corp** or **Alliance**.
+2. Select **Add**.
+
+If you see "ESI could not resolve", check the spelling and the type. If both are right, EVE's servers may not be responding; try again later.
+
+To remove an entry, select the **x** at the end of its row.
+
+Select **OK** to keep your changes. They apply from your next scan.
 
 ## Shortcuts
 
@@ -223,28 +281,43 @@ The Ignore List identifies pilots, corporations and alliances that are left out 
 | Ctrl+M | Open menu |
 | Ctrl+Q | Quit |
 
+To hold a pilot, click the Pilot cell; the rest of the row does not respond.
+
+Press *F1* to open the Help window. Its tabs are **Shortcuts**, **Style**, **Threat**, **Relationship**, **Group** and **About**. The **About** tab shows your KillRight version.
+
 ## Good to know
 
-- Recent history starts thin on a new install and builds up as you scan pilots, so early scans show less than later ones.
-- Any short copied text that looks like a character name starts a scan and can replace the grid. A single word or a system name is enough. Mixed text scans only the lines that pass, without notice.
+- **Results improve with use.** On a new install KillRight has little recent history to work from. It builds up as you scan, so later scans show more than early ones.
+- **Copying other text can start a scan.** KillRight treats any short copied text that looks like a pilot name as one, even a single word or a system name. If a pilot has that name, the scan replaces your grid. To get your list back, copy it again.
 
 ## Troubleshooting
 
 ### "KillRight cannot start"
 
-A dialog titled "KillRight cannot start" appears when startup fails, for example when the settings file is missing, cannot be read or is not valid. It gives the reason and ends with "See the log file for details." KillRight then closes.
+KillRight shows this message and closes if it cannot read its settings file. The message gives the reason and ends with "See the log file for details."
+
+To fix it, download the installer from the [releases page](https://github.com/menaceofmorons/Killright/releases) and install KillRight again. Your history, backups and Ignore List are kept.
 
 ### The log file
 
-The log file records what KillRight did and why something failed. Look in it when the startup dialog appears, when reference data will not load or when a scan does not behave as you expect. The file is `killright-engine.log` and it is in `%LOCALAPPDATA%\KillRight`.
+The log file records what went wrong. Look in it if KillRight cannot start, if the EVE data does not load or if a scan does not work as you expect.
+
+To find it, paste `%LOCALAPPDATA%\KillRight` into the File Explorer address bar and press *Enter*. The file is `killright-engine.log`.
 
 ### Backups and restore
 
-- When KillRight closes, its first step is to write a backup copy of the whole database to a local backup folder. A new copy replaces the previous one only when it is complete, and the last few copies are kept.
-- Skip Backup on Close (in the Menu, Config tab) skips the backup once. It applies to the current session only, and the backup runs normally the next time KillRight starts. A skipped backup is acceptable because the previous copy stands.
-- If the database is missing or damaged at startup, KillRight sets the damaged file aside and puts the latest readable backup in its place. If there is no readable backup, it starts with a new, empty database.
-- History gathered between the last backup and a restore is lost for good when it is older than the range zKillboard still returns.
+KillRight backs up its data each time you close it and keeps the last few backups. You do not need to do anything.
+
+To close without a backup, tick **Skip Backup on Close** on the **Config** tab in the [Menu](#menu) and select **OK**. Your earlier backups are kept, and the next session backs up as normal.
+
+If the data is missing or damaged when KillRight starts, KillRight restores the latest backup it can read. If there is none, it starts again with no history.
+
+After a restore, scan as usual to collect recent history again. Older history gathered since that backup may be lost, because zKillboard no longer provides it.
 
 ## Report a problem
 
-Report problems, questions and ideas on the KillRight Issues page: https://github.com/menaceofmorons/Killright/issues
+Report a problem or suggest a feature on the KillRight Issues page: https://github.com/menaceofmorons/Killright/issues
+
+For a problem, include your KillRight version (press *F1* and select the **About** tab) and the log file (see [Troubleshooting](#troubleshooting)). Check the log file for personal information before you attach it.
+
+To ask a question or share an idea, use Discussions: https://github.com/menaceofmorons/Killright/discussions
