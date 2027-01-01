@@ -14,7 +14,7 @@ You need:
 
 ## What it does
 
-See every pilot in your list at once, with their threat, style, recent kills and links to the other pilots.
+See the scanned pilots with their threat, style, recent kills and links to the other pilots.
 
 ![The main window after a scan](Docs/images/05-main-after-scan.png)
 
@@ -34,7 +34,7 @@ Right-click a pilot's name to open their Info Sheet, with their stats and their 
 4. Copy them (Ctrl+C). The scan starts on its own; you do not paste anything into KillRight.
 5. Wait for the grid to fill. Look at Threat first.
 
-Press F1 in KillRight to see what the symbols and codes mean. For everything else, read the [User Guide](Docs/User-Guide.md).
+Press F1 in KillRight to see what the symbols and codes mean. The **About** tab there links to the latest User Guide on GitHub. For everything else, read the [User Guide](Docs/User-Guide.md).
 
 ## Get help
 
