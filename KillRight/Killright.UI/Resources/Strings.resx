@@ -188,6 +188,8 @@
   <data name="Shortcuts.Group.Direct" xml:space="preserve"><value>Direct: pilots who appear on the same kills as this pilot.</value></data>
   <data name="Shortcuts.Group.Chain" xml:space="preserve"><value>Chain: pilots linked only through exactly one other pilot, who need not be in the scan.</value></data>
   <data name="Shortcuts.About.Version" xml:space="preserve"><value>KillRight version {0}</value></data>
+  <data name="Shortcuts.About.GuideLink" xml:space="preserve"><value>User Guide on GitHub</value></data>
+  <data name="Shortcuts.About.GuideNote" xml:space="preserve"><value>This is the guide for the latest version of KillRight, which may not be the version you have.</value></data>
 
   <data name="ThreatBand.None" xml:space="preserve"><value>None</value></data>
   <data name="ThreatBand.1" xml:space="preserve"><value>Low</value></data>

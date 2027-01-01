@@ -174,6 +174,8 @@ public static class UiText
     public static string ShortcutsGroupDirect => Strings.Get("Shortcuts.Group.Direct");
     public static string ShortcutsGroupChain => Strings.Get("Shortcuts.Group.Chain");
     public static string ShortcutsAboutVersion => Strings.Get("Shortcuts.About.Version");
+    public static string ShortcutsAboutGuideLink => Strings.Get("Shortcuts.About.GuideLink");
+    public static string ShortcutsAboutGuideNote => Strings.Get("Shortcuts.About.GuideNote");
 
     public static string ThreatBandNone => Strings.Get("ThreatBand.None");
     public static string ThreatBandLow => Strings.Get("ThreatBand.1");

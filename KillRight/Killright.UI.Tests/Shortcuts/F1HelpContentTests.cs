@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using Killright.Integration;
 using Killright.UI.Configuration;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
@@ -124,6 +125,15 @@ public sealed class F1HelpContentTests
     public void AboutTab_ShowsTheVersionString()
     {
         Assert.Equal("KillRight version 0.5.0", Create(version: "0.5.0").AboutVersion);
+    }
+
+    [Fact]
+    public void AboutTab_LinksToTheUserGuideOnTheProjectsMainBranch()
+    {
+        var address = Create().AboutGuideAddress;
+
+        Assert.Equal(ClientIdentity.ProjectUrl + "/blob/main/Docs/User-Guide.md", address.AbsoluteUri);
+        Assert.Equal(Uri.UriSchemeHttps, address.Scheme);
     }
 
     [Fact]
