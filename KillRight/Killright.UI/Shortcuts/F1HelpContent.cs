@@ -1,4 +1,5 @@
 using System.Globalization;
+using Killright.Integration;
 using Killright.UI.Configuration;
 using Killright.UI.Resources;
 
@@ -60,6 +61,12 @@ public sealed class F1HelpContent
 
     public string AboutVersion { get; private init; } = string.Empty;
 
+    public string AboutGuideLink { get; private init; } = string.Empty;
+
+    public string AboutGuideNote { get; private init; } = string.Empty;
+
+    public Uri AboutGuideAddress { get; } = new(ClientIdentity.ProjectUrl + "/blob/main/Docs/User-Guide.md");
+
     public static F1HelpContent Create(ApplicationSettings settings, string version)
     {
         var style = settings.Style;
@@ -93,7 +100,9 @@ public sealed class F1HelpContent
             GroupIntro = UiText.ShortcutsGroupIntro,
             GroupDirect = UiText.ShortcutsGroupDirect,
             GroupChain = UiText.ShortcutsGroupChain,
-            AboutVersion = Format(UiText.ShortcutsAboutVersion, version)
+            AboutVersion = Format(UiText.ShortcutsAboutVersion, version),
+            AboutGuideLink = UiText.ShortcutsAboutGuideLink,
+            AboutGuideNote = UiText.ShortcutsAboutGuideNote
         };
     }
 

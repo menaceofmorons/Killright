@@ -177,6 +177,13 @@
             <TabItem Header="{x:Static resources:UiText.ShortcutsTabAbout}">
                 <StackPanel Margin="{StaticResource HelpContentInset}">
                     <TextBlock Text="{Binding AboutVersion}" Style="{StaticResource HelpParagraph}" />
+                    <TextBlock Style="{StaticResource HelpParagraph}">
+                        <Hyperlink Foreground="{DynamicResource Brush.Text.Primary}"
+                                   Click="GuideLink_Click">
+                            <Run Text="{Binding AboutGuideLink, Mode=OneWay}" />
+                        </Hyperlink>
+                    </TextBlock>
+                    <TextBlock Text="{Binding AboutGuideNote}" Style="{StaticResource HelpParagraph}" />
                 </StackPanel>
             </TabItem>
         </TabControl>

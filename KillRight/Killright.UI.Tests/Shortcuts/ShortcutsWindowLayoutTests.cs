@@ -1,8 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using Killright.UI.Controls;
 using Killright.UI.Configuration;
+using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
 using Killright.UI.Theme;
 using Killright.UI.UiState;
@@ -89,6 +91,30 @@ public sealed class ShortcutsWindowLayoutTests
                 foreach (var dictionary in previousDictionaries)
                     merged.Add(dictionary);
             }
+        });
+    }
+
+    [Fact]
+    public void AboutTab_HoldsTheGuideLinkAndTheLatestVersionLine()
+    {
+        UiTestHost.Run(host =>
+        {
+            var window = host.Track(new ShortcutsWindow());
+            var about = UiTestHost.LogicalDescendants(window)
+                .OfType<TabItem>()
+                .Single(tab => (string)tab.Header == UiText.ShortcutsTabAbout);
+            var link = UiTestHost.LogicalDescendants(about).OfType<Hyperlink>().Single();
+            var texts = UiTestHost.LogicalDescendants(about).OfType<TextBlock>().ToArray();
+
+            UiTestHost.Pump();
+
+            Assert.Equal("User Guide on GitHub", UiText.ShortcutsAboutGuideLink);
+            Assert.Equal(UiText.ShortcutsAboutGuideLink, Assert.IsType<Run>(link.Inlines.Single()).Text);
+            Assert.Equal(
+                "This is the guide for the latest version of KillRight, which may not be the version you have.",
+                UiText.ShortcutsAboutGuideNote);
+            Assert.Equal(UiText.ShortcutsAboutGuideNote, texts[^1].Text);
+            Assert.Same(Application.Current.FindResource("Brush.Text.Primary"), link.Foreground);
         });
     }
 
