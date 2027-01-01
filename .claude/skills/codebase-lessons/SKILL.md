@@ -64,3 +64,4 @@ metadata:
 - Links inside `Docs/User-Guide.md` may target `## ` headings only; the anchor test fails a link to a `### ` heading (WS-2.4)
 - Copying any line of 3 to 37 name-like characters starts a scan, so a capture or test step that needs the grid left alone has the text typed, not copied (WS-2.4)
 - `Run.Text` binds two-way by default; binding it to a property with a private or no setter needs `Mode=OneWay` (WS-2.4)
+- `UnobservedTaskFault_IsWrittenToTheRecorder` relies on the finalizer running within about a second, so it can fail once in a full UI run; rerun before reading it as a regression (WS-2.4)
