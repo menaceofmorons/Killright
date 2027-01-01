@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Killright.Integration;
 using Killright.Shared.Diagnostics;
 using Killright.UI.Configuration;
+using Killright.UI.Diagnostics;
 using Killright.UI.Resources;
 using Killright.UI.Shortcuts;
 using Xunit;
@@ -11,6 +12,8 @@ namespace Killright.UI.Tests.Documentation;
 public sealed class DocumentationAgreementTests
 {
     private const string RuntimeDownloadUrl = "https://dotnet.microsoft.com/download/dotnet/10.0";
+
+    private const string DeveloperShortcut = "Ctrl+Shift+D";
 
     private static string Root => DocumentationLinkTests.RepositoryRoot();
 
@@ -178,13 +181,96 @@ public sealed class DocumentationAgreementTests
         Assert.Contains("Docs/User-Guide.md", readme);
     }
 
+    [Fact]
+    public void Guide_ControlNames_UseTheResourceLabels()
+    {
+        var missing = MissingControlNames(GuideLines());
+
+        Assert.True(missing.Count == 0, "Missing from the guide: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Guide_ControlNameCheck_ReportsALabelChangedInACopy()
+    {
+        var lines = GuideLines();
+
+        foreach (var (_, label) in GuideControlNames())
+        {
+            var copy = lines
+                .Select(line => line
+                    .Replace($"**{label}**", "**Renamed**", StringComparison.Ordinal)
+                    .Replace($"**{label}:**", "**Renamed:**", StringComparison.Ordinal))
+                .ToArray();
+
+            Assert.Equal([label], MissingControlNames(copy));
+        }
+    }
+
+    [Fact]
+    public void Guide_MentionsNoDeveloperFeature()
+    {
+        Assert.Empty(DeveloperFeaturesIn(Guide));
+    }
+
+    [Fact]
+    public void Readme_MentionsNoDeveloperFeature()
+    {
+        Assert.Empty(DeveloperFeaturesIn(Readme));
+    }
+
+    [Fact]
+    public void DeveloperFeatureCheck_ReportsATermAddedToACopy()
+    {
+        foreach (var document in new[] { Guide, Readme })
+        {
+            foreach (var term in DeveloperFeatureTerms())
+            {
+                Assert.Contains(term, DeveloperFeaturesIn(document + "\n" + term));
+            }
+        }
+    }
+
+    private static (string Section, string Label)[] GuideControlNames() =>
+    [
+        ("## Pilot Details", UiText.InfoSheetButtonShipLosses),
+        ("## Menu", UiText.MenuAppearanceBackgroundOpacity),
+        ("## Menu", UiText.MenuConfigCheckForUpdates),
+        ("## Menu", UiText.MenuColumnsShort),
+        ("## Menu", UiText.MenuColumnsAllShort),
+        ("## Menu", UiText.MenuColumnsAllFull),
+        ("## Menu", UiText.UpdateNoticeButtonClose),
+        ("## Menu", UiText.UpdateNoticeButtonSkip)
+    ];
+
+    private static List<string> MissingControlNames(string[] guideLines) =>
+        GuideControlNames()
+            .Where(control =>
+            {
+                var section = SectionText(guideLines, control.Section);
+                return !section.Contains($"**{control.Label}**", StringComparison.Ordinal)
+                    && !section.Contains($"**{control.Label}:**", StringComparison.Ordinal);
+            })
+            .Select(control => control.Label)
+            .ToList();
+
+    private static string[] DeveloperFeatureTerms() =>
+        [UiText.MenuTabDeveloper, DeveloperFlag.FileName, DeveloperShortcut];
+
+    private static List<string> DeveloperFeaturesIn(string document) =>
+        DeveloperFeatureTerms()
+            .Where(term => document.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    private static string[] GuideLines() => File.ReadAllLines(Path.Combine(Root, "Docs", "User-Guide.md"));
+
     private static string Slug(string heading) =>
         Regex.Replace(heading.Trim().ToLowerInvariant(), @"[^a-z0-9 \-]", string.Empty).Replace(' ', '-');
 
-    private static string SectionText(string heading)
+    private static string SectionText(string heading) => SectionText(GuideLines(), heading);
+
+    private static string SectionText(string[] lines, string heading)
     {
-        var lines = File.ReadAllLines(Path.Combine(Root, "Docs", "User-Guide.md")).ToList();
-        var start = lines.IndexOf(heading);
+        var start = Array.IndexOf(lines, heading);
         Assert.True(start >= 0, heading + " is missing");
         return string.Join('\n', lines.Skip(start + 1).TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal)));
     }
