@@ -61,3 +61,5 @@ metadata:
 - A call to an interface declared in the same assembly compiles to a method definition, not a member reference; a metadata-based "no calls" architecture test needs its positive control in another assembly (WS-2.3)
 - A UI test that needs a constructed `MainWindow`, menu modal or Info Sheet uses `UiTestHost.Run` in the `SharedApplicationResources` collection; send shortcuts with `UiTestHost.Press`, and simulate a scan with `_scanPipeline.ApplyRows` and a `ScanContext` (WS-2.3)
 - WPF `PreviewMouseRightButtonUp` and `PreviewMouseLeftButtonDown` are direct events; a test raises `PreviewMouseUpEvent` or `PreviewMouseDownEvent` instead (WS-2.3)
+- Links inside `Docs/User-Guide.md` may target `## ` headings only; the anchor test fails a link to a `### ` heading (WS-2.4)
+- Copying any line of 3 to 37 name-like characters starts a scan, so a capture or test step that needs the grid left alone has the text typed, not copied (WS-2.4)
