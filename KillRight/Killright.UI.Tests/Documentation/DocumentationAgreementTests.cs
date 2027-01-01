@@ -230,6 +230,18 @@ public sealed class DocumentationAgreementTests
         }
     }
 
+    [Fact]
+    public void AboutTabGuideLink_AndReadmeGuideLink_PointAtTheSameFile()
+    {
+        var about = F1HelpContent.Create(new ApplicationSettings(), "1.0.0").AboutGuideAddress.AbsoluteUri;
+        var readmeTarget = Regex.Match(Readme, @"\[User Guide\]\((?<target>[^)\s]+)\)").Groups["target"].Value;
+        var aboutTab = $"**{UiText.ShortcutsTabAbout}**";
+
+        Assert.Equal(ClientIdentity.ProjectUrl + "/blob/main/" + readmeTarget, about);
+        Assert.Contains(aboutTab, Readme);
+        Assert.Contains(aboutTab, SectionText("## Shortcuts"));
+    }
+
     private static (string Section, string Label)[] GuideControlNames() =>
     [
         ("## Pilot Details", UiText.InfoSheetButtonShipLosses),
