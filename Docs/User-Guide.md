@@ -103,7 +103,7 @@ Group counts the pilots in the scan that this pilot is linked to outside their o
 - **Direct:** pilots who appear on the same kills as this pilot.
 - **Chain:** pilots linked to this one through one other pilot, who may not be in the scan.
 
-For example, `3/-` is three Direct links and no Chain links. To see who they are, point at the Pilot cell.
+For example, `3/-` is three Direct links and no Chain links. A number here means you will see links in the Relationship column when you point at the Pilot cell.
 
 ### Relationship
 
